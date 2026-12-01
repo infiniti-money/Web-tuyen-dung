@@ -427,3 +427,24 @@ test('database trigger blocks premature deletion resolution without touching CV 
  assert.match(sql,/before update on public\.data_rights_requests/);
  assert.doesNotMatch(sql,/delete from|drop table|truncate /i);
 });
+
+test('Vietnamese job search ignores accents and supports multiple words in any order',async()=>{
+ const {normalizeJobSearch,matchesJobKeyword}=await import('../src/marketplace.js');
+ const job={title:'Kế toán',location:'Hưng Yên',industry:'Tài chính',requirements:'Excel',companies:{name:'Đông Á'}};
+ assert.equal(normalizeJobSearch('  ĐÔNG   Á  '),'dong a');
+ for(const q of ['ke toan','Hưng Yên kế toán','excel dong a','tai chinh',''])assert.equal(matchesJobKeyword(job,q),true,q);
+ assert.equal(matchesJobKeyword(job,'ke toan ha noi'),false);
+ assert.equal(matchesJobKeyword(job,'<script>'),false);
+});
+test('saved jobs query by validated ID in bounded batches and exclude unapproved companies',async()=>{
+ const {loadSavedPublicJobs}=await import('../src/marketplace.js');
+ const ids=Array.from({length:102},(_,i)=>'00000000-0000-4000-8000-'+String(i).padStart(12,'0'));
+ const calls=[];
+ const db={from(table){assert.equal(table,'jobs');const call={filters:[]};calls.push(call);return {select(fields){assert.match(fields,/companies!inner/);return this},eq(key,value){call.filters.push([key,value]);return this},in(key,values){assert.equal(key,'id');call.ids=values;return values.filter(id=>id!==ids[2]).map(id=>({id,companies:{status:id===ids[1]?'pending':'approved'}})).reverse()}}}};
+ const result=await loadSavedPublicJobs(db,async value=>value,[...ids,ids[0],'invalid']);
+ assert.deepEqual(calls.map(x=>x.ids.length),[100,2]);
+ for(const call of calls)assert.deepEqual(call.filters,[['status','published'],['companies.status','approved']]);
+ assert.deepEqual(result.map(x=>x.id),ids.filter((_,i)=>i!==1&&i!==2));
+ assert.deepEqual(await loadSavedPublicJobs(db,async value=>value,['invalid']),[]);
+ assert.equal(calls.length,2);
+});

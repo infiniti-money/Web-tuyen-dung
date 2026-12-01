@@ -3,6 +3,30 @@ import {createBookmarks} from './bookmarks.js';
 // Public marketplace uses published jobs and approved companies only.
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const pageSize=12;
+const publicJobFields='id,company_id,title,description,requirements,location,industry,salary_min,salary_max,created_at,companies!inner(id,name,status)';
+
+// Tìm kiếm tiếng Việt có dấu hoặc không dấu, không phụ thuộc thứ tự từ.
+export function normalizeJobSearch(value){
+  return String(value??'').normalize('NFD').replace(/\p{M}/gu,'').toLocaleLowerCase('vi').replace(/đ/g,'d').replace(/\s+/g,' ').trim();
+}
+export function matchesJobKeyword(job,keyword){
+  const terms=normalizeJobSearch(keyword).split(' ').filter(Boolean);
+  const searchable=normalizeJobSearch([job.title,job.industry,job.description,job.requirements,job.location,job.companies?.name].join(' '));
+  return terms.every(term=>searchable.includes(term));
+}
+function publicJobsQuery(db){
+  return db.from('jobs').select(publicJobFields).eq('status','published').eq('companies.status','approved');
+}
+// Lấy tin đã lưu theo ID, kể cả tin cũ ngoài giới hạn danh sách khám phá.
+export async function loadSavedPublicJobs(db,request,ids){
+  const valid=[...new Set(ids.filter(id=>typeof id==='string'&&uuid.test(id)))].slice(0,1000);
+  const found=new Map();
+  for(let start=0;start<valid.length;start+=100){
+    const rows=await request(publicJobsQuery(db).in('id',valid.slice(start,start+100)));
+    for(const job of rows)if(job.companies?.status==='approved')found.set(job.id,job);
+  }
+  return valid.map(id=>found.get(id)).filter(Boolean);
+}
 const filterDefaults=()=>({keyword:'',location:'',industry:'',salary:'',sort:'newest'});
 const cash=n=>n==null?'Thỏa thuận':new Intl.NumberFormat('vi-VN').format(Number(n))+' triệu';
 function salaryLabel(job){
@@ -40,17 +64,14 @@ export function createMarketplace({db,root,request,e,heading,onApply,onMessage=(
     if(navigator.clipboard?.writeText){navigator.clipboard.writeText(url).then(()=>onMessage('Đã sao chép liên kết việc làm')).catch(()=>onMessage('Không thể sao chép liên kết trên trình duyệt này'));return}
     onMessage('Trình duyệt không hỗ trợ chia sẻ tự động. Bạn có thể sao chép liên kết trên thanh địa chỉ.')
   }
-  const norm=s=>String(s??'').normalize('NFC').toLocaleLowerCase('vi').trim();
   const link=(text,href,css='')=>'<a class="'+css+'" href="'+href+'">'+e(text)+'</a>';
   const empty=message=>'<div class="empty-state"><strong>'+e(message)+'</strong><p>Thử điều chỉnh bộ lọc hoặc quay lại danh sách việc làm.</p></div>';
   async function fetchJobs(){
     // Supabase/PostgREST caps individual queries; gather bounded recent batches.
     const results=[],size=200,max=1000;
     for(let start=0;start<max;start+=size){
-      const batch=await request(db.from('jobs')
-        .select('id,company_id,title,description,requirements,location,industry,salary_min,salary_max,created_at,companies(id,name)')
-        .eq('status','published').order('created_at',{ascending:false}).range(start,start+size-1));
-      results.push(...batch);
+      const batch=await request(publicJobsQuery(db).order('created_at',{ascending:false}).order('id',{ascending:true}).range(start,start+size-1));
+      results.push(...batch.filter(job=>job.companies?.status==='approved'));
       if(batch.length<size)break;
     }
     return results;
@@ -106,7 +127,7 @@ export function createMarketplace({db,root,request,e,heading,onApply,onMessage=(
       '<span class="hero-count"><b>'+allJobs.length+'</b> tin đang tuyển'+(allJobs.length>=1000?' (1000 tin mới nhất)':'')+'</span></section>'+
       '<section class="panel advanced-search" aria-label="Bộ lọc việc làm">'+
       '<div class="advanced-search-head"><h2>Bộ lọc tìm việc</h2><div class="inline-actions"><a class="button secondary" href="#saved">♥ Đã lưu (<span id="savedSummary">'+allSaved().length+'</span>)</a><button type="button" class="secondary" id="refreshJobs">↻ Làm mới</button><button type="button" class="secondary" id="clearFilters">Đặt lại bộ lọc</button></div></div>'+
-      '<div class="advanced-fields"><div><label for="search">Vị trí hoặc doanh nghiệp</label><input type="search" id="search" maxlength="90" placeholder="Nhập chức danh, công ty..."></div>'+
+      '<div class="advanced-fields"><div><label for="search">Vị trí hoặc doanh nghiệp</label><input type="search" id="search" maxlength="90" placeholder="Ví dụ: ke toan hung yen" aria-describedby="searchHelp"><small id="searchHelp" class="small-note">Tìm có dấu hoặc không dấu, theo nhiều từ khóa.</small></div>'+
       '<div><label for="region">Khu vực làm việc</label><select id="region">'+option('','Tất cả khu vực',filters.location)+locations.map(v=>option(v,v,filters.location)).join('')+'</select></div>'+
       '<div><label for="industry">Ngành nghề</label><select id="industry">'+option('','Tất cả ngành nghề',filters.industry)+industries.map(v=>option(v,v,filters.industry)).join('')+'</select></div>'+
       '<div><label for="salary">Mức lương (triệu/tháng)</label><select id="salary">'+[
@@ -122,10 +143,10 @@ export function createMarketplace({db,root,request,e,heading,onApply,onMessage=(
       '<div id="list" class="job-grid"></div><nav class="pagination" id="pagination" aria-label="Phân trang tin tuyển dụng"></nav></section>';
     const input=root.querySelector('#search');input.value=filters.keyword;
     function draw(){
-      const keyword=norm(filters.keyword);
+      const keyword=filters.keyword;
       root.querySelectorAll('[data-quick]').forEach(b=>{const selected=filters.industry===b.dataset.quick;b.classList.toggle('active',selected);b.setAttribute('aria-pressed',String(selected))});
       let visible=allJobs.filter(j=>
-        (!keyword||norm([j.title,j.industry,j.description,j.companies?.name].join(' ')).includes(keyword))&&
+        matchesJobKeyword(j,keyword)&&
         (!filters.location||j.location===filters.location)&&
         (!filters.industry||j.industry===filters.industry)&&matchesSalary(j,filters.salary)&&
         (!selectedCompany||j.company_id===selectedCompany));
@@ -159,8 +180,8 @@ export function createMarketplace({db,root,request,e,heading,onApply,onMessage=(
   }
 
   async function saved(){
-    await loadJobs();updateSavedCount();
-    const ids=allSaved(),items=ids.map(id=>allJobs.find(j=>j.id===id)).filter(Boolean);
+    updateSavedCount();
+    const ids=allSaved(),items=await loadSavedPublicJobs(db,request,ids);
     root.innerHTML=heading('Cơ hội yêu thích','Việc làm đã lưu',(cloudOwner?'Việc làm đã đồng bộ theo tài khoản, có thể xem trên các thiết bị đăng nhập.':'Các tin lưu trên thiết bị này sẽ được chuyển vào tài khoản khi bạn đăng nhập.'))+
       '<div class="saved-overview panel"><div><span class="eyebrow">DANH SÁCH CỦA BẠN</span><h2>'+items.length+' tin tuyển dụng còn hiệu lực</h2>'+
       '<p class="muted">Chỉ hiển thị tin đang tuyển. Tin đã đóng sẽ không xuất hiện; liên kết chia sẻ vẫn kiểm tra quyền công khai.</p></div>'+
