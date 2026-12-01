@@ -45,3 +45,25 @@ begin
 end;$signals$;
 revoke all on function app_private.collect_job_review_signals() from public,anon,authenticated;
 create trigger staging_collect_job_signals after insert or update on public.jobs for each row execute function app_private.collect_job_review_signals();
+
+-- Danh sách kiểm duyệt chỉ đọc, phân quyền server. Không công khai nội dung hồ sơ ứng viên.
+create function app_private.list_job_review_signals(p_limit integer)
+returns table(job_id uuid,title text,company_name text,job_status text,signals text[],updated_at timestamptz)
+language plpgsql stable security definer set search_path='' as $review$
+begin
+ if (select auth.uid()) is null or not coalesce(app_private.is_admin(),false) then
+   raise exception using errcode='42501',message='admin_required';
+ end if;
+ return query select s.job_id,j.title,c.name,j.status,s.signals,s.updated_at
+ from app_private.job_review_signals s join public.jobs j on j.id=s.job_id join public.companies c on c.id=j.company_id
+ order by s.updated_at desc,s.job_id asc limit greatest(1,least(coalesce(p_limit,50),100));
+end;$review$;
+revoke all on function app_private.list_job_review_signals(integer) from public,anon,authenticated;
+grant execute on function app_private.list_job_review_signals(integer) to authenticated;
+create function public.admin_job_review_signals(p_limit integer default 50)
+returns table(job_id uuid,title text,company_name text,job_status text,signals text[],updated_at timestamptz)
+language sql stable security invoker set search_path='' as $review$
+ select * from app_private.list_job_review_signals(p_limit);
+$review$;
+revoke all on function public.admin_job_review_signals(integer) from public,anon,authenticated;
+grant execute on function public.admin_job_review_signals(integer) to authenticated;

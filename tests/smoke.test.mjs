@@ -529,3 +529,8 @@ test('CSV export contains aggregate counts, not candidate identifiers',()=>{
 test('new abuse controls are staging-only and do not publish signals',()=>{
  const sql=read('docs/sql/recruitment-abuse-staging.sql');assert.match(sql,/revoke all on app_private\.job_review_signals from public,anon,authenticated/);assert.match(sql,/security invoker/);assert.doesNotMatch(sql,/update public\.jobs set status/i);
 });
+
+test('review center requires admin and explicit feature flag',()=>{
+ const a=read('src/app.js').split('async function adminReview()')[1].split('async function admin()')[0];
+ assert.match(a,/profile\?\.role!=='admin'/);assert.match(a,/cfg\.reviewSignals!==true/);assert.match(a,/rpc\('admin_job_review_signals'/);assert.doesNotMatch(a,/\.insert\(|\.update\(|\.delete\(/);
+});

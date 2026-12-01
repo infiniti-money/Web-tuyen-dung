@@ -596,3 +596,11 @@ html[data-theme="dark"]{--glass-elevation:0 12px 32px #0005;--glass-focus:#8ed6f
 @media(max-width:700px){.interview-inbox button,#exportReport,#refreshInterviewInbox{min-height:44px}.pipeline-row progress{min-width:0}}
 @media(prefers-contrast:more){.panel,.stat-card,.marketplace-job{box-shadow:none}}
 @media print{body.printing-cv .cv-preview[data-accent] h2{color:#111}}
+
+/* Trung tâm kiểm duyệt: chỉ báo trung tính, không gắn nhãn lừa đảo. */
+.review-signal-card{padding:16px;margin:12px 0;border:1px solid var(--line);border-radius:16px;background:var(--surface-alt);overflow-wrap:anywhere}
+.review-signal-card h3{margin:0 0 8px}.review-signal-card ul{padding-inline-start:20px}
+.review-signal-card .small-note{font-size:12px}
+#reviewSignal{max-width:260px}
+@media(max-width:700px){#reviewSignal{max-width:100%;width:100%}.review-signal-card{padding:12px}}
+@media(prefers-reduced-motion:reduce){.review-signal-card{animation:none;transition:none}}
