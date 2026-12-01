@@ -182,6 +182,13 @@ def test_admin_visual_mock(browser):
         assert page.locator("#adminCompanyCount").inner_text().strip()=="1 doanh nghiệp"
         assert "CTY KIỂM THỬ HƯNG YÊN" in page.locator("#adminCompanies").inner_text()
         page.locator("#jobFilter").select_option("pending")
+        assert page.get_by_role("heading",name="Hồ sơ tuyển dụng theo trạng thái").is_visible()
+        page.locator("[data-theme-select]").select_option("dark")
+        assert page.locator("html").get_attribute("data-theme")=="dark"
+        no_horizontal_overflow(page)
+        page.screenshot(path=str(ARTIFACTS/"admin-dark-mobile.png"),full_page=True)
+        page.locator("[data-theme-select]").select_option("light")
+        assert page.locator("html").get_attribute("data-theme")=="light"
         no_horizontal_overflow(page)
         page.screenshot(path=str(ARTIFACTS/"admin-filters-mocked-mobile.png"),full_page=True)
         assert not async_errors, async_errors
@@ -283,6 +290,17 @@ def test_candidate_alert_and_cv_routes_mock(browser):
         assert page.locator("#cvPreview").get_attribute("data-template")=="modern"
         assert page.locator("#cvPreview").inner_text().find("Ứng viên QA <script>")>=0
         assert page.locator("#cvPreview script").count()==0
+        page.evaluate("window.print=()=>{window.__printClass=document.body.classList.contains('printing-cv')}")
+        page.locator("#cvBuilder button[type=submit]").click()
+        assert page.evaluate("window.__printClass") is True
+        page.evaluate("document.body.classList.add('printing-cv')")
+        page.emulate_media(media="print")
+        assert not page.locator("#cvBuilder").is_visible()
+        assert page.locator("#cvPreview").is_visible()
+        pdf=page.pdf(format="A4")
+        assert pdf.startswith(b"%PDF-") and len(pdf)>1000
+        page.emulate_media(media="screen")
+        page.evaluate("document.body.classList.remove('printing-cv')")
         page.locator("#cvBuilder button[type=reset]").click()
         assert page.locator("#cvPreview").inner_text()==""
         assert "CV của tôi" in page.locator("#root").inner_text()

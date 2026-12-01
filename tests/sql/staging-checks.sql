@@ -59,3 +59,37 @@ do $$declare result jsonb; first_page jsonb; second_page jsonb;begin
  if exists(select 1 from jsonb_array_elements(first_page->'items') x join jsonb_array_elements(second_page->'items') y on x->>'id'=y->>'id') then raise exception 'duplicate page rows';end if;
 end$$;
 reset role;
+
+-- Overlap tests after baseline and 10,005 synthetic jobs.
+insert into public.companies values ('10000000-0000-4000-8000-000000000003','20000000-0000-4000-8000-000000000003','QA thứ hai','approved');
+insert into public.jobs values ('30000000-0000-4000-8000-000000000003','10000000-0000-4000-8000-000000000003','QA thứ hai','','','Hưng Yên','QA',10,15,'published',now());
+insert into public.applications values
+ ('40000000-0000-4000-8000-000000000002','30000000-0000-4000-8000-000000000001','50000000-0000-4000-8000-000000000002','shortlisted'),
+ ('40000000-0000-4000-8000-000000000003','30000000-0000-4000-8000-000000000003','50000000-0000-4000-8000-000000000001','shortlisted');
+update public.application_interviews set starts_at='2099-01-01 09:00:00+00',duration_minutes=30 where application_id='40000000-0000-4000-8000-000000000001';
+set role authenticated;
+select set_config('request.jwt.claim.sub','20000000-0000-4000-8000-000000000001',false);
+do $test$begin
+ begin
+ insert into public.application_interviews(application_id,starts_at,duration_minutes) values('40000000-0000-4000-8000-000000000002','2099-01-01 09:15:00+00',30);
+ raise exception 'overlap employer accepted';
+ exception when exclusion_violation then
+ if sqlerrm<>'interview_slot_unavailable' then raise exception 'unsafe conflict message';end if;
+ end;
+ begin perform 1 from app_private.interview_slot_reservations;raise exception 'private slot leak';exception when insufficient_privilege then null;end;
+end;$test$;
+insert into public.application_interviews(application_id,starts_at,duration_minutes) values('40000000-0000-4000-8000-000000000002','2099-01-01 09:30:00+00',30);
+select set_config('request.jwt.claim.sub','20000000-0000-4000-8000-000000000003',false);
+do $test$begin
+ begin
+ insert into public.application_interviews(application_id,starts_at,duration_minutes) values('40000000-0000-4000-8000-000000000003','2099-01-01 09:15:00+00',30);
+ raise exception 'overlap candidate accepted';
+ exception when exclusion_violation then
+ if sqlerrm<>'interview_slot_unavailable' then raise exception 'unsafe conflict message';end if;
+ end;
+end;$test$;
+select set_config('request.jwt.claim.sub','20000000-0000-4000-8000-000000000001',false);
+update public.application_interviews set status='cancelled' where application_id='40000000-0000-4000-8000-000000000001';
+select set_config('request.jwt.claim.sub','20000000-0000-4000-8000-000000000003',false);
+insert into public.application_interviews(application_id,starts_at,duration_minutes) values('40000000-0000-4000-8000-000000000003','2099-01-01 09:15:00+00',30);
+reset role;

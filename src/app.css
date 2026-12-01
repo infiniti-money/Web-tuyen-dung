@@ -524,3 +524,20 @@ tr[hidden]{display:none!important}
 .interview-card{background:linear-gradient(155deg,#fff,#f4f9fc);margin:12px 0;padding:18px}
 .interview-card form{max-width:500px}.interview-card label{display:block}.interview-card input,.interview-card select{margin-top:6px}
 @media print{body.printing-cv .cv-preview{font-size:11pt;line-height:1.45}body.printing-cv .cv-preview p{orphans:3;widows:3}body.printing-cv .cv-preview h3{break-after:avoid}body.printing-cv .cv-preview section{break-inside:auto}}
+
+/* Liquid Glass sáng/tối. */
+.theme-control{display:inline-flex;align-items:center;gap:10px;color:#d3e1ed;font-size:12px}
+.theme-control select{width:auto;margin:0;padding:8px 12px;min-height:40px;background:#173e5e;color:white;border-color:#57758c}
+.pipeline-row{display:grid;grid-template-columns:1fr auto;gap:6px 14px;margin:16px 0}
+.pipeline-row progress{grid-column:1/-1;width:100%;height:12px;accent-color:#178399}
+html[data-theme="dark"]{--canvas:#0f1b28;--surface:#182d40;--surface-alt:#1c3246;--text:#e1eaf3;--heading:#e9f3ff;--muted:#aac1d3;--line:#40596d;--primary:#8bcaff;--primary-dark:#a8dcff;--teal:#6be0c3;--shadow:0 10px 28px #0004}
+html[data-theme="dark"] :is(.site-header,.panel,.job,.stat-card,.advanced-search,.interview-card,.empty-state,.shortcut-card,.rights-item,.privacy-article,.panel.soft){background:var(--surface);border-color:var(--line);color:var(--text)}
+html[data-theme="dark"] :is(.nav-link,.job-company,.job-description,.pill,.small-note,.job-actions .hint,label,.privacy-article p,.stat-card small,.brand-subtitle){color:var(--muted)}
+html[data-theme="dark"] :is(.nav-link.active,.nav-link:hover,.pill,.job-logo,.quick-filter,button.secondary,button.ghost,.button.secondary,.alert-channels,.rights-response,.rights-deletion-check){background:#294459;color:#e3eff9;border-color:var(--line)}
+html[data-theme="dark"] :is(input,select,textarea,#accountEmail[readonly]){background:#142638;color:var(--text);border-color:var(--line)}
+html[data-theme="dark"] .pill.salary{background:#16483c;color:#c1f7de}
+html[data-theme="dark"] .cv-preview{background:white;color:#19334b;color-scheme:light}
+html[data-theme="dark"] .cv-preview :is(h2,h3){color:#19334b}
+html[data-theme="dark"] .google-signin{color:#243d52!important}
+@media(max-width:700px){.theme-control{margin:10px 0}.pipeline-row{min-width:0}}
+@media print{html[data-theme="dark"] body.printing-cv,html[data-theme="dark"] body.printing-cv .cv-builder-panel{background:#fff;color:#111;color-scheme:light}html[data-theme="dark"] body.printing-cv .cv-preview :is(h2,h3){color:#111}}

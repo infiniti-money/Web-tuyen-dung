@@ -55,4 +55,36 @@ using (exists(select 1 from public.application_interviews i join public.applicat
  where i.application_id=interview_responses.application_id and i.revision=interview_responses.revision and i.status='scheduled' and i.starts_at>now() and a.candidate_id=(select auth.uid())))
 with check (exists(select 1 from public.application_interviews i join public.applications a on a.id=i.application_id
  where i.application_id=interview_responses.application_id and i.revision=interview_responses.revision and i.status='scheduled' and i.starts_at>now() and a.candidate_id=(select auth.uid())));
--- Không tự gửi lời mời hoặc thay đổi production. Chống trùng lịch giữa nhiều hồ sơ là bước tiếp theo.
+-- Staging: ràng buộc chống chồng lịch tại DB, kể cả giao dịch đồng thời.
+create extension if not exists btree_gist;
+create schema if not exists app_private;
+create table app_private.interview_slot_reservations(
+ application_id uuid primary key references public.application_interviews(application_id) on delete cascade,
+ candidate_id uuid not null, employer_id uuid not null, slot tstzrange not null,
+ exclude using gist (candidate_id with =,slot with &&),
+ exclude using gist (employer_id with =,slot with &&)
+);
+alter table app_private.interview_slot_reservations enable row level security;
+revoke all on app_private.interview_slot_reservations from public,anon,authenticated;
+-- AFTER trigger chạy sau RLS; function chỉ dùng nội bộ và không cấp EXECUTE cho client.
+create function app_private.reserve_interview_slot() returns trigger language plpgsql security definer set search_path='' as $reserve$
+declare candidate uuid; employer uuid;
+begin
+ if new.status='cancelled' then
+   delete from app_private.interview_slot_reservations where application_id=new.application_id;
+   return new;
+ end if;
+ select a.candidate_id,c.owner_id into strict candidate,employer
+ from public.applications a join public.jobs j on j.id=a.job_id join public.companies c on c.id=j.company_id
+ where a.id=new.application_id;
+ insert into app_private.interview_slot_reservations(application_id,candidate_id,employer_id,slot)
+ values(new.application_id,candidate,employer,tstzrange(new.starts_at,new.starts_at+make_interval(mins=>new.duration_minutes),'[)'))
+ on conflict(application_id) do update set candidate_id=excluded.candidate_id,employer_id=excluded.employer_id,slot=excluded.slot;
+ return new;
+exception when exclusion_violation then
+ raise exception using errcode='23P01',message='interview_slot_unavailable',detail='',hint='';
+end;$reserve$;
+revoke all on function app_private.reserve_interview_slot() from public,anon,authenticated;
+create trigger reserve_interview_slot after insert or update on public.application_interviews for each row execute function app_private.reserve_interview_slot();
+-- Từ chối hoặc đề nghị đổi lịch không tự giải phóng chỗ. Chỉ hủy/đổi lịch mới giải phóng.
+-- Chưa triển khai production; cần audit owner của function và staging Supabase thật.
