@@ -153,11 +153,11 @@ export function createMarketplace({db,root,request,e,heading,onApply,onMessage=(
       '<div id="list" class="job-grid"></div><nav class="pagination" id="pagination" aria-label="Phân trang tin tuyển dụng"></nav></section>';
     const input=root.querySelector('#search');input.value=filters.keyword;
     let revision=0;
-    async function draw(){
+    async function draw(preloaded=null){
       const turn=++revision,keyword=filters.keyword;
       root.querySelectorAll('[data-quick]').forEach(b=>{const selected=filters.industry===b.dataset.quick;b.classList.toggle('active',selected);b.setAttribute('aria-pressed',String(selected))});
       let response=null;
-      if(serverSearch){root.querySelector('#list').setAttribute('aria-busy','true');try{response=await searchJobsOnServer(db,request,filters,currentPage,selectedCompany)}catch(error){if(turn===revision&&input.isConnected){root.querySelector('#list').setAttribute('aria-busy','false');onMessage('Không thể tải kết quả tìm kiếm')}return}if(turn!==revision||!input.isConnected)return;root.querySelector('#list').setAttribute('aria-busy','false')}
+      if(serverSearch){root.querySelector('#list').setAttribute('aria-busy','true');try{response=preloaded||await searchJobsOnServer(db,request,filters,currentPage,selectedCompany)}catch(error){if(turn===revision&&input.isConnected){root.querySelector('#list').setAttribute('aria-busy','false');onMessage('Không thể tải kết quả tìm kiếm')}return}if(turn!==revision||!input.isConnected)return;root.querySelector('#list').setAttribute('aria-busy','false')}
       let visible=response?response.items:allJobs.filter(j=>
         matchesJobKeyword(j,keyword)&&
         (!filters.location||j.location===filters.location)&&
@@ -180,7 +180,7 @@ export function createMarketplace({db,root,request,e,heading,onApply,onMessage=(
         const next=Number(b.dataset.pageNumber);
         if(next<1||next>pages)return;
         currentPage=next;draw();
-        root.querySelector('.marketplace-results').scrollIntoView({behavior:'smooth',block:'start'});
+        root.querySelector('.marketplace-results').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
       });
     }
     root.querySelectorAll('[data-quick]').forEach(button=>button.onclick=()=>{filters.industry=filters.industry===button.dataset.quick?'':button.dataset.quick;root.querySelector('#industry').value=filters.industry;currentPage=1;draw()});
@@ -191,7 +191,7 @@ export function createMarketplace({db,root,request,e,heading,onApply,onMessage=(
     root.querySelector('#clearFilters').onclick=()=>{filters=filterDefaults();selectedCompany='';currentPage=1;return jobs()};
     root.querySelector('#refreshJobs').onclick=()=>{allJobs=null;currentPage=1;jobs().catch(()=>onMessage('Không thể tải lại danh sách việc làm'))};
     if(root.querySelector('#clearCompany'))root.querySelector('#clearCompany').onclick=()=>{selectedCompany='';currentPage=1;jobs()};
-    draw();
+    draw(initial);
   }
 
   async function saved(){

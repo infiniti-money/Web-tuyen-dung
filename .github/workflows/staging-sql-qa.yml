@@ -25,3 +25,14 @@ jobs:
       - name: Run SQL on disposable PostgreSQL, never production
         run: |
           psql -h 127.0.0.1 -U postgres -d hyjobs_test -v ON_ERROR_STOP=1 -f tests/sql/staging-fixture.sql -f docs/sql/search-public-jobs-staging.sql -f docs/sql/application-interviews-staging.sql -f tests/sql/staging-checks.sql
+
+      - name: Backup and restore synthetic database only
+        env:
+          FIXTURE_CONTAINER: ${{ job.services.postgres.id }}
+        run: |
+          set -euo pipefail
+          docker exec "$FIXTURE_CONTAINER" pg_dump -U postgres -Fc hyjobs_test > /tmp/hyjobs-fixture.dump
+          docker exec "$FIXTURE_CONTAINER" createdb -U postgres hyjobs_restore
+          docker exec -i "$FIXTURE_CONTAINER" pg_restore -U postgres --exit-on-error -d hyjobs_restore < /tmp/hyjobs-fixture.dump
+          docker exec "$FIXTURE_CONTAINER" psql -U postgres -d hyjobs_restore -v ON_ERROR_STOP=1 -c "set role anon; select 1 / ((public.search_public_jobs_v2(p_keyword=>'nhan vien kiem thu')->>'total')::int=10005)::int;"
+          rm /tmp/hyjobs-fixture.dump

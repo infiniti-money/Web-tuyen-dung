@@ -1,4 +1,6 @@
 -- Staging ONLY. SECURITY INVOKER; only public approved jobs. No production migration.
+create index if not exists jobs_public_created_id_staging_idx on public.jobs(created_at desc,id) where status='published';
+create index if not exists jobs_public_company_staging_idx on public.jobs(company_id,created_at desc,id) where status='published';
 create or replace function public.search_public_jobs_v2(
  p_keyword text default '',p_location text default '',p_industry text default '',
  p_company uuid default null,p_page integer default 1,p_size integer default 12,

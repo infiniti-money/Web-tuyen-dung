@@ -40,10 +40,12 @@ class Query {
  constructor(table){this.table=table;this.conditions=[];this.max=1000;}
  select(fields,options){this.countOnly=options?.head===true;return this;}
  eq(field,value){this.conditions.push([field,value]);return this;}
+ gte(field,value){this.conditions.push([field,value,'gte']);return this;}
+ lt(field,value){this.conditions.push([field,value,'lt']);return this;}
  order(){return this;}
  limit(max){this.max=max;return this;}
- _items(){return (source[this.table]||[]).filter(row=>this.conditions.every(([key,value])=>
-   row[key]===value)).slice(0,this.max);}
+ _items(){return (source[this.table]||[]).filter(row=>this.conditions.every(([key,value,op])=>
+   op==='gte'?row[key]>=value:op==='lt'?row[key]<value:row[key]===value)).slice(0,this.max);}
  then(resolve,reject){const items=this._items();return Promise.resolve({data:this.countOnly?null:items,count:this.countOnly?items.length:null,error:null}).then(resolve,reject);}
  single(){const data=this._items()[0];return Promise.resolve({data:data||null,
    error:data?null:{message:'not found'}});}
@@ -183,6 +185,7 @@ def test_admin_visual_mock(browser):
         assert "CTY KIỂM THỬ HƯNG YÊN" in page.locator("#adminCompanies").inner_text()
         page.locator("#jobFilter").select_option("pending")
         assert page.get_by_role("heading",name="Hồ sơ tuyển dụng theo trạng thái").is_visible()
+        assert page.get_by_role("heading",name="Xu hướng hồ sơ theo tuần").is_visible()
         page.locator("[data-theme-select]").select_option("dark")
         assert page.locator("html").get_attribute("data-theme")=="dark"
         no_horizontal_overflow(page)
@@ -286,6 +289,8 @@ def test_candidate_alert_and_cv_routes_mock(browser):
         assert page.locator("#cvLibraryInput").count()==1
         page.locator("#cvName").fill("Ứng viên QA <script>")
         page.locator("#cvRole").fill("Kế toán")
+        page.locator("#cvCertificates").fill("Chứng chỉ QA")
+        assert "Chứng chỉ QA" in page.locator("#cvPreview").inner_text()
         page.locator("#cvTemplate").select_option("modern")
         assert page.locator("#cvPreview").get_attribute("data-template")=="modern"
         assert page.locator("#cvPreview").inner_text().find("Ứng viên QA <script>")>=0
@@ -494,6 +499,7 @@ def test_server_search_mock(browser):
         wait_ready(page,"#list .job")
         assert page.locator("#resultCount").inner_text()=="25"
         assert page.locator("#list .job").count()==12
+        assert page.evaluate("window.__searchCalls.length")==1
         page.locator('#pagination button').last.click()
         page.wait_for_function("document.querySelector('#pagination').innerText.includes('2 / 3')")
         assert "Kế toán 13" in page.locator("#list").inner_text()
