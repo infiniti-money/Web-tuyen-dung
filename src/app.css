@@ -604,3 +604,8 @@ html[data-theme="dark"]{--glass-elevation:0 12px 32px #0005;--glass-focus:#8ed6f
 #reviewSignal{max-width:260px}
 @media(max-width:700px){#reviewSignal{max-width:100%;width:100%}.review-signal-card{padding:12px}}
 @media(prefers-reduced-motion:reduce){.review-signal-card{animation:none;transition:none}}
+
+/* Bố cục lọc kiểm duyệt, hỗ trợ thao tác cảm ứng. */
+#reviewState{max-width:220px}.review-signal-card button{margin-top:8px;min-height:44px}
+@media(max-width:700px){#reviewState{max-width:100%;width:100%}.review-signal-card button{width:100%}}
+@media print{body.printing-cv .cv-preview p{overflow-wrap:anywhere;white-space:pre-wrap}}

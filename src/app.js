@@ -205,15 +205,22 @@ async function adminReview(){
  if(user?.id!==owner||profile?.role!=='admin'||page!=='admin-review')return;
  if(!Array.isArray(items)||items.length>100)throw Error('Danh sách kiểm duyệt không hợp lệ');
  const labels={advance_payment:'Yêu cầu thanh toán trước',credential_request:'Yêu cầu thông tin đăng nhập'};
- root.innerHTML=heading('Trung tâm quản trị','Tín hiệu kiểm duyệt tuyển dụng','Tín hiệu từ khóa có thể nhầm lẫn. Cần kiểm tra nội dung và ngữ cảnh trước khi quyết định.')+'<section class="panel"><div class="inline-actions"><label for="reviewSignal">Loại tín hiệu</label><select id="reviewSignal"><option value="">Tất cả</option><option value="advance_payment">Thanh toán trước</option><option value="credential_request">Thông tin đăng nhập</option></select><a class="button secondary" href="#dashboard">Về xét duyệt tin</a></div><p id="reviewCount" role="status"></p><div id="reviewItems"></div><p class="small-note">Tối đa 100 tin có tín hiệu gần nhất. Không tự động khóa tài khoản, từ chối hoặc xuất bản tin.</p></section>';
- const filter=q('#reviewSignal'),list=q('#reviewItems');
+ root.innerHTML=heading('Trung tâm quản trị','Tín hiệu kiểm duyệt tuyển dụng','Tín hiệu từ khóa có thể nhầm lẫn. Cần kiểm tra nội dung và ngữ cảnh trước khi quyết định.')+'<section class="panel"><div class="inline-actions"><label for="reviewSignal">Loại tín hiệu</label><select id="reviewSignal"><option value="">Tất cả</option><option value="advance_payment">Thanh toán trước</option><option value="credential_request">Thông tin đăng nhập</option></select><label for="reviewState">Trạng thái xem xét</label><select id="reviewState"><option value="all">Tất cả</option><option value="pending">Chưa xem xét</option><option value="reviewed">Đã xem xét</option></select><a class="button secondary" href="#dashboard">Về xét duyệt tin</a></div><p id="reviewCount" role="status"></p><div id="reviewItems"></div><p class="small-note">Tối đa 100 tin có tín hiệu gần nhất. Không tự động khóa tài khoản, từ chối hoặc xuất bản tin.</p></section>';
+ const filter=q('#reviewSignal'),state=q('#reviewState'),list=q('#reviewItems');
  function draw(){
   if(user?.id!==owner||profile?.role!=='admin'||!list.isConnected)return;
-  const visible=items.filter(x=>Array.isArray(x.signals)&&(!filter.value||x.signals.includes(filter.value)));
+  const visible=items.filter(x=>Array.isArray(x.signals)&&(!filter.value||x.signals.includes(filter.value))&&(state.value==='all'||(state.value==='reviewed'?Boolean(x.reviewed_at):!x.reviewed_at)));
   q('#reviewCount').textContent=visible.length+' tin cần xem xét';
-  list.innerHTML=visible.length?visible.map(x=>'<article class="review-signal-card"><h3>'+e(x.title)+'</h3><p>'+e(x.company_name)+' · '+e(statusLabels[x.job_status]||x.job_status)+'</p><ul>'+x.signals.filter(k=>Object.hasOwn(labels,k)).map(k=>'<li>'+e(labels[k])+'</li>').join('')+'</ul><p class="small-note">Mã tin: '+e(x.job_id)+'</p></article>').join(''):'<p>Không có tín hiệu phù hợp.</p>';
+  list.innerHTML=visible.length?visible.map(x=>'<article class="review-signal-card"><h3>'+e(x.title)+'</h3><p>'+e(x.company_name)+' · '+e(statusLabels[x.job_status]||x.job_status)+'</p><ul>'+x.signals.filter(k=>Object.hasOwn(labels,k)).map(k=>'<li>'+e(labels[k])+'</li>').join('')+'</ul><p class="small-note">Mã tin: '+e(x.job_id)+'</p>'+(x.reviewed_at?'<p>Đã xem xét · '+e(new Date(x.reviewed_at).toLocaleString('vi-VN'))+'</p>':x.revision?'<button type="button" class="secondary" data-review-ack="'+e(x.job_id)+'">Ghi nhận đã xem xét</button>':'')+'</article>').join(''):'<p>Không có tín hiệu phù hợp.</p>';
+  list.querySelectorAll('[data-review-ack]').forEach(btn=>btn.onclick=async()=>{
+   if(user?.id!==owner||profile?.role!=='admin'||!list.isConnected||btn.disabled)return;
+   const item=items.find(x=>x.job_id===btn.dataset.reviewAck);
+   if(!item?.revision||!window.confirm('Ghi nhận đã xem xét tín hiệu? Thao tác này không phê duyệt hay từ chối tin.'))return;
+   btn.disabled=true;
+   try{const ok=await request(db.rpc('admin_ack_job_review',{p_job:item.job_id,p_revision:item.revision}));if(user?.id!==owner||!list.isConnected)return;if(ok!==true){note('Tín hiệu đã thay đổi. Hãy tải lại trang.');return}await navigate('admin-review')}catch(err){if(list.isConnected)fail(err)}finally{btn.disabled=false}
+  });
  }
- filter.onchange=draw;draw();
+ filter.onchange=draw;state.onchange=draw;draw();
 }
 async function admin(){
   // Existing policies permit full moderation only for the admin role.

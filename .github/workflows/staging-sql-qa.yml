@@ -42,10 +42,16 @@ jobs:
 
       - name: Concurrent search QA (four clients, twelve requests)
         run: python3 tests/sql/staging-load.py
+      - name: A/B search benchmark on the same fixture and runner
+        run: |
+          psql -h 127.0.0.1 -U postgres -d hyjobs_test -v ON_ERROR_STOP=1 -f tests/sql/search-ab-baseline.sql
+          python3 tests/sql/staging-ab.py
       - name: Validate server abuse controls on synthetic data
         run: psql -h 127.0.0.1 -U postgres -d hyjobs_test -v ON_ERROR_STOP=1 -f tests/sql/staging-abuse-checks.sql
       - uses: actions/upload-artifact@v4
         with:
           name: postgres-load-qa
-          path: qa-postgres-load.json
+          path: |
+            qa-postgres-load.json
+            qa-postgres-ab.json
           retention-days: 7

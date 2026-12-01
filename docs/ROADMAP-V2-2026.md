@@ -125,3 +125,8 @@ Cập nhật: **02/11/2026**. Nền tảng hiện tại: [GitHub Pages](https://
 - Tối ưu sort/page bằng dữ liệu hẹp, lấy lại nội dung chỉ sau chọn ID; giữ nguyên giao diện RPC và chạy lại benchmark.
 - Trung tâm kiểm duyệt đọc-only, RPC private SECURITY DEFINER kiểm tra admin, wrapper public INVOKER, không cấp quyền đọc bảng private. Kiểm thử anon/ứng viên/doanh nghiệp/admin; feature flag reviewSignals mặc định tắt.
 - CV thêm dự án tiêu biểu, giao diện lọc tín hiệu mobile, E2E mock và kiểm thử XSS. Không tự phê duyệt/từ chối tin. Chưa nâng cấp toàn bộ giao diện hay triển khai DB thật; rollback revert PR, giữ flags tắt. V2.5 chưa đủ điều kiện.
+
+## Vòng sau PR #41 — 02/12/2026
+- CI PR #41 đạt 4/4; P50 2041,81 ms (+30,7%), P95 2120,90 ms (+31,9%) so với #40; chưa xác định nguyên nhân do runner khác. Thêm A/B cùng runner, 24 mẫu mỗi phương án, đối chiếu kết quả và đảo thứ tự thử.
+- Nhật ký ghi nhận xem xét theo revision tín hiệu, admin-only, idempotent; nội dung thay đổi cần xem xét lại. Không tự đổi trạng thái tin. Bảng private không cho client đọc trực tiếp; xóa tin sẽ xóa nhật ký gắn với tin, cần chính sách lưu giữ trước production.
+- Cải thiện bố cục lọc và in CV. Chưa nghiệm thu Supabase staging thực, chưa bật flags hoặc phát hành v2.5. Rollback revert PR.
