@@ -37,6 +37,7 @@ export function createAccountFeatures({db,root,request,e,heading,note,getUser,ge
       }
     };
     form.addEventListener('input',render);
+    form.addEventListener('change',render);
     form.onsubmit=ev=>{ev.preventDefault();if(!String(new FormData(form).get('name')||'').trim()){note('Vui lòng nhập họ tên');return}render();document.body.classList.add('printing-cv');try{window.print()}finally{document.body.classList.remove('printing-cv')}};
     form.onreset=()=>queueMicrotask(()=>preview.replaceChildren());
   }

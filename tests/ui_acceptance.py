@@ -456,10 +456,41 @@ def test_google_auth_mobile_mock(browser):
         assert not errors,errors
     finally:context.close()
 
+
+SERVER_SEARCH_MOCK = r"""
+const data=Array.from({length:25},(_,i)=>({id:'30000000-0000-4000-8000-'+String(i+1).padStart(12,'0'),company_id:'10000000-0000-4000-8000-000000000001',title:'Kế toán '+(i+1),description:'QA',location:'Hưng Yên',industry:'Tài chính',salary_min:10,salary_max:15,created_at:'2026-10-31T00:00:00Z',companies:{status:'approved',name:'Đông Á'}}));
+export function createClient(){return {auth:{getUser:async()=>({data:{user:null}})},rpc:async(name,p)=>{
+ if(name!=='search_public_jobs_v2')throw Error('Unexpected RPC');
+ window.__searchCalls??=[];window.__searchCalls.push(p);
+ const items=p.p_keyword==='none'?[]:data;
+ return {data:{total:items.length,publicTotal:data.length,locations:['Hưng Yên'],industries:['Tài chính'],items:items.slice((p.p_page-1)*12,p.p_page*12)},error:null};
+}}}
+"""
+def test_server_search_mock(browser):
+    context=browser.new_context(viewport={"width":390,"height":844},is_mobile=True,has_touch=True,service_workers="block")
+    page=context.new_page()
+    try:
+        page.route("**/config.public.js",lambda route:route.fulfill(status=200,content_type="text/javascript",body="window.HYJOBS_CONFIG={url:'https://qa.supabase.co',anonKey:'sb_publishable_fixture',serverSearch:true};"))
+        page.route("**/esm.sh/@supabase/supabase-js@2.75.0*",lambda route:route.fulfill(status=200,content_type="text/javascript",headers={"access-control-allow-origin":"*"},body=SERVER_SEARCH_MOCK))
+        page.goto(BASE+"#jobs",wait_until="domcontentloaded")
+        wait_ready(page,"#list .job")
+        assert page.locator("#resultCount").inner_text()=="25"
+        assert page.locator("#list .job").count()==12
+        page.locator('#pagination button').last.click()
+        page.wait_for_function("document.querySelector('#pagination').innerText.includes('2 / 3')")
+        assert "Kế toán 13" in page.locator("#list").inner_text()
+        page.locator("#search").fill("none")
+        page.wait_for_function("document.querySelector('#resultCount').innerText==='0'")
+        assert page.locator("#list .job").count()==0
+        assert page.evaluate("window.__searchCalls.at(-1).p_page")==1
+        no_horizontal_overflow(page)
+    finally:context.close()
+
 def main():
     with sync_playwright() as p:
         browser=p.chromium.launch(headless=True,args=["--no-sandbox"])
         try:
+            check("Server search feature flag — mocked RPC pagination",lambda:test_server_search_mock(browser))
             check("Mobile 390px — live public filters and sorting",
                   lambda:test_mobile_filters(browser,390,844))
             check("Mobile 360px — live filters without overflow",
