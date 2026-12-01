@@ -29,7 +29,7 @@ test('production artifact excludes source, database and workflow files',()=>{
  execFileSync('node',['scripts/build-pages.mjs'],{stdio:'pipe'});
  const top=readdirSync('dist').sort();
  assert.deepEqual(top,['.nojekyll','app.html','config.google.js','config.notifications.js','config.public.js','config.turnstile.js','index.html','manifest.webmanifest','src','sw.js']);
- assert.deepEqual(readdirSync('dist/src'),['account-features.js','app.css','app.js','bookmarks.js','google-auth.js','marketplace.js','pdf-safety.js','privacy-rights.js','profile-contact.js','push-notifications.js','turnstile-auth.js']);
+ assert.deepEqual(readdirSync('dist/src'),['account-features.js','app.css','app.js','bookmarks.js','google-auth.js','marketplace.js','pdf-safety.js','privacy-rights.js','profile-contact.js','push-notifications.js','theme.js','turnstile-auth.js']);
  assert.ok(!existsSync('dist/supabase/schema.sql'));
 });
 
@@ -499,4 +499,9 @@ test('staging features are explicitly gated and CSS-only cache excludes private 
  assert.match(app,/cfg\.interviews!==true/);
  assert.match(sw,/req\.destination!=="style"/);
  assert.match(sw,/new URL\("\.\/src\/app\.css",scope\)/);
+});
+
+test('theme preference stores only an allowlisted display mode',()=>{
+ const theme=read('src/theme.js');assert.match(theme,/choices=\['system','light','dark'\]/);assert.match(theme,/localStorage\.setItem\(key,mode\)/);
+ assert.doesNotMatch(theme,/user_id|email|fetch\(/);
 });

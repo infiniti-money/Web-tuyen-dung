@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 
 const read=p=>readFileSync(p,'utf8');
-const fn=read('supabase/functions/job-alert-dispatch/index.ts')+'\n'+read('supabase/functions/job-alert-dispatch/matching.ts');
+const fn=read('supabase/functions/job-alert-dispatch/index.ts')+'\n'+read('supabase/functions/job-alert-dispatch/matching.ts')+'\n'+read('supabase/functions/job-alert-dispatch/delivery.ts');
 const dispatch=read('.github/workflows/dispatch-job-alerts.yml');
 const sql=read('supabase/migrations/20261031071529_opt_in_job_email_webpush_foundation.sql');
 const publicKey=read('config.notifications.js');
