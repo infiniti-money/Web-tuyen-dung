@@ -24,3 +24,6 @@ jobs:
         run: deno check supabase/functions/job-alert-dispatch/index.ts
       - name: Assert notification security and activation guardrails
         run: node --test tests/notification-security.test.mjs
+
+      - name: Behavioral matching and endpoint tests (no network permissions)
+        run: deno test supabase/functions/job-alert-dispatch/matching_test.ts

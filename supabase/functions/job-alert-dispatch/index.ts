@@ -4,6 +4,7 @@
 // Supabase project built-ins SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY are server-only.
 import { createClient } from "npm:@supabase/supabase-js@2.75.0";
 import webPush from "npm:web-push@3.6.7";
+import {matches,isKnownPushEndpoint} from "./matching.ts";
 
 const serviceUrl=Deno.env.get("SUPABASE_URL")||"";
 const serviceKey=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")||"";
@@ -24,29 +25,6 @@ async function equalToken(a:string,b:string){
   const aa=await buf(a),bb=await buf(b);
   let diff=0;for(let i=0;i<aa.length;i++)diff|=aa[i]^bb[i];
   return diff===0;
-}
-function normalize(s:unknown){return String(s??"").normalize("NFD").replace(/\p{M}/gu,"").toLocaleLowerCase("vi").replace(/đ/g,"d").replace(/\s+/g," ").trim()}
-function matches(pref:Record<string,unknown>,job:Record<string,unknown>){
-  if(pref.enabled!==true)return false;
-  const term=normalize(pref.keyword),location=normalize(pref.location),industry=normalize(pref.industry);
-  const searchable=normalize([job.title,job.industry,job.company_name,job.location].join(" "));
-  if(term&&!term.split(" ").every(word=>searchable.includes(word)))return false;
-  if(location&&!normalize(job.location).includes(location))return false;
-  if(industry&&!normalize(job.industry).includes(industry))return false;
-  if(pref.min_salary!==null&&pref.min_salary!==undefined
-      &&Number(job.salary_max??job.salary_min??0)<Number(pref.min_salary))return false;
-  return true;
-}
-function isKnownPushEndpoint(raw:string){
-  try{
-    const u=new URL(raw);
-    if(u.protocol!=="https:"||u.username||u.password||u.port)return false;
-    return u.hostname==="fcm.googleapis.com"||
-      u.hostname==="updates.push.services.mozilla.com"||
-      u.hostname==="web.push.apple.com"||
-      u.hostname.endsWith(".push.apple.com")||
-      u.hostname.endsWith(".notify.windows.com");
-  }catch{return false}
 }
 function escapeHtml(s:unknown){
   return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]!));

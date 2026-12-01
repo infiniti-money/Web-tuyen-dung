@@ -1,0 +1,20 @@
+-- Synthetic PostgreSQL fixture; no production credentials or rows.
+create role anon nologin;
+create role authenticated nologin;
+create schema auth;
+create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;
+grant usage on schema auth to anon,authenticated;
+create table public.companies(id uuid primary key,owner_id uuid,name text,status text);
+create table public.jobs(id uuid primary key,company_id uuid references public.companies,title text,description text,requirements text,location text,industry text,salary_min integer,salary_max integer,status text,created_at timestamptz);
+create table public.applications(id uuid primary key,job_id uuid references public.jobs,candidate_id uuid,status text);
+alter table public.companies enable row level security;
+alter table public.jobs enable row level security;
+alter table public.applications enable row level security;
+grant select on public.companies,public.jobs to anon,authenticated;
+grant select on public.applications to authenticated;
+create policy company_read on public.companies for select using(status='approved' or owner_id=auth.uid());
+create policy job_read on public.jobs for select using(status='published' or exists(select 1 from public.companies c where c.id=company_id and c.owner_id=auth.uid()));
+create policy application_read on public.applications for select to authenticated using(candidate_id=auth.uid() or exists(select 1 from public.jobs j join public.companies c on c.id=j.company_id where j.id=job_id and c.owner_id=auth.uid()));
+insert into public.companies values ('10000000-0000-4000-8000-000000000001','20000000-0000-4000-8000-000000000001','Đông Á','approved'),('10000000-0000-4000-8000-000000000002','20000000-0000-4000-8000-000000000002','Ẩn','pending');
+insert into public.jobs values ('30000000-0000-4000-8000-000000000001','10000000-0000-4000-8000-000000000001','Kế toán','Mô tả','Excel','Hưng Yên','Tài chính',10,15,'published',now()),('30000000-0000-4000-8000-000000000002','10000000-0000-4000-8000-000000000002','Kế toán ẩn','','','Hưng Yên','Tài chính',10,15,'published',now());
+insert into public.applications values ('40000000-0000-4000-8000-000000000001','30000000-0000-4000-8000-000000000001','50000000-0000-4000-8000-000000000001','shortlisted');

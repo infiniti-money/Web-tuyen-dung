@@ -49,3 +49,11 @@ self.addEventListener("fetch",event=>{
   {status:503,headers:{"Content-Type":"text/html; charset=utf-8","Cache-Control":"no-store"}}
   )));
 });
+
+// Chỉ cache CSS công khai, network-first; tuyệt đối không cache API, HTML hay CV.
+const publicStyleCache='hyjobs-public-style-v1';
+self.addEventListener("fetch",event=>{
+ const req=event.request,scope=new URL(self.registration.scope),url=new URL(req.url);
+ if(req.method!=="GET"||req.destination!=="style"||url.href!==new URL("./src/app.css",scope).href)return;
+ event.respondWith((async()=>{const cache=await caches.open(publicStyleCache);try{const res=await fetch(req);if(res.ok&&res.type==="basic")await cache.put(req,res.clone());return res}catch(error){const saved=await cache.match(req);if(saved)return saved;throw error}})());
+});
