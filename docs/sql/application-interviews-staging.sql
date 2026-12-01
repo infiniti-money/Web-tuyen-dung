@@ -110,6 +110,13 @@ using (recipient_id=(select auth.uid()) and exists(select 1 from public.applicat
 create policy "recipient marks own unread events" on public.interview_events for update to authenticated
 using (recipient_id=(select auth.uid()) and read_at is null and exists(select 1 from public.application_interviews i where i.application_id=interview_events.application_id))
 with check (recipient_id=(select auth.uid()) and read_at is not null and exists(select 1 from public.application_interviews i where i.application_id=interview_events.application_id));
+create function app_private.stamp_interview_read() returns trigger language plpgsql security invoker set search_path='' as $stamp$
+begin
+ if old.read_at is null and new.read_at is not null then new.read_at=now();end if;
+ return new;
+end;$stamp$;
+revoke all on function app_private.stamp_interview_read() from public,anon,authenticated;
+create trigger stamp_interview_read before update of read_at on public.interview_events for each row execute function app_private.stamp_interview_read();
 create function public.mark_interview_event_read(p_event uuid) returns boolean language sql volatile security invoker set search_path='' as $read$
  with changed as (update public.interview_events set read_at=now() where id=p_event and recipient_id=(select auth.uid()) and read_at is null returning id)
  select exists(select 1 from changed);
