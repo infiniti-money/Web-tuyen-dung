@@ -20,7 +20,13 @@ self.addEventListener("push",event=>{
 });
 self.addEventListener("notificationclick",event=>{
  event.notification.close();
- const url=event.notification.data?.url||new URL("./app.html#alerts",self.registration.scope).href;
+ // Kiểm tra lại URL khi mở thông báo; không tin dữ liệu thông báo cũ.
+ const fallback=new URL("./app.html#alerts",self.registration.scope);
+ let url=fallback.href;
+ try{
+   const candidate=new URL(String(event.notification.data?.url||""),self.registration.scope);
+   if(candidate.origin===fallback.origin&&candidate.pathname===fallback.pathname&&!candidate.search&&(/^#job\/[0-9a-f-]{36}$/i.test(candidate.hash)||candidate.hash==="#alerts"))url=candidate.href;
+ }catch{}
  event.waitUntil((async()=>{
    const clients=await self.clients.matchAll({type:"window",includeUncontrolled:true});
    for(const client of clients){

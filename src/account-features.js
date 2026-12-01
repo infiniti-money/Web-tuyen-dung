@@ -1,10 +1,11 @@
 import {enableWebPush,disableWebPush,isPushConfigured,supportedPush} from './push-notifications.js';
 import {validateCvPdf} from './pdf-safety.js';
+import {normalizeJobSearch,matchesJobKeyword} from './marketplace.js';
 // Candidate-facing account features. Opt-in channels are stored with RLS; no client sends.
 export function createAccountFeatures({db,root,request,e,heading,note,getUser,getRole}){
   const empty=(title,desc)=>'<div class="empty-state"><strong>'+e(title)+'</strong><p>'+e(desc)+'</p></div>';
   const formatSize=n=>(Number(n)/1048576).toFixed(2)+' MB';
-  const clean=s=>String(s||'').trim().toLocaleLowerCase('vi');
+  const clean=normalizeJobSearch;
   async function requireCandidate(){
     const user=getUser();
     if(!user||getRole()!=='candidate'){
@@ -19,6 +20,24 @@ export function createAccountFeatures({db,root,request,e,heading,note,getUser,ge
     if(error||!data?.signedUrl)throw error||Error('Không thể mở CV');
     window.open(data.signedUrl,'_blank','noopener,noreferrer');
   }
+  // CV chỉ tồn tại trong bộ nhớ trang; không gửi lên máy chủ hoặc lưu localStorage.
+  function bindCvBuilder(){
+    const form=root.querySelector('#cvBuilder'),preview=root.querySelector('#cvPreview');
+    const render=()=>{
+      const data=new FormData(form);
+      preview.replaceChildren();
+      for(const [name,label] of [['name',''],['role','Vị trí mong muốn'],['contact','Liên hệ'],['summary','Giới thiệu'],['experience','Kinh nghiệm'],['education','Học vấn'],['skills','Kỹ năng']]){
+        const value=String(data.get(name)||'').trim();
+        if(!value)continue;
+        const section=document.createElement('section');
+        if(label){const h=document.createElement('h3');h.textContent=label;section.append(h)}
+        const body=document.createElement(name==='name'?'h2':'p');body.textContent=value;section.append(body);preview.append(section);
+      }
+    };
+    form.addEventListener('input',render);
+    form.onsubmit=ev=>{ev.preventDefault();if(!String(new FormData(form).get('name')||'').trim()){note('Vui lòng nhập họ tên');return}render();document.body.classList.add('printing-cv');try{window.print()}finally{document.body.classList.remove('printing-cv')}};
+    form.onreset=()=>queueMicrotask(()=>preview.replaceChildren());
+  }
   async function cv(){
     const user=await requireCandidate();if(!user)return;
     const [docs,apps]=await Promise.all([
@@ -31,6 +50,11 @@ export function createAccountFeatures({db,root,request,e,heading,note,getUser,ge
       '<div class="stats-grid">'+
        '<div class="stat-card"><span class="stat-label">CV trong thư viện</span><strong>'+docs.length+'</strong><small>Chỉ tài khoản của bạn truy cập</small></div>'+
        '<div class="stat-card"><span class="stat-label">CV đã gửi cùng hồ sơ</span><strong>'+used.size+'</strong><small>Không thể xóa khi đang gắn với đơn ứng tuyển</small></div></div>'+
+      '<section class="panel cv-builder-panel"><h2>Tạo CV trên thiết bị</h2><p class="muted">Nội dung không tự lưu, không gửi lên hệ thống. Chọn In / lưu PDF trong hộp thoại trình duyệt, sau đó tự tải PDF vào thư viện nếu muốn.</p>'+
+      '<form id="cvBuilder"><div class="form-row"><div><label for="cvName">Họ và tên</label><input id="cvName" name="name" required maxlength="100" autocomplete="name"></div><div><label for="cvRole">Vị trí mong muốn</label><input id="cvRole" name="role" maxlength="150"></div></div>'+
+      '<label for="cvContact">Liên hệ (tùy chọn)</label><input id="cvContact" name="contact" maxlength="160" autocomplete="off"><label for="cvSummary">Giới thiệu</label><textarea id="cvSummary" name="summary" maxlength="1000"></textarea>'+
+      '<label for="cvExperience">Kinh nghiệm</label><textarea id="cvExperience" name="experience" maxlength="3000"></textarea><label for="cvEducation">Học vấn</label><textarea id="cvEducation" name="education" maxlength="1500"></textarea><label for="cvSkills">Kỹ năng</label><textarea id="cvSkills" name="skills" maxlength="1000"></textarea>'+
+      '<div class="inline-actions"><button type="submit">In / lưu CV PDF</button><button class="secondary" type="reset">Xóa nội dung</button></div></form><article id="cvPreview" class="cv-preview" aria-label="Xem trước CV"></article></section>'+
       '<section class="panel"><h2>Tải CV mới</h2><p class="muted">Chỉ hỗ trợ tệp PDF tối đa 5 MB. Bạn sẽ chủ động chọn CV khi ứng tuyển.</p>'+
       '<form id="cvLibraryForm"><label for="cvLibraryInput">Chọn PDF</label><input type="file" id="cvLibraryInput" name="cv" accept="application/pdf,.pdf" required>'+
       '<p id="cvLibraryHint" role="status" class="small-note">Chưa chọn tệp</p>'+
@@ -43,6 +67,7 @@ export function createAccountFeatures({db,root,request,e,heading,note,getUser,ge
       empty('Chưa có CV lưu trong thư viện','Bạn có thể tải lên một bản PDF để sử dụng cho nhiều lần ứng tuyển.'))+'</section>'+
       (legacy.length?'<section class="panel"><h2>CV đã gửi trước đây</h2><p class="muted">Các CV dưới đây đang gắn với hồ sơ ứng tuyển; chúng được bảo vệ và không thể xóa tại đây.</p>'+
        legacy.map(a=>'<div class="cv-library-item"><div><strong>'+e(a.jobs?.title||'CV đã nộp')+'</strong><p class="small-note">'+new Date(a.created_at).toLocaleDateString('vi-VN')+'</p></div><button class="secondary" data-view-cv="'+e(a.cv_path)+'" type="button">Xem CV</button></div>').join('')+'</section>':'');
+    bindCvBuilder();
     const fileInput=root.querySelector('#cvLibraryInput'),hint=root.querySelector('#cvLibraryHint');
     fileInput.onchange=()=>{const f=fileInput.files?.[0];hint.textContent=f?f.name+' · '+formatSize(f.size):'Chưa chọn tệp'};
     root.querySelector('#cvLibraryForm').onsubmit=async ev=>{
@@ -76,12 +101,12 @@ export function createAccountFeatures({db,root,request,e,heading,note,getUser,ge
     const user=await requireCandidate();if(!user)return;
     const [rows,jobs]=await Promise.all([
       request(db.from('job_alert_preferences').select('*').eq('user_id',user.id).limit(1)),
-      request(db.from('jobs').select('id,title,industry,location,salary_min,salary_max,created_at,companies(name)').eq('status','published').order('created_at',{ascending:false}).limit(200))
+      request(db.from('jobs').select('id,title,industry,location,salary_min,salary_max,created_at,companies!inner(name,status)').eq('status','published').eq('companies.status','approved').order('created_at',{ascending:false}).limit(200))
     ]);
     const pref=rows[0]||null,enabled=pref?.enabled??true;
     const match=job=>{
-      if(!enabled||!pref)return false;
-      if(clean(pref.keyword)&&!clean([job.title,job.industry,job.companies?.name].join(' ')).includes(clean(pref.keyword)))return false;
+      if(!enabled||!pref||job.companies?.status!=='approved')return false;
+      if(!matchesJobKeyword(job,pref.keyword))return false;
       if(clean(pref.location)&&!clean(job.location).includes(clean(pref.location)))return false;
       if(clean(pref.industry)&&!clean(job.industry).includes(clean(pref.industry)))return false;
       if(pref.min_salary!=null&&(job.salary_max??job.salary_min??0)<pref.min_salary)return false;

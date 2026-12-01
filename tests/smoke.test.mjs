@@ -448,3 +448,23 @@ test('saved jobs query by validated ID in bounded batches and exclude unapproved
  assert.deepEqual(await loadSavedPublicJobs(db,async value=>value,['invalid']),[]);
  assert.equal(calls.length,2);
 });
+
+test('local CV builder uses text rendering and explicit printing without automatic upload',()=>{
+ const code=read('src/account-features.js'),part=code.slice(code.indexOf('function bindCvBuilder'),code.indexOf('async function cv()'));
+ assert.match(part,/body\.textContent=value/);
+ assert.match(part,/window\.print\(\)/);
+ assert.doesNotMatch(part,/innerHTML|localStorage|\.upload\(|fetch\(/);
+ assert.match(read('src/app.css'),/body\.printing-cv/);
+});
+test('interview calendar creates a private local event without sending invitations',()=>{
+ const code=read('src/app.js'),part=code.slice(code.indexOf("if(q('#interviewCalendar'))"),code.indexOf("if(q('#employerProfileForm'))"));
+ assert.match(part,/CLASS:PRIVATE/);
+ assert.match(part,/text\/calendar/);
+ assert.doesNotMatch(part,/\.insert\(|fetch\(|ATTENDEE|full_name/);
+});
+test('notification click validates same-origin destination and referral privacy',()=>{
+ const sw=read('sw.js').split('notificationclick')[1];
+ assert.match(sw,/candidate\.origin===fallback\.origin/);
+ assert.match(sw,/candidate\.pathname===fallback\.pathname/);
+ assert.match(read('app.html'),/name="referrer" content="no-referrer"/);
+});
