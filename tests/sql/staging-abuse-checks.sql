@@ -5,7 +5,9 @@ alter table public.applications add column created_at timestamptz not null defau
 -- Fixture role helpers: use identity fixed for QA, never use this in production.
 create function app_private.is_candidate() returns boolean language sql stable as $role$select auth.uid()='50000000-0000-4000-8000-000000000099'::uuid$role$;
 create function app_private.is_employer() returns boolean language sql stable as $role$select auth.uid()='20000000-0000-4000-8000-000000000099'::uuid$role$;
+create function app_private.is_admin() returns boolean language sql stable as $role$select auth.uid()='60000000-0000-4000-8000-000000000099'::uuid$role$;
 grant usage on schema app_private to authenticated;
+grant execute on function app_private.is_admin() to authenticated;
 grant execute on function app_private.is_candidate(),app_private.is_employer() to authenticated;
 grant insert on public.jobs,public.applications to authenticated;
 create policy qa_job_insert on public.jobs for insert to authenticated with check(app_private.is_employer() and exists(select 1 from public.companies c where c.id=company_id and c.owner_id=auth.uid() and c.status='approved'));
@@ -39,6 +41,26 @@ insert into public.applications(id,job_id,candidate_id,status,cover_letter)
 select gen_random_uuid(),id,auth.uid(),'submitted','QA' from public.jobs where company_id='10000000-0000-4000-8000-000000000001' and status='published' limit 15;
 do $test$begin
  begin insert into public.applications(id,job_id,candidate_id,status,cover_letter) values(gen_random_uuid(),'30000000-0000-4000-8000-000000000001',auth.uid(),'submitted','QA');raise exception 'candidate rate missing';exception when raise_exception then if sqlerrm<>'Application rate limit: try again later' then raise;end if;end;
+end;$test$;
+reset role;
+set role authenticated;
+select set_config('request.jwt.claim.sub','20000000-0000-4000-8000-000000000099',false);
+do $test$begin
+ begin perform 1 from public.admin_job_review_signals(100);raise exception 'employer access allowed';exception when insufficient_privilege then null;end;
+end;$test$;
+select set_config('request.jwt.claim.sub','50000000-0000-4000-8000-000000000099',false);
+do $test$begin
+ begin perform 1 from public.admin_job_review_signals(100);raise exception 'candidate access allowed';exception when insufficient_privilege then null;end;
+end;$test$;
+select set_config('request.jwt.claim.sub','60000000-0000-4000-8000-000000000099',false);
+do $test$begin
+ if not exists(select 1 from public.admin_job_review_signals(100) where job_id='30000000-0000-4000-8000-000000000099' and signals@>array['advance_payment','credential_request']) then raise exception 'admin review data missing';end if;
+ begin perform 1 from app_private.job_review_signals;raise exception 'direct table access allowed';exception when insufficient_privilege then null;end;
+end;$test$;
+reset role;
+set role anon;
+do $test$begin
+ begin perform 1 from public.admin_job_review_signals(100);raise exception 'anonymous access allowed';exception when insufficient_privilege then null;end;
 end;$test$;
 reset role;
 rollback;

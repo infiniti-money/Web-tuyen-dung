@@ -28,17 +28,22 @@ create or replace function public.search_public_jobs_v2(
  select j.*,case when exists(select 1 from tokens) then replace(regexp_replace(normalize(lower(concat_ws(' ',j.title,j.description,j.requirements,j.location,j.industry,j.companies->>'name')),NFD),'[̀-ͯ]','','g'),'đ','d') else '' end as search_text
  from filtered j
  ), matched as materialized (
- select * from normalized j where not exists(select 1 from tokens where strpos(j.search_text,term)=0)
+ select j.id,j.created_at,j.salary_min,j.salary_max from normalized j where not exists(select 1 from tokens where strpos(j.search_text,term)=0)
  ), ranked as (
  select *,row_number() over(order by
  case when p_sort='oldest' then created_at end asc,
  case when p_sort='salaryasc' then coalesce(salary_min,salary_max) end asc nulls last,
  case when p_sort='salarydesc' then coalesce(salary_max,salary_min) end desc nulls last,
  created_at desc,id asc) as rn from matched
- ), page as (
- select * from ranked order by rn
+ ), selected as (
+ select id,rn from ranked order by rn
  limit greatest(1,least(coalesce(p_size,12),50))
  offset (greatest(1,least(coalesce(p_page,1),10000))-1)*greatest(1,least(coalesce(p_size,12),50))
+ ), page as (
+ select j.id,j.company_id,j.title,j.description,j.requirements,j.location,j.industry,j.salary_min,j.salary_max,j.created_at,
+ jsonb_build_object('id',c.id,'name',c.name,'status',c.status) as companies,s.rn
+ from selected s join public.jobs j on j.id=s.id join public.companies c on c.id=j.company_id
+ where j.status='published' and c.status='approved'
  )
  select jsonb_build_object('total',(select count(*) from matched),'publicTotal',(select count(*) from available),
  'locations',coalesce((select jsonb_agg(distinct location) from available where location is not null),'[]'::jsonb),

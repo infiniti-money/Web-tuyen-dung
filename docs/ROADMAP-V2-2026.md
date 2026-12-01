@@ -119,3 +119,9 @@ Cập nhật: **02/11/2026**. Nền tảng hiện tại: [GitHub Pages](https://
 - Test migration rate limit hiện hữu (15 hồ sơ/30 phút, 50 tin/24h) trong fixture rollback; kiểm tra độ dài nội dung server và tín hiệu kiểm duyệt riêng tư. Tín hiệu từ khóa có thể sai, không tự khóa tài khoản hay kết luận lừa đảo; chưa có giao diện duyệt tín hiệu private.
 - Trung tâm thông báo làm mới, test browser mock đánh dấu đọc, timestamp server; biểu đồ tương tác và CSV; CV màu nhấn và Liquid Glass cải thiện thêm.
 - Cổng v2.5 xem docs/releases/v2.5-readiness.md. Giữ flags tắt, không migration production. Rollback revert PR.
+
+## Vòng sau PR #40 — 02/12/2026
+- PR #40 đạt 4 workflow và hợp nhất. Benchmark 100.000 tin, 4 client/12 truy vấn: P50 1561,73 ms, P95/max 1607,86 ms, 12/12 hợp lệ; có thời gian khởi động psql, không phải SLA production.
+- Tối ưu sort/page bằng dữ liệu hẹp, lấy lại nội dung chỉ sau chọn ID; giữ nguyên giao diện RPC và chạy lại benchmark.
+- Trung tâm kiểm duyệt đọc-only, RPC private SECURITY DEFINER kiểm tra admin, wrapper public INVOKER, không cấp quyền đọc bảng private. Kiểm thử anon/ứng viên/doanh nghiệp/admin; feature flag reviewSignals mặc định tắt.
+- CV thêm dự án tiêu biểu, giao diện lọc tín hiệu mobile, E2E mock và kiểm thử XSS. Không tự phê duyệt/từ chối tin. Chưa nâng cấp toàn bộ giao diện hay triển khai DB thật; rollback revert PR, giữ flags tắt. V2.5 chưa đủ điều kiện.

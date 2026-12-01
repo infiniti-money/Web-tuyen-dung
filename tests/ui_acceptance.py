@@ -310,6 +310,8 @@ def test_candidate_alert_and_cv_routes_mock(browser):
         assert "Tiếng Anh QA" in page.locator("#cvPreview").inner_text()
         page.locator("#cvDensity").select_option("compact")
         assert page.locator("#cvPreview").get_attribute("data-density")=="compact"
+        page.locator("#cvProjects").fill("Dự án QA")
+        assert "Dự án QA" in page.locator("#cvPreview").inner_text()
         page.locator("#cvAccent").select_option("teal")
         assert page.locator("#cvPreview").get_attribute("data-accent")=="teal"
         assert page.locator("#cvPreview").inner_text().find("Ứng viên QA <script>")>=0
@@ -556,10 +558,39 @@ def test_interview_inbox_mock(browser):
         page.screenshot(path=str(ARTIFACTS/"interview-inbox-mobile-mocked.png"),full_page=True)
     finally:context.close()
 
+
+def test_admin_review_mock(browser):
+    context=browser.new_context(viewport={"width":390,"height":844},is_mobile=True,has_touch=True,service_workers="block")
+    page=context.new_page()
+    calls=[]
+    try:
+        mock=ADMIN_MOCK.replace("rpc:async()=>({data:[],error:null})", """rpc:async(name,args)=>{
+          if(name==='admin_job_review_signals'){window.__reviewCalls=(window.__reviewCalls||0)+1;return {data:[{job_id:'30000000-0000-4000-8000-000000000099',title:'QA <script>',company_name:'QA',job_status:'pending',signals:['advance_payment'],updated_at:'2026-12-01T00:00:00Z'}],error:null}}
+          return {data:[],error:null}}""")
+        page.route("**/config.public.js",lambda route:route.fulfill(status=200,content_type="text/javascript",body="window.HYJOBS_CONFIG={url:'https://qa.supabase.co',anonKey:'sb_publishable_fixture',reviewSignals:true};"))
+        page.route("**/esm.sh/@supabase/supabase-js@2.75.0*",lambda route:route.fulfill(status=200,content_type="text/javascript",headers={"access-control-allow-origin":"*"},body=mock))
+        page.goto(BASE+"#admin-review",wait_until="domcontentloaded")
+        wait_ready(page,"#reviewSignal")
+        assert page.get_by_text("QA <script>",exact=True).is_visible()
+        assert page.locator("#reviewItems script").count()==0
+        page.locator("#reviewSignal").select_option("credential_request")
+        assert "0 tin" in page.locator("#reviewCount").inner_text()
+        page.locator("#reviewSignal").select_option("")
+        assert "1 tin" in page.locator("#reviewCount").inner_text()
+        no_horizontal_overflow(page)
+        page.screenshot(path=str(ARTIFACTS/"review-signals-mocked-mobile.png"),full_page=True)
+        page.unroute("**/esm.sh/@supabase/supabase-js@2.75.0*")
+        page.route("**/esm.sh/@supabase/supabase-js@2.75.0*",lambda route:route.fulfill(status=200,content_type="text/javascript",headers={"access-control-allow-origin":"*"},body=mock.replace("role:'admin'","role:'candidate'")))
+        page.reload(wait_until="domcontentloaded")
+        page.get_by_role("heading",name="Không có quyền truy cập").wait_for()
+        assert page.evaluate("window.__reviewCalls||0")==0
+    finally:context.close()
+
 def main():
     with sync_playwright() as p:
         browser=p.chromium.launch(headless=True,args=["--no-sandbox"])
         try:
+            check("Admin review signals — permission and filter mock",lambda:test_admin_review_mock(browser))
             check("Interview inbox — isolated recipient and receipt mock",lambda:test_interview_inbox_mock(browser))
             check("Server search feature flag — mocked RPC pagination",lambda:test_server_search_mock(browser))
             check("Mobile 390px — live public filters and sorting",
