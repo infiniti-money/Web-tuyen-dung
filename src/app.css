@@ -541,3 +541,15 @@ html[data-theme="dark"] .cv-preview :is(h2,h3){color:#19334b}
 html[data-theme="dark"] .google-signin{color:#243d52!important}
 @media(max-width:700px){.theme-control{margin:10px 0}.pipeline-row{min-width:0}}
 @media print{html[data-theme="dark"] body.printing-cv,html[data-theme="dark"] body.printing-cv .cv-builder-panel{background:#fff;color:#111;color-scheme:light}html[data-theme="dark"] body.printing-cv .cv-preview :is(h2,h3){color:#111}}
+
+/* Tiếp tục chuẩn hóa dark mode cho bảng, thông báo, form và điều hướng bàn phím. */
+html[data-theme="dark"] :is(.table-wrap,table,th,td,.moderation-group,.cv-file-hint,.auth-separator,.rights-review,.privacy-pending,.applicant-toolbar){background:var(--surface);border-color:var(--line);color:var(--text)}
+html[data-theme="dark"] :is(.badge,.result-count,.saved-counter){background:#2a465b;color:#e1effb;border-color:var(--line)}
+html[data-theme="dark"] :is(.badge.approved,.badge.published,.badge.hired){background:#194b3e;color:#c3f6dd}
+html[data-theme="dark"] :is(.badge.pending,.badge.reviewing){background:#493c26;color:#ffe3a9}
+html[data-theme="dark"] :is(.badge.rejected,.badge.closed){background:#4a303a;color:#ffced7}
+html[data-theme="dark"] .skip-link{background:#142638;color:#fff}
+html[data-theme="dark"] .brand-name span{color:#8ed6ff}
+html[data-theme="dark"] .status-track{background:#294459}
+.interview-card [data-cancel-interview]{margin-top:12px}
+@media print{body.printing-cv #root{animation:none;transform:none}body.printing-cv main{min-height:0}body.printing-cv .cv-preview{color:#111;box-shadow:none}}

@@ -93,3 +93,24 @@ update public.application_interviews set status='cancelled' where application_id
 select set_config('request.jwt.claim.sub','20000000-0000-4000-8000-000000000003',false);
 insert into public.application_interviews(application_id,starts_at,duration_minutes) values('40000000-0000-4000-8000-000000000003','2099-01-01 09:15:00+00',30);
 reset role;
+
+-- Benchmark fixture only: do not infer production latency from CI.
+analyze public.jobs;
+analyze public.companies;
+set statement_timeout='15s';
+set role anon;
+\timing on
+select (public.search_public_jobs_v2(p_keyword=>'nhan vien kiem thu',p_page=>834)->>'total')::int as measured_fixture_total;
+\timing off
+reset role;
+reset statement_timeout;
+-- Cancelled interview cannot be responded to using stale revision.
+set role authenticated;
+select set_config('request.jwt.claim.sub','50000000-0000-4000-8000-000000000001',false);
+do $check$begin
+ begin
+ insert into public.interview_responses(application_id,revision,response)
+ select application_id,revision,'accepted' from public.application_interviews where status='cancelled';
+ raise exception 'cancelled response accepted';exception when insufficient_privilege then null;end;
+end;$check$;
+reset role;

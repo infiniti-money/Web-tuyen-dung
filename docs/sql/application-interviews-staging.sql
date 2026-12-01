@@ -25,7 +25,7 @@ create policy "approved employer edits own interview" on public.application_inte
 using (exists (select 1 from public.applications a join public.jobs j on j.id=a.job_id
  join public.companies c on c.id=j.company_id where a.id=application_id and c.owner_id=(select auth.uid()) and c.status='approved'))
 with check ((status='cancelled' or starts_at>now()) and exists (select 1 from public.applications a join public.jobs j on j.id=a.job_id
- join public.companies c on c.id=j.company_id where a.id=application_id and c.owner_id=(select auth.uid()) and c.status='approved'));
+ join public.companies c on c.id=j.company_id where a.id=application_id and c.owner_id=(select auth.uid()) and c.status='approved' and (application_interviews.status='cancelled' or a.status='shortlisted')));
 -- Mỗi lần đổi lịch/hủy lịch phải tạo revision mới; client không được ghi revision.
 create function public.rotate_interview_revision() returns trigger language plpgsql security invoker set search_path='' as $body$
 begin

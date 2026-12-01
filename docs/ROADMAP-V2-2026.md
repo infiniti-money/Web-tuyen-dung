@@ -90,3 +90,11 @@ Cập nhật: **02/11/2026**. Nền tảng hiện tại: [GitHub Pages](https://
 - Giao diện sáng/tối trang chủ và workspace, chỉ lưu tùy chọn hiển thị; PDF test Chromium từ CV giả lập, không tải lên Storage.
 - Dashboard pipeline count exact; mock provider kiểm thử 20 lượt claim trùng; cache CSS không làm hỏng tải mạng khi cache lỗi; canonical/OG.
 - Rollback: revert PR, giữ flags SQL tắt. Chưa nghiệm thu PDF trên iOS hoặc migration production.
+
+## Nâng cấp vòng sau PR #36 — 02/12/2026
+- PR #36 đã đạt 5 workflow và hợp nhất main; tính năng SQL vẫn tắt trên production.
+- Hủy lịch theo revision, trạng thái hủy trên dashboard hai bên; chỉ cập nhật lịch hợp lệ theo RLS. Không gửi email/push phỏng vấn.
+- Thống kê 3 tuần hoàn chỉnh theo UTC, không tải dữ liệu cá nhân; bỏ RPC tìm kiếm trùng lần đầu, thêm index thử nghiệm và benchmark fixture.
+- Bổ sung chứng chỉ CV, dark mode bảng/form, kiểm tra dữ liệu nhập và khóa nút gửi tin; không thay thế rate limit/CAPTCHA server.
+- Backup/restore CI dữ liệu giả lập bằng PostgreSQL 17; không sao lưu hoặc ghi dữ liệu production. Cần nghiệm thu staging Supabase đầy đủ, Storage và RPO/RTO trước triển khai migration.
+- Rollback frontend: revert PR. SQL vẫn trong docs/sql, không chạy migration tự động.
