@@ -84,3 +84,9 @@ Cập nhật: **02/11/2026**. Nền tảng hiện tại: [GitHub Pages](https://
 - Bổ sung phản hồi ứng viên theo revision của lịch, ngăn doanh nghiệp sửa phản hồi và vô hiệu phản hồi cũ khi đổi lịch. SQL chưa chạy production.
 - Bổ sung kiểm thử dataset 10.005 tin, UI RPC giả lập, provider giả lập không mạng, trạng thái aria-busy và bố cục in CV.
 - Giới hạn: chưa có Supabase staging hoàn chỉnh, chưa bật flags, chưa chống trùng lịch nhiều hồ sơ, chưa nghiệm thu PDF trên thiết bị thật. Rollback: revert PR; không có migration production.
+
+## Nâng cấp chống trùng lịch và giao diện — 02/12/2026
+- PostgreSQL staging: bảng đặt chỗ riêng, exclusion constraints theo ứng viên/doanh nghiệp, thông báo xung đột chung, kiểm thử chồng lịch/hủy/giờ liền kề. Chưa áp dụng production; cần audit owner function và Supabase staging thật.
+- Giao diện sáng/tối trang chủ và workspace, chỉ lưu tùy chọn hiển thị; PDF test Chromium từ CV giả lập, không tải lên Storage.
+- Dashboard pipeline count exact; mock provider kiểm thử 20 lượt claim trùng; cache CSS không làm hỏng tải mạng khi cache lỗi; canonical/OG.
+- Rollback: revert PR, giữ flags SQL tắt. Chưa nghiệm thu PDF trên iOS hoặc migration production.

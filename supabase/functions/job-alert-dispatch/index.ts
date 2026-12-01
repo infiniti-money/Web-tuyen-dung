@@ -5,7 +5,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2.75.0";
 import webPush from "npm:web-push@3.6.7";
 import {matches,isKnownPushEndpoint} from "./matching.ts";
-import {deliverEmail,deliverPush} from "./delivery.ts";
+import {deliverEmail,deliverPush,claimDelivery} from "./delivery.ts";
 
 const serviceUrl=Deno.env.get("SUPABASE_URL")||"";
 const serviceKey=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")||"";
@@ -102,13 +102,10 @@ Deno.serve(async(req:Request)=>{
             if(!found.length)continue;
           }
           // Unique constraint claims the pair before any outbound send: never double-send.
-          const claim=await db.from("job_notification_deliveries")
-            .insert({user_id:pref.user_id,job_id:job.id,channel,status:"processing"})
-            .select("id").single();
-          if(claim.error){
-            if(claim.error.code==="23505")continue;
-            console.error("claim_failed",{code:claim.error.code||"unknown"});continue;
-          }
+          let claim:{id:string}|null;
+          try{claim=await claimDelivery<{id:string}>(()=>db.from("job_notification_deliveries").insert({user_id:pref.user_id,job_id:job.id,channel,status:"processing"}).select("id").single())}
+          catch{console.error("claim_failed");continue}
+          if(!claim)continue;
           summary.claimed++;
           try{
             if(channel==="email"){
@@ -123,13 +120,13 @@ Deno.serve(async(req:Request)=>{
               await sendPush(found,work);
             }
             const deliveryUpdate=await db.from("job_notification_deliveries")
-              .update({status:"sent",sent_at:new Date().toISOString()}).eq("id",claim.data.id);
+              .update({status:"sent",sent_at:new Date().toISOString()}).eq("id",claim.id);
             if(deliveryUpdate.error)throw Error("delivery_success: "+deliveryUpdate.error.code);
             summary.sent++;
           }catch(error){
             const code=String((error as Error).message||"delivery_failed").slice(0,90);
             await db.from("job_notification_deliveries").update({status:"failed",error_code:code})
-              .eq("id",claim.data.id);
+              .eq("id",claim.id);
             console.error("delivery_error",{channel,code});
             summary.failed++;
           }

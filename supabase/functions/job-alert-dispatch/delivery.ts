@@ -12,3 +12,8 @@ export async function deliverPush<T>(subs:T[],allowed:(sub:T)=>boolean,send:(sub
  if(!success)throw Error("push_no_active_subscriptions");
  return success;
 }
+
+// A duplicate atomic claim never invokes the outbound provider.
+export async function claimDelivery<T>(claim:()=>PromiseLike<{data:T|null,error:{code?:string}|null}>):Promise<T|null>{
+ const result=await claim();if(result.error){if(result.error.code==="23505")return null;throw Error("delivery_claim_failed")}if(!result.data)throw Error("delivery_claim_empty");return result.data;
+}

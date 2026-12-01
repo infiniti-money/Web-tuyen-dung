@@ -1,7 +1,7 @@
 /* Notification worker for the /Web-tuyen-dung/ GitHub Pages scope.
    No CV, tokens, cookies or credential details are placed in notification payloads. */
 self.addEventListener("install",()=>self.skipWaiting());
-self.addEventListener("activate",event=>event.waitUntil(self.clients.claim()));
+self.addEventListener("activate",event=>event.waitUntil(Promise.all([self.clients.claim(),caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith("hyjobs-public-style-")&&k!==publicStyleCache).map(k=>caches.delete(k)))).catch(()=>{})])));
 self.addEventListener("push",event=>{
  let payload={};
  try{payload=event.data?.json()||{}}catch{payload={}}
@@ -51,9 +51,9 @@ self.addEventListener("fetch",event=>{
 });
 
 // Chỉ cache CSS công khai, network-first; tuyệt đối không cache API, HTML hay CV.
-const publicStyleCache='hyjobs-public-style-v1';
+const publicStyleCache='hyjobs-public-style-v2';
 self.addEventListener("fetch",event=>{
  const req=event.request,scope=new URL(self.registration.scope),url=new URL(req.url);
  if(req.method!=="GET"||req.destination!=="style"||url.href!==new URL("./src/app.css",scope).href)return;
- event.respondWith((async()=>{const cache=await caches.open(publicStyleCache);try{const res=await fetch(req);if(res.ok&&res.type==="basic")await cache.put(req,res.clone());return res}catch(error){const saved=await cache.match(req);if(saved)return saved;throw error}})());
+ event.respondWith((async()=>{try{const res=await fetch(req);if(res.ok&&res.type==="basic"){try{await (await caches.open(publicStyleCache)).put(req,res.clone())}catch{}}return res}catch(error){try{const saved=await (await caches.open(publicStyleCache)).match(req);if(saved)return saved}catch{}throw error}})());
 });
