@@ -553,3 +553,20 @@ html[data-theme="dark"] .brand-name span{color:#8ed6ff}
 html[data-theme="dark"] .status-track{background:#294459}
 .interview-card [data-cancel-interview]{margin-top:12px}
 @media print{body.printing-cv #root{animation:none;transform:none}body.printing-cv main{min-height:0}body.printing-cv .cv-preview{color:#111;box-shadow:none}}
+
+/* Liquid Glass: surface tokens, clearer mobile controls, accessible notices. */
+:root{--glass:rgba(255,255,255,.94);--glass-border:#dce7f0}
+html[data-theme="dark"]{--glass:rgba(24,45,64,.94);--glass-border:#40596d}
+.site-header{background:var(--glass);border-color:var(--glass-border)}
+html[data-theme="dark"] .site-header{background:var(--glass)}
+.panel,.stat-card,.marketplace-job{border-radius:22px}
+.interview-inbox{border:1px solid var(--line);border-radius:16px;background:var(--surface-alt);padding:16px;margin-bottom:20px}
+.interview-inbox ul{list-style:none;padding:0;margin:0}
+.interview-inbox li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 16px;padding:10px 0;border-bottom:1px solid var(--line)}
+.interview-inbox li:last-child{border-bottom:0}.interview-inbox li span{color:var(--muted);font-size:12px}
+.cv-preview[data-template="executive"]{border-top:5px solid #1d3557;border-bottom:2px solid #1d3557}
+.cv-preview[data-template="executive"] h2{font-size:clamp(24px,4vw,34px);letter-spacing:-.5px}
+.cv-preview[data-template="executive"] h3{border-bottom:1px solid #91a9c1;text-transform:uppercase;letter-spacing:.5px;font-size:13px}
+@media(max-width:700px){.interview-inbox li{display:block}.interview-inbox li span{display:block}.panel,.stat-card,.marketplace-job{border-radius:18px}}
+@media(prefers-reduced-motion:reduce){#root{animation:none}*{scroll-behavior:auto!important}}
+@media print{body.printing-cv .cv-preview[data-template="executive"] h2{font-size:24pt}}

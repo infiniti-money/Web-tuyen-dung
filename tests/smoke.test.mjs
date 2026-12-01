@@ -505,3 +505,10 @@ test('theme preference stores only an allowlisted display mode',()=>{
  const theme=read('src/theme.js');assert.match(theme,/choices=\['system','light','dark'\]/);assert.match(theme,/localStorage\.setItem\(key,mode\)/);
  assert.doesNotMatch(theme,/user_id|email|fetch\(/);
 });
+
+test('interview notifications are recipient-scoped, read only in frontend and staging-gated',()=>{
+ const code=read('src/app.js').split('async function renderInterviewPanel')[1].split('async function candidate()')[0];
+ assert.match(code,/cfg\.interviews!==true/);
+ assert.match(code,/from\('interview_events'\)\.select\('id,application_id,kind,created_at'\)\.eq\('recipient_id',owner\)/);
+ assert.doesNotMatch(code,/from\('interview_events'\)\.(insert|update|delete)/);
+});

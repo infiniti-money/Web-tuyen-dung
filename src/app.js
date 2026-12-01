@@ -48,6 +48,7 @@ function fail(err){if(!err)return;const msg=err.message||String(err);
  else if(err.code==='23P01'||msg.includes('interview_slot_unavailable'))note('Khung giờ đã có lịch. Vui lòng chọn thời gian khác.');
  else if(msg.includes('Application rate limit: try again later'))note('Bạn đã gửi nhiều hồ sơ trong thời gian ngắn. Vui lòng thử lại sau 30 phút.');
  else if(msg.includes('Job posting rate limit: contact administrator'))note('Doanh nghiệp đã đạt giới hạn đăng tin trong 24 giờ. Hãy liên hệ quản trị viên.');
+ else if(err.code)note('Không thể hoàn tất thao tác. Hãy kiểm tra kết nối và quyền truy cập.');
  else note(msg)}
 async function request(p){const {data,error}=await p;if(error)throw error;return data}
 async function session(){const {data}=await db.auth.getUser();user=data?.user||null;profile=user?await request(db.from('profiles').select('*').eq('id',user.id).single()):null;q('#accountLink').textContent=user?'Tài khoản':'Đăng nhập';q('#logoutBtn').classList.toggle('hidden',!user);await syncSavedAccount()}
@@ -84,11 +85,14 @@ async function renderInterviewPanel(apps,employerMode){
  const labels={accepted:'Đã xác nhận',declined:'Từ chối',reschedule:'Đề nghị đổi lịch'};
  try{
  const ids=apps.map(x=>x.id).slice(0,100);
- const [rows,responses]=await Promise.all([
+ const [rows,responses,events]=await Promise.all([
  request(db.from('application_interviews').select('application_id,starts_at,duration_minutes,status,revision').in('application_id',ids)),
- request(db.from('interview_responses').select('application_id,revision,response').in('application_id',ids))]);
+ request(db.from('interview_responses').select('application_id,revision,response').in('application_id',ids)),
+ request(db.from('interview_events').select('id,application_id,kind,created_at').eq('recipient_id',owner).in('application_id',ids).order('created_at',{ascending:false}).limit(20))]);
  if(!current())return;
- anchor.innerHTML='<h2>Lịch phỏng vấn đồng bộ</h2>'+apps.slice(0,100).filter(x=>!employerMode||x.status==='shortlisted'||rows.some(r=>r.application_id===x.id)).map(x=>{
+ const eventLabels={scheduled:'Có lịch phỏng vấn mới',rescheduled:'Lịch đã thay đổi',cancelled:'Lịch đã hủy',accepted:'Ứng viên xác nhận',declined:'Ứng viên từ chối',reschedule:'Ứng viên đề nghị đổi lịch'};
+ const inbox='<section class="interview-inbox" aria-label="Thông báo phỏng vấn"><h3>Thông báo phỏng vấn gần đây</h3>'+(events.length?'<ul>'+events.map(ev=>'<li><strong>'+e(eventLabels[ev.kind]||'Cập nhật lịch')+'</strong><span>'+e(new Date(ev.created_at).toLocaleString('vi-VN'))+'</span></li>').join('')+'</ul>':'<p class="muted">Chưa có thông báo.</p>')+'<p class="small-note">20 sự kiện gần nhất trong các hồ sơ đang hiển thị; không gửi email hoặc Web Push.</p></section>';
+ anchor.innerHTML='<h2>Lịch phỏng vấn đồng bộ</h2>'+inbox+apps.slice(0,100).filter(x=>!employerMode||x.status==='shortlisted'||rows.some(r=>r.application_id===x.id)).map(x=>{
  const row=rows.find(r=>r.application_id===x.id),response=responses.find(r=>r.application_id===x.id&&r.revision===row?.revision);
  const actionable=row?.status==='scheduled'&&new Date(row.starts_at)>new Date();
  return '<article class="panel interview-card"><strong>'+e(employerMode?x.full_name:x.jobs?.title)+'</strong><p>'+e(row?new Date(row.starts_at).toLocaleString('vi-VN')+' · '+row.duration_minutes+' phút · '+(row.status==='cancelled'?'Đã hủy':'Đã hẹn'):'Chưa có lịch')+'</p>'+
@@ -194,6 +198,11 @@ async function admin(){
   const windows=Array.from({length:3},(_,i)=>[new Date(endDay.getTime()-(3-i)*7*86400000),new Date(endDay.getTime()-(2-i)*7*86400000)]);
   const activity=await Promise.all(windows.map(([start,end])=>countRows('applications',null,[start.toISOString(),end.toISOString()])));
   const dateFmt=new Intl.DateTimeFormat('vi-VN',{day:'2-digit',month:'2-digit',timeZone:'UTC'}),peak=Math.max(1,...activity);
+  const monthStart=new Date(Date.UTC(endDay.getUTCFullYear(),endDay.getUTCMonth(),1));
+  const yesterday=new Date(endDay.getTime()-86400000),weekStart=new Date(endDay.getTime()-7*86400000),previousMonth=new Date(Date.UTC(endDay.getUTCFullYear(),endDay.getUTCMonth()-1,1));
+  const periods=[['Hôm qua',yesterday,endDay],['7 ngày hoàn tất',weekStart,endDay],['Tháng trước',previousMonth,monthStart]];
+  const periodCounts=await Promise.all(periods.map(([,start,end])=>countRows('applications',null,[start.toISOString(),end.toISOString()])));
+  const reports='<section class="panel" aria-label="Báo cáo thời gian"><h2>Báo cáo ngày, tuần, tháng</h2><p class="muted">Khoảng thời gian đã hoàn tất theo UTC; số hồ sơ tạo mới, các khoảng có thể giao nhau.</p><div class="stats-grid">'+periods.map(([label,start,end],i)=>statCard(label,periodCounts[i],dateFmt.format(start)+' – '+dateFmt.format(new Date(end.getTime()-86400000)))).join('')+'</div></section>';
   const trend='<section class="panel" aria-label="Xu hướng hồ sơ"><h2>Xu hướng hồ sơ theo tuần</h2><p class="muted">Ba tuần 7 ngày đã hoàn tất, giờ UTC; số hồ sơ mới theo ngày tạo, không phải số tuyển thành công.</p>'+windows.map(([start,end],i)=>'<div class="pipeline-row"><span>'+e(dateFmt.format(start)+' – '+dateFmt.format(new Date(end.getTime()-86400000)))+'</span><strong>'+activity[i]+'</strong><progress aria-label="'+e(dateFmt.format(start))+'" value="'+activity[i]+'" max="'+peak+'"></progress></div>').join('')+'</section>';
   const pipeline='<section class="panel" aria-label="Thống kê hồ sơ tuyển dụng"><h2>Hồ sơ tuyển dụng theo trạng thái</h2><p class="muted">Tổng '+applicationTotal+' hồ sơ theo quyền quản trị. Không tải CV hoặc dữ liệu cá nhân.</p>'+stages.map(([,label],i)=>'<div class="pipeline-row"><span>'+e(label)+'</span><strong>'+stageCounts[i]+'</strong><progress aria-label="'+e(label)+'" value="'+Math.min(applicationTotal,stageCounts[i])+'" max="'+Math.max(1,applicationTotal)+'"></progress></div>').join('')+'</section>';
   root.innerHTML=heading('Trung tâm quản trị','Bảng điều khiển quản trị','Theo dõi tình trạng tuyển dụng và xử lý các doanh nghiệp, tin đăng đang chờ phê duyệt.')+
@@ -207,7 +216,7 @@ async function admin(){
     '<div class="status-track"><span style="width:'+(totalJobs?Math.min(100,Math.round(jobPublished/totalJobs*100)):0)+'%"></span></div>'+
     '<div><span>Đang chờ duyệt</span><strong>'+jobPending+'</strong></div>'+
     '<div class="status-track warning"><span style="width:'+(totalJobs?Math.min(100,Math.round(jobPending/totalJobs*100)):0)+'%"></span></div></div></div>'+
-    pipeline+trend+'<div class="panel moderation-panel"><div class="moderation-header"><h2>Trung tâm xét duyệt</h2><p class="muted">Chỉ tài khoản quản trị được phê duyệt dữ liệu. Những mục chưa được duyệt sẽ không xuất hiện công khai.</p>'+
+    pipeline+reports+trend+'<div class="panel moderation-panel"><div class="moderation-header"><h2>Trung tâm xét duyệt</h2><p class="muted">Chỉ tài khoản quản trị được phê duyệt dữ liệu. Những mục chưa được duyệt sẽ không xuất hiện công khai.</p>'+
     '<div class="admin-controls"><div><label for="adminSearch">Tìm doanh nghiệp hoặc vị trí</label><input id="adminSearch" type="search" placeholder="Tên công ty, vị trí tuyển dụng..."></div>'+
     '<div><label for="companyFilter">Lọc doanh nghiệp</label><select id="companyFilter"><option value="pending">Chờ duyệt</option><option value="">Tất cả</option><option value="approved">Đã duyệt</option><option value="rejected">Từ chối</option></select></div>'+
     '<div><label for="jobFilter">Lọc tin tuyển dụng</label><select id="jobFilter"><option value="pending">Chờ duyệt</option><option value="">Tất cả</option><option value="published">Đang tuyển</option><option value="rejected">Từ chối</option><option value="closed">Đã đóng</option></select></div></div></div>'+

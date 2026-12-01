@@ -186,6 +186,7 @@ def test_admin_visual_mock(browser):
         page.locator("#jobFilter").select_option("pending")
         assert page.get_by_role("heading",name="Hồ sơ tuyển dụng theo trạng thái").is_visible()
         assert page.get_by_role("heading",name="Xu hướng hồ sơ theo tuần").is_visible()
+        assert page.get_by_role("heading",name="Báo cáo ngày, tuần, tháng").is_visible()
         page.locator("[data-theme-select]").select_option("dark")
         assert page.locator("html").get_attribute("data-theme")=="dark"
         no_horizontal_overflow(page)
@@ -293,6 +294,10 @@ def test_candidate_alert_and_cv_routes_mock(browser):
         assert "Chứng chỉ QA" in page.locator("#cvPreview").inner_text()
         page.locator("#cvTemplate").select_option("modern")
         assert page.locator("#cvPreview").get_attribute("data-template")=="modern"
+        page.locator("#cvLanguages").fill("Tiếng Anh QA")
+        page.locator("#cvTemplate").select_option("executive")
+        assert page.locator("#cvPreview").get_attribute("data-template")=="executive"
+        assert "Tiếng Anh QA" in page.locator("#cvPreview").inner_text()
         assert page.locator("#cvPreview").inner_text().find("Ứng viên QA <script>")>=0
         assert page.locator("#cvPreview script").count()==0
         page.evaluate("window.print=()=>{window.__printClass=document.body.classList.contains('printing-cv')}")
