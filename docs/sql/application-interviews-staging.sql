@@ -27,12 +27,12 @@ using (exists (select 1 from public.applications a join public.jobs j on j.id=a.
 with check ((status='cancelled' or starts_at>now()) and exists (select 1 from public.applications a join public.jobs j on j.id=a.job_id
  join public.companies c on c.id=j.company_id where a.id=application_id and c.owner_id=(select auth.uid()) and c.status='approved'));
 -- Mỗi lần đổi lịch/hủy lịch phải tạo revision mới; client không được ghi revision.
-create function public.rotate_interview_revision() returns trigger language plpgsql security invoker set search_path='' as $
+create function public.rotate_interview_revision() returns trigger language plpgsql security invoker set search_path='' as $body$
 begin
  if (new.starts_at,new.duration_minutes,new.status) is distinct from (old.starts_at,old.duration_minutes,old.status)
  then new.revision=gen_random_uuid();end if;
  return new;
-end;$;
+end;$body$;
 revoke all on function public.rotate_interview_revision() from public,anon,authenticated;
 create trigger rotate_interview_revision before update on public.application_interviews for each row execute function public.rotate_interview_revision();
 create table public.interview_responses(
