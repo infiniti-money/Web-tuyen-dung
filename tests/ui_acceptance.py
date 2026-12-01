@@ -187,6 +187,14 @@ def test_admin_visual_mock(browser):
         assert page.get_by_role("heading",name="Hồ sơ tuyển dụng theo trạng thái").is_visible()
         assert page.get_by_role("heading",name="Xu hướng hồ sơ theo tuần").is_visible()
         assert page.get_by_role("heading",name="Báo cáo ngày, tuần, tháng").is_visible()
+        page.locator("#reportPeriod").select_option("2")
+        assert page.locator("#reportCards .stat-card").count()==1
+        with page.expect_download() as download:
+            page.locator("#exportReport").click()
+        csv=Path(download.value.path()).read_text(encoding="utf-8-sig")
+        assert "Tháng trước" in csv and "Hôm qua" not in csv and "@" not in csv
+        page.locator("#reportPeriod").select_option("all")
+        assert page.locator("#reportCards .stat-card").count()==3
         page.locator("[data-theme-select]").select_option("dark")
         assert page.locator("html").get_attribute("data-theme")=="dark"
         no_horizontal_overflow(page)
@@ -298,6 +306,8 @@ def test_candidate_alert_and_cv_routes_mock(browser):
         page.locator("#cvTemplate").select_option("executive")
         assert page.locator("#cvPreview").get_attribute("data-template")=="executive"
         assert "Tiếng Anh QA" in page.locator("#cvPreview").inner_text()
+        page.locator("#cvDensity").select_option("compact")
+        assert page.locator("#cvPreview").get_attribute("data-density")=="compact"
         assert page.locator("#cvPreview").inner_text().find("Ứng viên QA <script>")>=0
         assert page.locator("#cvPreview script").count()==0
         page.evaluate("window.print=()=>{window.__printClass=document.body.classList.contains('printing-cv')}")
@@ -307,8 +317,10 @@ def test_candidate_alert_and_cv_routes_mock(browser):
         page.emulate_media(media="print")
         assert not page.locator("#cvBuilder").is_visible()
         assert page.locator("#cvPreview").is_visible()
-        pdf=page.pdf(format="A4")
-        assert pdf.startswith(b"%PDF-") and len(pdf)>1000
+        for template in ["classic","modern","compact","executive"]:
+            page.locator("#cvPreview").evaluate("(el,t)=>el.dataset.template=t",template)
+            pdf=page.pdf(format="A4")
+            assert pdf.startswith(b"%PDF-") and len(pdf)>1000
         page.emulate_media(media="screen")
         page.evaluate("document.body.classList.remove('printing-cv')")
         page.locator("#cvBuilder button[type=reset]").click()

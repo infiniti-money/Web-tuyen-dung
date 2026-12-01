@@ -11,7 +11,7 @@ self.addEventListener("push",event=>{
  try{
    const candidate=new URL(String(payload.url||""),self.registration.scope);
    const path=new URL("./app.html",self.registration.scope).pathname;
-   if(candidate.origin===self.location.origin&&candidate.pathname===path&&
+   if(candidate.origin===self.location.origin&&candidate.pathname===path&&!candidate.search&&
      /^#job\/[0-9a-f-]{36}$/i.test(candidate.hash))destination=candidate;
  }catch{}
  const options={body,tag:"hyjobs-"+destination.hash,renotify:false,
@@ -55,5 +55,5 @@ const publicStyleCache='hyjobs-public-style-v2';
 self.addEventListener("fetch",event=>{
  const req=event.request,scope=new URL(self.registration.scope),url=new URL(req.url);
  if(req.method!=="GET"||req.destination!=="style"||url.href!==new URL("./src/app.css",scope).href)return;
- event.respondWith((async()=>{try{const res=await fetch(req);if(res.ok&&res.type==="basic"){try{await (await caches.open(publicStyleCache)).put(req,res.clone())}catch{}}return res}catch(error){try{const saved=await (await caches.open(publicStyleCache)).match(req);if(saved)return saved}catch{}throw error}})());
+ event.respondWith((async()=>{try{const res=await fetch(req);if(res.ok&&res.type==="basic"&&!res.redirected){try{await (await caches.open(publicStyleCache)).put(req,res.clone())}catch{}}return res}catch(error){try{const saved=await (await caches.open(publicStyleCache)).match(req);if(saved)return saved}catch{}throw error}})());
 });

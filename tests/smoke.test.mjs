@@ -512,3 +512,16 @@ test('interview notifications are recipient-scoped, read only in frontend and st
  assert.match(code,/from\('interview_events'\)\.select\('id,application_id,kind,created_at'\)\.eq\('recipient_id',owner\)/);
  assert.doesNotMatch(code,/from\('interview_events'\)\.(insert|update|delete)/);
 });
+
+test('in-app notification read receipts stay staging-gated and use invoker RPC',()=>{
+ const app=read('src/app.js').split('async function interviewInbox()')[1].split('async function renderInterviewPanel')[0];
+ assert.match(app,/cfg\.interviews!==true/);assert.match(app,/eq\('recipient_id',owner\)/);
+ assert.match(app,/rpc\('mark_interview_event_read'/);
+ const sql=read('docs/sql/application-interviews-staging.sql');
+ assert.match(sql,/grant update\(read_at\) on public\.interview_events/);
+ assert.match(sql,/volatile security invoker/);
+});
+test('CSV export contains aggregate counts, not candidate identifiers',()=>{
+ const app=read('src/app.js').split("q('#exportReport').onclick")[1].split('function tableRows')[0];
+ assert.match(app,/profile\?\.role!=='admin'/);assert.match(app,/periodCounts\[i\]/);assert.doesNotMatch(app,/full_name|cv_path|email|candidate_id/);
+});

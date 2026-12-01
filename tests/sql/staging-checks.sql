@@ -133,3 +133,23 @@ do $event$begin
  if exists(select 1 from public.interview_events) then raise exception 'unrelated account event leak';end if;
 end;$event$;
 reset role;
+
+-- Read receipt only by the intended recipient; event payload remains immutable.
+set role authenticated;
+select set_config('request.jwt.claim.sub','50000000-0000-4000-8000-000000000001',false);
+do $receipt$declare event_id uuid;begin
+ select id into strict event_id from public.interview_events where kind='cancelled' limit 1;
+ if not public.mark_interview_event_read(event_id) then raise exception 'read receipt missing';end if;
+ if public.mark_interview_event_read(event_id) then raise exception 'duplicate receipt';end if;
+ if not exists(select 1 from public.interview_events where id=event_id and read_at is not null) then raise exception 'receipt not persisted';end if;
+ begin update public.interview_events set kind='accepted' where id=event_id;raise exception 'event payload write allowed';exception when insufficient_privilege then null;end;
+end;$receipt$;
+reset role;
+-- Simulate another authenticated user receiving an event identifier from outside the app.
+do $receipt$declare event_id uuid;begin
+ select id into strict event_id from public.interview_events where kind='accepted' limit 1;
+ perform set_config('request.jwt.claim.sub','50000000-0000-4000-8000-000000000099',true);
+ set local role authenticated;
+ if public.mark_interview_event_read(event_id) then raise exception 'cross-account receipt allowed';end if;
+ reset role;
+end;$receipt$;
