@@ -33,7 +33,7 @@ export async function searchJobsOnServer(db,request,filters,page,company){
  p_keyword:String(filters.keyword||'').slice(0,90),p_location:filters.location||'',p_industry:filters.industry||'',
  p_company:uuid.test(company||'')?company:null,p_page:Math.max(1,Math.min(10000,Math.trunc(page)||1)),p_size:pageSize,p_salary:filters.salary||'',p_sort:filters.sort||'newest'
  }));
- if(!data||!Number.isSafeInteger(data.total)||data.total<0||!Number.isSafeInteger(data.publicTotal)||data.publicTotal<0||!Array.isArray(data.items)||!Array.isArray(data.locations)||!Array.isArray(data.industries)||data.items.length>pageSize||data.items.some(j=>!uuid.test(j.id)||j.companies?.status!=='approved'))throw Error('Kết quả tìm kiếm không hợp lệ');
+ if(!data||!Number.isSafeInteger(data.total)||data.total<0||!Number.isSafeInteger(data.publicTotal)||data.publicTotal<0||!Array.isArray(data.items)||!Array.isArray(data.locations)||!Array.isArray(data.industries)||data.items.length>pageSize||data.total>data.publicTotal||data.items.length>data.total||[...data.locations,...data.industries].some(v=>typeof v!=='string')||data.items.some(j=>!j||!uuid.test(j.id)||j.companies?.status!=='approved'))throw Error('Kết quả tìm kiếm không hợp lệ');
  return data;
 }
 const filterDefaults=()=>({keyword:'',location:'',industry:'',salary:'',sort:'newest'});
