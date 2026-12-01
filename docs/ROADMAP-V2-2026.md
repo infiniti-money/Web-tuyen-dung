@@ -70,3 +70,11 @@ Cập nhật: **02/11/2026**. Nền tảng hiện tại: [GitHub Pages](https://
 - [Issue #14 — QA bằng tài khoản thật](https://github.com/infiniti-money/Web-tuyen-dung/issues/14).
 - [Issue #16 — Resend và Web Push](https://github.com/infiniti-money/Web-tuyen-dung/issues/16).
 - [Báo cáo kiểm thử nền tảng](../QA-ACCEPTANCE.md).
+
+## Nâng cấp tìm kiếm và tin đã lưu — 02/12/2026
+
+- Tìm kiếm có dấu/không dấu, nhiều từ khóa không phụ thuộc thứ tự, gồm vị trí, ngành, yêu cầu và doanh nghiệp.
+- Danh sách khám phá chỉ lấy tin đã xuất bản của doanh nghiệp đã duyệt; thứ tự phân trang ổn định theo ngày và ID.
+- Tin đã lưu truy vấn riêng theo ID (tối đa 100 ID/lượt), không phụ thuộc 1.000 tin mới nhất; không hiển thị tin đã đóng hoặc doanh nghiệp chưa duyệt.
+- Không thay đổi Supabase schema, RLS, tài khoản, CV hoặc cấu hình sản xuất. Phân trang tìm kiếm phía máy chủ vẫn là nhiệm vụ riêng của v2.5.
+- Nghiệm thu: smoke test mới và CI/QA trình duyệt trên PR. Rollback bằng revert commit nếu có hồi quy.
