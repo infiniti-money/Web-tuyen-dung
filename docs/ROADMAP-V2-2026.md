@@ -98,3 +98,10 @@ Cập nhật: **02/11/2026**. Nền tảng hiện tại: [GitHub Pages](https://
 - Bổ sung chứng chỉ CV, dark mode bảng/form, kiểm tra dữ liệu nhập và khóa nút gửi tin; không thay thế rate limit/CAPTCHA server.
 - Backup/restore CI dữ liệu giả lập bằng PostgreSQL 17; không sao lưu hoặc ghi dữ liệu production. Cần nghiệm thu staging Supabase đầy đủ, Storage và RPO/RTO trước triển khai migration.
 - Rollback frontend: revert PR. SQL vẫn trong docs/sql, không chạy migration tự động.
+
+## Vòng nâng cấp sau PR #37 — 02/12/2026
+- Search RPC chuẩn hóa token một lần và chuỗi tìm kiếm một lần/mỗi dòng, không trả search_text. Thêm fixture 100.000 tin phù hợp sau backup/restore 10.005 tin, kiểm tra trang 8.334 và lọc lương, timeout 30 giây trên CI; chưa suy ra hiệu năng production.
+- Thông báo phỏng vấn nội bộ hai chiều bằng trigger private, RLS chỉ đọc của người nhận; không email/push; frontend chỉ hiện 20 sự kiện trong tối đa 100 hồ sơ.
+- Dashboard báo cáo hôm qua, 7 ngày đã hoàn tất và tháng trước (UTC), không tải hồ sơ cá nhân. Mẫu CV thứ tư quản lý/chuyên gia, ngoại ngữ, test PDF giả lập; bổ sung CSS sáng/tối và theme-color, SEO/accessibility.
+- Không công bố lỗi backend chi tiết có mã lỗi; chưa kích hoạt CAPTCHA server hoặc anti-fraud tự động.
+- Cổng v2.5: CI trên SHA mới, nghiệm thu Supabase staging thật (Auth/Storage/RLS/REST RPC), backup/restore DB và bucket CV, kiểm thử thiết bị thật, phê duyệt chính sách dữ liệu, rollback và smoke test production. Giữ flags tắt, không migration/deploy Edge Function tự động. Không phát hành v2.5 cho đến khi đủ bằng chứng.

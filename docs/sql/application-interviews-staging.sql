@@ -88,3 +88,42 @@ revoke all on function app_private.reserve_interview_slot() from public,anon,aut
 create trigger reserve_interview_slot after insert or update on public.application_interviews for each row execute function app_private.reserve_interview_slot();
 -- Từ chối hoặc đề nghị đổi lịch không tự giải phóng chỗ. Chỉ hủy/đổi lịch mới giải phóng.
 -- Chưa triển khai production; cần audit owner của function và staging Supabase thật.
+
+-- Hộp thư sự kiện trong ứng dụng, không gửi ra nhà cung cấp.
+create table public.interview_events(
+ id uuid primary key default gen_random_uuid(),
+ application_id uuid not null references public.application_interviews(application_id) on delete cascade,
+ recipient_id uuid not null,
+ revision uuid not null,
+ kind text not null check(kind in ('scheduled','rescheduled','cancelled','accepted','declined','reschedule')),
+ created_at timestamptz not null default now()
+);
+create index interview_events_recipient_idx on public.interview_events(recipient_id,created_at desc,id);
+alter table public.interview_events enable row level security;
+revoke all on public.interview_events from public,anon,authenticated;
+grant select on public.interview_events to authenticated;
+create policy "recipient reads own interview events" on public.interview_events for select to authenticated
+using (recipient_id=(select auth.uid()) and exists(select 1 from public.application_interviews i where i.application_id=interview_events.application_id));
+-- Trigger private only: events contain identifiers and fixed status, no CV/email/phone.
+create function app_private.emit_interview_event() returns trigger language plpgsql security definer set search_path='' as $event$
+declare target uuid; event_kind text;
+begin
+ if tg_table_name='application_interviews' then
+   if tg_op='UPDATE' then
+     if new.revision=old.revision then return new;end if;
+   end if;
+   select a.candidate_id into strict target from public.applications a where a.id=new.application_id;
+   event_kind=case when new.status='cancelled' then 'cancelled' when tg_op='INSERT' then 'scheduled' else 'rescheduled' end;
+ else
+   if tg_op='UPDATE' then
+     if new.response=old.response then return new;end if;
+   end if;
+   select c.owner_id into strict target from public.applications a join public.jobs j on j.id=a.job_id join public.companies c on c.id=j.company_id where a.id=new.application_id;
+   event_kind=new.response;
+ end if;
+ insert into public.interview_events(application_id,recipient_id,revision,kind) values(new.application_id,target,new.revision,event_kind);
+ return new;
+end;$event$;
+revoke all on function app_private.emit_interview_event() from public,anon,authenticated;
+create trigger emit_schedule_event after insert or update on public.application_interviews for each row execute function app_private.emit_interview_event();
+create trigger emit_response_event after insert or update on public.interview_responses for each row execute function app_private.emit_interview_event();

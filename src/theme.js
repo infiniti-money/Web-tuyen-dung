@@ -7,6 +7,7 @@ function apply(){
  const dark=mode==='dark'||(mode==='system'&&system.matches);
  document.documentElement.dataset.theme=dark?'dark':'light';
  document.documentElement.style.colorScheme=dark?'dark':'light';
+ const meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.content=dark?'#0f1b28':'#eef4fa';
  for(const select of document.querySelectorAll('[data-theme-select]'))select.value=mode;
 }
 for(const select of document.querySelectorAll('[data-theme-select]'))select.addEventListener('change',()=>{

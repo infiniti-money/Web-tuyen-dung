@@ -114,3 +114,22 @@ do $check$begin
  raise exception 'cancelled response accepted';exception when insufficient_privilege then null;end;
 end;$check$;
 reset role;
+
+-- In-app events only visible to intended recipient; direct writes denied.
+set role authenticated;
+select set_config('request.jwt.claim.sub','50000000-0000-4000-8000-000000000001',false);
+do $event$begin
+ if not exists(select 1 from public.interview_events where kind='cancelled') then raise exception 'missing cancellation event';end if;
+ if exists(select 1 from public.interview_events where recipient_id<>auth.uid() or kind='accepted') then raise exception 'recipient leak';end if;
+ begin insert into public.interview_events(application_id,recipient_id,revision,kind) values(gen_random_uuid(),auth.uid(),gen_random_uuid(),'accepted');raise exception 'client event insert allowed';exception when insufficient_privilege then null;end;
+end;$event$;
+select set_config('request.jwt.claim.sub','20000000-0000-4000-8000-000000000001',false);
+do $event$begin
+ if not exists(select 1 from public.interview_events where kind='accepted') then raise exception 'missing employer response event';end if;
+ if exists(select 1 from public.interview_events where recipient_id<>auth.uid() or kind='cancelled') then raise exception 'employer event leak';end if;
+end;$event$;
+select set_config('request.jwt.claim.sub','50000000-0000-4000-8000-000000000099',false);
+do $event$begin
+ if exists(select 1 from public.interview_events) then raise exception 'unrelated account event leak';end if;
+end;$event$;
+reset role;
