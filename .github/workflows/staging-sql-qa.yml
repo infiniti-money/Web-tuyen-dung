@@ -39,3 +39,13 @@ jobs:
 
       - name: Benchmark 100000 synthetic jobs after fixture restore
         run: psql -h 127.0.0.1 -U postgres -d hyjobs_test -v ON_ERROR_STOP=1 -f tests/sql/staging-scale.sql
+
+      - name: Concurrent search QA (four clients, twelve requests)
+        run: python3 tests/sql/staging-load.py
+      - name: Validate server abuse controls on synthetic data
+        run: psql -h 127.0.0.1 -U postgres -d hyjobs_test -v ON_ERROR_STOP=1 -f tests/sql/staging-abuse-checks.sql
+      - uses: actions/upload-artifact@v4
+        with:
+          name: postgres-load-qa
+          path: qa-postgres-load.json
+          retention-days: 7

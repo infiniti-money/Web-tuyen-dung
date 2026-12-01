@@ -525,3 +525,7 @@ test('CSV export contains aggregate counts, not candidate identifiers',()=>{
  const app=read('src/app.js').split("q('#exportReport').onclick")[1].split('function tableRows')[0];
  assert.match(app,/profile\?\.role!=='admin'/);assert.match(app,/periodCounts\[i\]/);assert.doesNotMatch(app,/full_name|cv_path|email|candidate_id/);
 });
+
+test('new abuse controls are staging-only and do not publish signals',()=>{
+ const sql=read('docs/sql/recruitment-abuse-staging.sql');assert.match(sql,/revoke all on app_private\.job_review_signals from public,anon,authenticated/);assert.match(sql,/security invoker/);assert.doesNotMatch(sql,/update public\.jobs set status/i);
+});

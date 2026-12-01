@@ -153,3 +153,12 @@ do $receipt$declare event_id uuid;begin
  if public.mark_interview_event_read(event_id) then raise exception 'cross-account receipt allowed';end if;
  reset role;
 end;$receipt$;
+
+-- Client cannot forge a read timestamp.
+set role authenticated;
+select set_config('request.jwt.claim.sub','50000000-0000-4000-8000-000000000001',false);
+update public.interview_events set read_at='2000-01-01' where read_at is null;
+do $stamp$begin
+ if exists(select 1 from public.interview_events where read_at='2000-01-01') then raise exception 'forged timestamp';end if;
+end;$stamp$;
+reset role;
