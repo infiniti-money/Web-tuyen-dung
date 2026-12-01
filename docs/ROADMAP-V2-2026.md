@@ -112,3 +112,10 @@ Cập nhật: **02/11/2026**. Nền tảng hiện tại: [GitHub Pages](https://
 - Báo cáo ngày/tuần/tháng chọn khoảng và xuất CSV chỉ số tổng hợp, không chứa dữ liệu cá nhân. CV chọn mật độ và bố cục preview desktop; PDF test 4 mẫu bằng Chromium.
 - Sửa skip link không đổi route, từ chối URL Push có query, không cache CSS redirect. Không thay đổi service provider/secrets/schema production.
 - Cổng phát hành v2.5 vẫn chờ Supabase staging đầy đủ, kiểm thử Auth/Storage thật, backup bucket CV, kiểm thử thiết bị và anti-spam server. Rollback revert PR; giữ flags tắt. Không phát hành stable khi chưa đạt.
+
+## Vòng sau PR #39 — 02/12/2026
+- PR #39 đạt 4 workflow và hợp nhất main; báo cáo CSV và PDF 4 mẫu đã qua CI.
+- Thêm benchmark 4 client đồng thời, 12 truy vấn trên 100.000 tin, báo cáo JSON P50/P95/max có cả thời gian khởi động psql. Chưa phải kiểm thử tải production.
+- Test migration rate limit hiện hữu (15 hồ sơ/30 phút, 50 tin/24h) trong fixture rollback; kiểm tra độ dài nội dung server và tín hiệu kiểm duyệt riêng tư. Tín hiệu từ khóa có thể sai, không tự khóa tài khoản hay kết luận lừa đảo; chưa có giao diện duyệt tín hiệu private.
+- Trung tâm thông báo làm mới, test browser mock đánh dấu đọc, timestamp server; biểu đồ tương tác và CSV; CV màu nhấn và Liquid Glass cải thiện thêm.
+- Cổng v2.5 xem docs/releases/v2.5-readiness.md. Giữ flags tắt, không migration production. Rollback revert PR.

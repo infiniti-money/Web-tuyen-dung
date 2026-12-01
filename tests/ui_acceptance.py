@@ -189,12 +189,14 @@ def test_admin_visual_mock(browser):
         assert page.get_by_role("heading",name="Báo cáo ngày, tuần, tháng").is_visible()
         page.locator("#reportPeriod").select_option("2")
         assert page.locator("#reportCards .stat-card").count()==1
+        assert page.locator("#reportChart progress").count()==1
         with page.expect_download() as download:
             page.locator("#exportReport").click()
         csv=Path(download.value.path()).read_text(encoding="utf-8-sig")
         assert "Tháng trước" in csv and "Hôm qua" not in csv and "@" not in csv
         page.locator("#reportPeriod").select_option("all")
         assert page.locator("#reportCards .stat-card").count()==3
+        assert page.locator("#reportChart progress").count()==3
         page.locator("[data-theme-select]").select_option("dark")
         assert page.locator("html").get_attribute("data-theme")=="dark"
         no_horizontal_overflow(page)
@@ -308,6 +310,8 @@ def test_candidate_alert_and_cv_routes_mock(browser):
         assert "Tiếng Anh QA" in page.locator("#cvPreview").inner_text()
         page.locator("#cvDensity").select_option("compact")
         assert page.locator("#cvPreview").get_attribute("data-density")=="compact"
+        page.locator("#cvAccent").select_option("teal")
+        assert page.locator("#cvPreview").get_attribute("data-accent")=="teal"
         assert page.locator("#cvPreview").inner_text().find("Ứng viên QA <script>")>=0
         assert page.locator("#cvPreview script").count()==0
         page.evaluate("window.print=()=>{window.__printClass=document.body.classList.contains('printing-cv')}")
@@ -527,10 +531,36 @@ def test_server_search_mock(browser):
         no_horizontal_overflow(page)
     finally:context.close()
 
+
+def test_interview_inbox_mock(browser):
+    context=browser.new_context(viewport={"width":390,"height":844},is_mobile=True,has_touch=True,service_workers="block")
+    page=context.new_page()
+    try:
+        mock=CANDIDATE_MOCK.replace("companies:[testCompany],jobs};", """companies:[testCompany],jobs,
+          interview_events:[{id:'80000000-0000-4000-8000-000000000001',recipient_id:ADMIN,
+          kind:'scheduled',created_at:'2026-12-01T00:00:00Z',read_at:null}]};""").replace(
+          "rpc:async()=>({data:[],error:null})",
+          "rpc:async(name,args)=>{if(name==='mark_interview_event_read'){window.__readEvent=args.p_event;return {data:true,error:null}}return {data:[],error:null}}")
+        page.route("**/config.public.js",lambda route:route.fulfill(status=200,content_type="text/javascript",body="window.HYJOBS_CONFIG={url:'https://qa.supabase.co',anonKey:'sb_publishable_fixture',interviews:true};"))
+        page.route("**/esm.sh/@supabase/supabase-js@2.75.0*",lambda route:route.fulfill(status=200,content_type="text/javascript",headers={"access-control-allow-origin":"*"},body=mock))
+        page.goto(BASE+"#interviews",wait_until="domcontentloaded")
+        wait_ready(page,"#interviewFilter")
+        page.locator("#interviewFilter").select_option("unread")
+        assert page.get_by_text("Có lịch phỏng vấn mới").is_visible()
+        page.locator("[data-read-event]").click()
+        page.wait_for_function("document.querySelector('#inboxCount').innerText.startsWith('0 ')")
+        assert page.evaluate("window.__readEvent")=="80000000-0000-4000-8000-000000000001"
+        page.locator("#interviewFilter").select_option("all")
+        assert page.get_by_text("Đã đọc",exact=True).is_visible()
+        no_horizontal_overflow(page)
+        page.screenshot(path=str(ARTIFACTS/"interview-inbox-mobile-mocked.png"),full_page=True)
+    finally:context.close()
+
 def main():
     with sync_playwright() as p:
         browser=p.chromium.launch(headless=True,args=["--no-sandbox"])
         try:
+            check("Interview inbox — isolated recipient and receipt mock",lambda:test_interview_inbox_mock(browser))
             check("Server search feature flag — mocked RPC pagination",lambda:test_server_search_mock(browser))
             check("Mobile 390px — live public filters and sorting",
                   lambda:test_mobile_filters(browser,390,844))
