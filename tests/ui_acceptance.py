@@ -234,6 +234,7 @@ def test_employer_review_filters_mock(browser):
     try:
         page.goto(BASE+"?qa_recruiter=1#dashboard",wait_until="domcontentloaded",timeout=65000)
         wait_ready(page,"#applicantSearch")
+        assert page.locator("#interviewCalendar").is_visible()
         assert page.locator("#applicantCount").inner_text()=="1 / 1 hồ sơ"
         page.locator("#applicantFilter").select_option("submitted")
         assert page.locator("#applicantCount").inner_text()=="0 / 1 hồ sơ"
@@ -276,6 +277,12 @@ def test_candidate_alert_and_cv_routes_mock(browser):
         page.goto(BASE+"?qa_candidate=1#cv",wait_until="domcontentloaded",timeout=65000)
         wait_ready(page,"#cvLibraryForm")
         assert page.locator("#cvLibraryInput").count()==1
+        page.locator("#cvName").fill("Ứng viên QA <script>")
+        page.locator("#cvRole").fill("Kế toán")
+        assert page.locator("#cvPreview").inner_text().find("Ứng viên QA <script>")>=0
+        assert page.locator("#cvPreview script").count()==0
+        page.locator("#cvBuilder button[type=reset]").click()
+        assert page.locator("#cvPreview").inner_text()==""
         assert "CV của tôi" in page.locator("#root").inner_text()
         no_horizontal_overflow(page)
         page.screenshot(path=str(ARTIFACTS/"cv-library-mobile-mocked.png"),full_page=True)
