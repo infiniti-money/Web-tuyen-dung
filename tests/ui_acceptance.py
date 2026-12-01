@@ -38,13 +38,13 @@ const source={profiles:[{id:ADMIN,role:'admin',full_name:'QA Admin'}],
   companies:[testCompany],jobs};
 class Query {
  constructor(table){this.table=table;this.conditions=[];this.max=1000;}
- select(){return this;}
+ select(fields,options){this.countOnly=options?.head===true;return this;}
  eq(field,value){this.conditions.push([field,value]);return this;}
  order(){return this;}
  limit(max){this.max=max;return this;}
  _items(){return (source[this.table]||[]).filter(row=>this.conditions.every(([key,value])=>
    row[key]===value)).slice(0,this.max);}
- then(resolve,reject){return Promise.resolve({data:this._items(),error:null}).then(resolve,reject);}
+ then(resolve,reject){const items=this._items();return Promise.resolve({data:this.countOnly?null:items,count:this.countOnly?items.length:null,error:null}).then(resolve,reject);}
  single(){const data=this._items()[0];return Promise.resolve({data:data||null,
    error:data?null:{message:'not found'}});}
  maybeSingle(){return Promise.resolve({data:this._items()[0]||null,error:null});}
@@ -279,6 +279,8 @@ def test_candidate_alert_and_cv_routes_mock(browser):
         assert page.locator("#cvLibraryInput").count()==1
         page.locator("#cvName").fill("Ứng viên QA <script>")
         page.locator("#cvRole").fill("Kế toán")
+        page.locator("#cvTemplate").select_option("modern")
+        assert page.locator("#cvPreview").get_attribute("data-template")=="modern"
         assert page.locator("#cvPreview").inner_text().find("Ứng viên QA <script>")>=0
         assert page.locator("#cvPreview script").count()==0
         page.locator("#cvBuilder button[type=reset]").click()

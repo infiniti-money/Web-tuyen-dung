@@ -37,3 +37,15 @@ self.addEventListener("notificationclick",event=>{
    return self.clients.openWindow(url);
  })());
 });
+
+// Chỉ xử lý điều hướng ứng dụng cùng origin, không lưu cache HTML/API/CV/phiên.
+self.addEventListener("fetch",event=>{
+ const req=event.request;
+ if(req.method!=="GET"||req.mode!=="navigate")return;
+ const url=new URL(req.url),scope=new URL(self.registration.scope);
+ if(url.origin!==scope.origin||url.pathname!==new URL("./app.html",scope).pathname||url.search)return;
+ event.respondWith(fetch(req).catch(()=>new Response(
+  '<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Hưng Yên Jobs — Mất kết nối</title><main><h1>Bạn đang ngoại tuyến</h1><p>Kết nối Internet để xem tin mới, CV và hồ sơ ứng tuyển. Dữ liệu cá nhân không được lưu ngoại tuyến.</p><p><a href="./app.html">Thử kết nối lại</a></p></main></html>',
+  {status:503,headers:{"Content-Type":"text/html; charset=utf-8","Cache-Control":"no-store"}}
+  )));
+});

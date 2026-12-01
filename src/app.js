@@ -143,19 +143,29 @@ async function admin(){
   // Existing policies permit full moderation only for the admin role.
   const companies=await request(db.from('companies').select('*').order('created_at',{ascending:false}).limit(100));
   const jobs=await request(db.from('jobs').select('*,companies(name,status)').order('created_at',{ascending:false}).limit(100));
-  const totalCompanies=companies.length,companyPending=companies.filter(c=>c.status==='pending').length;
-  const jobPending=jobs.filter(j=>j.status==='pending').length,jobPublished=jobs.filter(j=>j.status==='published').length;
+  // RLS vẫn áp dụng: chỉ yêu cầu số đếm, không tải toàn bộ dữ liệu.
+  const countRows=async(table,status)=>{
+    let query=db.from(table).select('id',{count:'exact',head:true});
+    if(status)query=query.eq('status',status);
+    const {count,error}=await query;
+    if(error)throw error;
+    if(!Number.isSafeInteger(count)||count<0)throw Error('Không thể xác minh thống kê');
+    return count;
+  };
+  const [totalCompanies,companyPending,jobPending,jobPublished,totalJobs]=await Promise.all([
+    countRows('companies'),countRows('companies','pending'),countRows('jobs','pending'),countRows('jobs','published'),countRows('jobs')
+  ]);
   root.innerHTML=heading('Trung tâm quản trị','Bảng điều khiển quản trị','Theo dõi tình trạng tuyển dụng và xử lý các doanh nghiệp, tin đăng đang chờ phê duyệt.')+
     '<div class="panel"><a class="button secondary" href="#admin-rights">Xem yêu cầu dữ liệu cá nhân →</a><p class="small-note">Yêu cầu xóa được xét duyệt thủ công, không tự động xóa CV.</p></div><div class="stats-grid admin-stat-grid">'+
-      statCard('Doanh nghiệp',totalCompanies,'Trong tối đa 100 hồ sơ gần nhất')+
+      statCard('Doanh nghiệp',totalCompanies,'Tổng doanh nghiệp theo quyền quản trị')+
       statCard('Doanh nghiệp chờ duyệt',companyPending,'Cần kiểm tra thông tin')+
       statCard('Tin chờ duyệt',jobPending,'Chưa xuất bản công khai')+
-      statCard('Tin đang tuyển',jobPublished,'Trong tối đa 100 tin gần nhất')+'</div>'+
-    '<div class="admin-overview panel"><div><span class="eyebrow">TỔNG QUAN KIỂM DUYỆT</span><h2>Tiến độ xử lý tin tuyển dụng</h2><p class="muted">Số lượng dựa trên tối đa 100 tin mới nhất, không phải tổng toàn hệ thống.</p></div>'+
+      statCard('Tin đang tuyển',jobPublished,'Tổng tin đã xuất bản')+'</div>'+
+    '<div class="admin-overview panel"><div><span class="eyebrow">TỔNG QUAN KIỂM DUYỆT</span><h2>Tiến độ xử lý tin tuyển dụng</h2><p class="muted">Số đếm toàn hệ thống theo quyền quản trị; danh sách xét duyệt hiển thị tối đa 100 mục mới nhất mỗi loại.</p></div>'+
     '<div class="status-bars"><div><span>Đã xuất bản</span><strong>'+jobPublished+'</strong></div>'+
-    '<div class="status-track"><span style="width:'+(jobs.length?Math.round(jobPublished/jobs.length*100):0)+'%"></span></div>'+
+    '<div class="status-track"><span style="width:'+(totalJobs?Math.min(100,Math.round(jobPublished/totalJobs*100)):0)+'%"></span></div>'+
     '<div><span>Đang chờ duyệt</span><strong>'+jobPending+'</strong></div>'+
-    '<div class="status-track warning"><span style="width:'+(jobs.length?Math.round(jobPending/jobs.length*100):0)+'%"></span></div></div></div>'+
+    '<div class="status-track warning"><span style="width:'+(totalJobs?Math.min(100,Math.round(jobPending/totalJobs*100)):0)+'%"></span></div></div></div>'+
     '<div class="panel moderation-panel"><div class="moderation-header"><h2>Trung tâm xét duyệt</h2><p class="muted">Chỉ tài khoản quản trị được phê duyệt dữ liệu. Những mục chưa được duyệt sẽ không xuất hiện công khai.</p>'+
     '<div class="admin-controls"><div><label for="adminSearch">Tìm doanh nghiệp hoặc vị trí</label><input id="adminSearch" type="search" placeholder="Tên công ty, vị trí tuyển dụng..."></div>'+
     '<div><label for="companyFilter">Lọc doanh nghiệp</label><select id="companyFilter"><option value="pending">Chờ duyệt</option><option value="">Tất cả</option><option value="approved">Đã duyệt</option><option value="rejected">Từ chối</option></select></div>'+
@@ -207,3 +217,6 @@ q('#logoutBtn').onclick=async()=>{await db?.auth.signOut();note('Đã đăng xu�
 navigate(location.hash.slice(1)||'jobs');
 
 window.addEventListener('hashchange',()=>navigate(location.hash.slice(1)||'jobs'));
+
+// Đăng ký worker để cung cấp thông báo mất mạng; quyền Push vẫn cần thao tác người dùng.
+if('serviceWorker' in navigator&&window.isSecureContext){navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(()=>{});}
