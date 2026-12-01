@@ -505,3 +505,13 @@ tr[hidden]{display:none!important}
  body.printing-cv main,body.printing-cv .cv-builder-panel,body.printing-cv #cvPreview{width:auto;max-width:none;margin:0;padding:0;box-shadow:none;border:0;background:white;animation:none}
  body.printing-cv .cv-preview section{break-inside:avoid}
 }
+
+/* Ba mẫu CV, giữ bố cục in trắng rõ ràng và không phụ thuộc màu. */
+.cv-preview[data-template="classic"] h2{border-bottom:2px solid #244c70;padding-bottom:10px}
+.cv-preview[data-template="modern"]{border-top:7px solid #087e87}
+.cv-preview[data-template="modern"] h3{color:#075d69}
+.cv-preview[data-template="compact"] section{margin-bottom:8px}
+.cv-preview[data-template="compact"] p{margin-bottom:6px}
+@media print{body.printing-cv .cv-preview h2,body.printing-cv .cv-preview h3{color:#111}}
+@media(prefers-reduced-motion:reduce){.job:hover{transform:none}.site-header{backdrop-filter:none}}
+@media(prefers-contrast:more){.panel,.job,.stat-card{border:2px solid #607b8f}.site-header{background:#fff}}

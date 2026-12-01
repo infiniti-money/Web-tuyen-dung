@@ -60,3 +60,9 @@ test('push needs user gesture and records unsubscribe ahead of browser unsubscri
  assert.ok(start>=0&&revoke>start&&unsub>revoke);
  assert.match(front,/name="email_opt_in"/);
 });
+
+test('notification matching normalizes Vietnamese accents and multiple terms',()=>{
+ assert.match(fn,/normalize\("NFD"\)/);
+ assert.match(fn,/replace\(\/đ\/g,"d"\)/);
+ assert.match(fn,/term\.split\(" "\)\.every/);
+});

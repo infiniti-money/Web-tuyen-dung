@@ -468,3 +468,20 @@ test('notification click validates same-origin destination and referral privacy'
  assert.match(sw,/candidate\.pathname===fallback\.pathname/);
  assert.match(read('app.html'),/name="referrer" content="no-referrer"/);
 });
+
+test('admin requests exact counts separately from bounded moderation lists',()=>{
+ const code=read('src/app.js').slice(read('src/app.js').indexOf('async function admin()'));
+ assert.match(code,/count:'exact',head:true/);
+ assert.match(code,/countRows\('jobs','published'\)/);
+ assert.match(code,/countRows\('jobs'\)/);
+ assert.match(code,/Number\.isSafeInteger\(count\)/);
+});
+test('offline navigation is network first and does not cache private content',()=>{
+ const code=read('sw.js').split('addEventListener("fetch"')[1];
+ assert.match(code,/req\.method!=="GET"\|\|req\.mode!=="navigate"/);
+ assert.match(code,/url\.origin!==scope\.origin/);
+ assert.match(code,/url\.search/);
+ assert.match(code,/fetch\(req\)\.catch/);
+ assert.match(code,/"Cache-Control":"no-store"/);
+ assert.doesNotMatch(code,/caches\.|cache\.put/);
+});

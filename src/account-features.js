@@ -26,6 +26,8 @@ export function createAccountFeatures({db,root,request,e,heading,note,getUser,ge
     const render=()=>{
       const data=new FormData(form);
       preview.replaceChildren();
+      const template=String(data.get('template')||'classic');
+      preview.dataset.template=['classic','modern','compact'].includes(template)?template:'classic';
       for(const [name,label] of [['name',''],['role','Vị trí mong muốn'],['contact','Liên hệ'],['summary','Giới thiệu'],['experience','Kinh nghiệm'],['education','Học vấn'],['skills','Kỹ năng']]){
         const value=String(data.get(name)||'').trim();
         if(!value)continue;
@@ -51,7 +53,7 @@ export function createAccountFeatures({db,root,request,e,heading,note,getUser,ge
        '<div class="stat-card"><span class="stat-label">CV trong thư viện</span><strong>'+docs.length+'</strong><small>Chỉ tài khoản của bạn truy cập</small></div>'+
        '<div class="stat-card"><span class="stat-label">CV đã gửi cùng hồ sơ</span><strong>'+used.size+'</strong><small>Không thể xóa khi đang gắn với đơn ứng tuyển</small></div></div>'+
       '<section class="panel cv-builder-panel"><h2>Tạo CV trên thiết bị</h2><p class="muted">Nội dung không tự lưu, không gửi lên hệ thống. Chọn In / lưu PDF trong hộp thoại trình duyệt, sau đó tự tải PDF vào thư viện nếu muốn.</p>'+
-      '<form id="cvBuilder"><div class="form-row"><div><label for="cvName">Họ và tên</label><input id="cvName" name="name" required maxlength="100" autocomplete="name"></div><div><label for="cvRole">Vị trí mong muốn</label><input id="cvRole" name="role" maxlength="150"></div></div>'+
+      '<form id="cvBuilder"><label for="cvTemplate">Mẫu CV</label><select id="cvTemplate" name="template"><option value="classic">Chuyên nghiệp</option><option value="modern">Hiện đại</option><option value="compact">Tối giản</option></select><div class="form-row"><div><label for="cvName">Họ và tên</label><input id="cvName" name="name" required maxlength="100" autocomplete="name"></div><div><label for="cvRole">Vị trí mong muốn</label><input id="cvRole" name="role" maxlength="150"></div></div>'+
       '<label for="cvContact">Liên hệ (tùy chọn)</label><input id="cvContact" name="contact" maxlength="160" autocomplete="off"><label for="cvSummary">Giới thiệu</label><textarea id="cvSummary" name="summary" maxlength="1000"></textarea>'+
       '<label for="cvExperience">Kinh nghiệm</label><textarea id="cvExperience" name="experience" maxlength="3000"></textarea><label for="cvEducation">Học vấn</label><textarea id="cvEducation" name="education" maxlength="1500"></textarea><label for="cvSkills">Kỹ năng</label><textarea id="cvSkills" name="skills" maxlength="1000"></textarea>'+
       '<div class="inline-actions"><button type="submit">In / lưu CV PDF</button><button class="secondary" type="reset">Xóa nội dung</button></div></form><article id="cvPreview" class="cv-preview" aria-label="Xem trước CV"></article></section>'+

@@ -25,11 +25,12 @@ async function equalToken(a:string,b:string){
   let diff=0;for(let i=0;i<aa.length;i++)diff|=aa[i]^bb[i];
   return diff===0;
 }
-function normalize(s:unknown){return String(s??"").trim().toLocaleLowerCase("vi")}
+function normalize(s:unknown){return String(s??"").normalize("NFD").replace(/\p{M}/gu,"").toLocaleLowerCase("vi").replace(/đ/g,"d").replace(/\s+/g," ").trim()}
 function matches(pref:Record<string,unknown>,job:Record<string,unknown>){
   if(pref.enabled!==true)return false;
   const term=normalize(pref.keyword),location=normalize(pref.location),industry=normalize(pref.industry);
-  if(term&&!normalize([job.title,job.industry,job.company_name].join(" ")).includes(term))return false;
+  const searchable=normalize([job.title,job.industry,job.company_name,job.location].join(" "));
+  if(term&&!term.split(" ").every(word=>searchable.includes(word)))return false;
   if(location&&!normalize(job.location).includes(location))return false;
   if(industry&&!normalize(job.industry).includes(industry))return false;
   if(pref.min_salary!==null&&pref.min_salary!==undefined
