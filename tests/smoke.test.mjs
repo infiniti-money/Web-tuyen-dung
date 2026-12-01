@@ -485,3 +485,18 @@ test('offline navigation is network first and does not cache private content',()
  assert.match(code,/"Cache-Control":"no-store"/);
  assert.doesNotMatch(code,/caches\.|cache\.put/);
 });
+
+test('staging search RPC validates public result and clamps page size',async()=>{
+ const {searchJobsOnServer}=await import('../src/marketplace.js');
+ let args;const db={rpc(name,p){assert.equal(name,'search_public_jobs_v2');args=p;return {total:0,publicTotal:0,items:[],locations:[],industries:[]}}};
+ await searchJobsOnServer(db,async p=>p,{keyword:'kế toán'},-1,'bad');
+ assert.equal(args.p_page,1);assert.equal(args.p_size,12);assert.equal(args.p_company,null);
+ await assert.rejects(searchJobsOnServer({rpc:()=>({total:1,publicTotal:1,items:[{id:'bad'}],locations:[],industries:[]})},async p=>p,{},1,''),/không hợp lệ/);
+});
+test('staging features are explicitly gated and CSS-only cache excludes private URLs',()=>{
+ const app=read('src/app.js'),sw=read('sw.js');
+ assert.match(app,/serverSearch:cfg\.serverSearch===true/);
+ assert.match(app,/cfg\.interviews!==true/);
+ assert.match(sw,/req\.destination!=="style"/);
+ assert.match(sw,/new URL\("\.\/src\/app\.css",scope\)/);
+});

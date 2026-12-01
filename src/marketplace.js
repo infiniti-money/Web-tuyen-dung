@@ -27,6 +27,15 @@ export async function loadSavedPublicJobs(db,request,ids){
   }
   return valid.map(id=>found.get(id)).filter(Boolean);
 }
+// Chỉ bật bằng cấu hình staging do người vận hành quản lý.
+export async function searchJobsOnServer(db,request,filters,page,company){
+ const data=await request(db.rpc('search_public_jobs_v2',{
+ p_keyword:String(filters.keyword||'').slice(0,90),p_location:filters.location||'',p_industry:filters.industry||'',
+ p_company:uuid.test(company||'')?company:null,p_page:Math.max(1,Math.min(10000,Math.trunc(page)||1)),p_size:pageSize,p_salary:filters.salary||'',p_sort:filters.sort||'newest'
+ }));
+ if(!data||!Number.isSafeInteger(data.total)||data.total<0||!Number.isSafeInteger(data.publicTotal)||data.publicTotal<0||!Array.isArray(data.items)||!Array.isArray(data.locations)||!Array.isArray(data.industries)||data.items.length>pageSize||data.items.some(j=>!uuid.test(j.id)||j.companies?.status!=='approved'))throw Error('Kết quả tìm kiếm không hợp lệ');
+ return data;
+}
 const filterDefaults=()=>({keyword:'',location:'',industry:'',salary:'',sort:'newest'});
 const cash=n=>n==null?'Thỏa thuận':new Intl.NumberFormat('vi-VN').format(Number(n))+' triệu';
 function salaryLabel(job){
@@ -46,7 +55,7 @@ function matchesSalary(job,band){
   if(band==='ge25')return (high??low)>=25;
   return true;
 }
-export function createMarketplace({db,root,request,e,heading,onApply,onMessage=()=>{},onCloudSave=async()=>{}}){
+export function createMarketplace({db,root,request,e,heading,onApply,onMessage=()=>{},onCloudSave=async()=>{},serverSearch=false}){
   let allJobs=null,loadedAt=0,filters=filterDefaults(),currentPage=1,selectedCompany='';
   const bookmarks=createBookmarks();
   let cloudOwner=null,cloudSaved=new Set();
@@ -116,15 +125,16 @@ export function createMarketplace({db,root,request,e,heading,onApply,onMessage=(
     root.querySelectorAll('[data-share]').forEach(button=>button.onclick=()=>shareJob(button.dataset.share,button.dataset.title));
   }
   async function jobs(){
-    await loadJobs();
+    const initial=serverSearch?await searchJobsOnServer(db,request,filters,currentPage,selectedCompany):null;
+    if(!serverSearch)await loadJobs();
     updateSavedCount();
-    const locations=[...new Set(allJobs.map(j=>j.location).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'vi'));
-    const industries=[...new Set(allJobs.map(j=>j.industry).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'vi'));
-    const currentCompany=selectedCompany&&allJobs.find(j=>j.company_id===selectedCompany)?.companies?.name;
+    const locations=(initial?initial.locations:[...new Set(allJobs.map(j=>j.location).filter(Boolean))]).sort((a,b)=>a.localeCompare(b,'vi'));
+    const industries=(initial?initial.industries:[...new Set(allJobs.map(j=>j.industry).filter(Boolean))]).sort((a,b)=>a.localeCompare(b,'vi'));
+    const currentCompany=selectedCompany&&((initial?initial.items:allJobs).find(j=>j.company_id===selectedCompany)?.companies?.name||'Doanh nghiệp đã chọn');
     root.innerHTML=
       '<section class="workspace-hero"><span class="eyebrow">✦ Cơ hội nghề nghiệp tại Hưng Yên</span>'+
       '<h1>Việc làm phù hợp.<br>Ứng tuyển dễ dàng.</h1><p>Lọc công việc theo ngành, mức lương và khu vực. Xem chi tiết trước khi gửi hồ sơ trực tiếp đến doanh nghiệp.</p>'+
-      '<span class="hero-count"><b>'+allJobs.length+'</b> tin đang tuyển'+(allJobs.length>=1000?' (1000 tin mới nhất)':'')+'</span></section>'+
+      '<span class="hero-count"><b>'+(initial?initial.publicTotal:allJobs.length)+'</b> tin đang tuyển'+(!initial&&allJobs.length>=1000?' (1000 tin mới nhất)':'')+'</span></section>'+
       '<section class="panel advanced-search" aria-label="Bộ lọc việc làm">'+
       '<div class="advanced-search-head"><h2>Bộ lọc tìm việc</h2><div class="inline-actions"><a class="button secondary" href="#saved">♥ Đã lưu (<span id="savedSummary">'+allSaved().length+'</span>)</a><button type="button" class="secondary" id="refreshJobs">↻ Làm mới</button><button type="button" class="secondary" id="clearFilters">Đặt lại bộ lọc</button></div></div>'+
       '<div class="advanced-fields"><div><label for="search">Vị trí hoặc doanh nghiệp</label><input type="search" id="search" maxlength="90" placeholder="Ví dụ: ke toan hung yen" aria-describedby="searchHelp"><small id="searchHelp" class="small-note">Tìm có dấu hoặc không dấu, theo nhiều từ khóa.</small></div>'+
@@ -142,21 +152,25 @@ export function createMarketplace({db,root,request,e,heading,onApply,onMessage=(
       ].map(([v,t])=>option(v,t,filters.sort)).join('')+'</select></div></div>'+
       '<div id="list" class="job-grid"></div><nav class="pagination" id="pagination" aria-label="Phân trang tin tuyển dụng"></nav></section>';
     const input=root.querySelector('#search');input.value=filters.keyword;
-    function draw(){
-      const keyword=filters.keyword;
+    let revision=0;
+    async function draw(){
+      const turn=++revision,keyword=filters.keyword;
       root.querySelectorAll('[data-quick]').forEach(b=>{const selected=filters.industry===b.dataset.quick;b.classList.toggle('active',selected);b.setAttribute('aria-pressed',String(selected))});
-      let visible=allJobs.filter(j=>
+      let response=null;
+      if(serverSearch){try{response=await searchJobsOnServer(db,request,filters,currentPage,selectedCompany)}catch(error){if(turn===revision&&input.isConnected)onMessage('Không thể tải kết quả tìm kiếm');return}if(turn!==revision||!input.isConnected)return}
+      let visible=response?response.items:allJobs.filter(j=>
         matchesJobKeyword(j,keyword)&&
         (!filters.location||j.location===filters.location)&&
         (!filters.industry||j.industry===filters.industry)&&matchesSalary(j,filters.salary)&&
         (!selectedCompany||j.company_id===selectedCompany));
-      if(filters.sort==='oldest')visible.sort((a,b)=>new Date(a.created_at)-new Date(b.created_at));
-      else if(filters.sort==='salarydesc')visible.sort((a,b)=>(b.salary_max??b.salary_min??-1)-(a.salary_max??a.salary_min??-1));
-      else if(filters.sort==='salaryasc')visible.sort((a,b)=>(a.salary_min??a.salary_max??Infinity)-(b.salary_min??b.salary_max??Infinity));
-      const total=visible.length,pages=Math.max(1,Math.ceil(total/pageSize));
+      if(!response&&filters.sort==='oldest')visible.sort((a,b)=>new Date(a.created_at)-new Date(b.created_at));
+      else if(!response&&filters.sort==='salarydesc')visible.sort((a,b)=>(b.salary_max??b.salary_min??-1)-(a.salary_max??a.salary_min??-1));
+      else if(!response&&filters.sort==='salaryasc')visible.sort((a,b)=>(a.salary_min??a.salary_max??Infinity)-(b.salary_min??b.salary_max??Infinity));
+      const total=response?response.total:visible.length,pages=Math.max(1,Math.min(10000,Math.ceil(total/pageSize)));
+      if(response&&currentPage>pages){currentPage=pages;return draw()}
       currentPage=Math.min(Math.max(1,currentPage),pages);
       root.querySelector('#resultCount').textContent=total;
-      root.querySelector('#list').innerHTML=visible.slice((currentPage-1)*pageSize,currentPage*pageSize).map(jobCard).join('')||empty('Không tìm thấy vị trí phù hợp');
+      root.querySelector('#list').innerHTML=(response?visible:visible.slice((currentPage-1)*pageSize,currentPage*pageSize)).map(jobCard).join('')||empty('Không tìm thấy vị trí phù hợp');
       bindApply();
       const nav=root.querySelector('#pagination');
       nav.innerHTML=pages<=1?'':'<button type="button" class="secondary" data-page-number="'+(currentPage-1)+'"'+(currentPage===1?' disabled':'')+'>← Trước</button>'+
@@ -170,7 +184,8 @@ export function createMarketplace({db,root,request,e,heading,onApply,onMessage=(
       });
     }
     root.querySelectorAll('[data-quick]').forEach(button=>button.onclick=()=>{filters.industry=filters.industry===button.dataset.quick?'':button.dataset.quick;root.querySelector('#industry').value=filters.industry;currentPage=1;draw()});
-    input.oninput=()=>{filters.keyword=input.value;currentPage=1;draw()};
+    let debounce;
+    input.oninput=()=>{filters.keyword=input.value;currentPage=1;clearTimeout(debounce);if(serverSearch){revision++;debounce=setTimeout(()=>{if(input.isConnected)draw()},250)}else draw()};
     for(const [id,key] of [['region','location'],['industry','industry'],['salary','salary'],['sort','sort']])
       root.querySelector('#'+id).onchange=event=>{filters[key]=event.target.value;currentPage=1;draw()};
     root.querySelector('#clearFilters').onclick=()=>{filters=filterDefaults();selectedCompany='';currentPage=1;return jobs()};
