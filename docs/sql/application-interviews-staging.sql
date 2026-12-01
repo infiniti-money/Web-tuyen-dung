@@ -102,8 +102,20 @@ create index interview_events_recipient_idx on public.interview_events(recipient
 alter table public.interview_events enable row level security;
 revoke all on public.interview_events from public,anon,authenticated;
 grant select on public.interview_events to authenticated;
+alter table public.interview_events add column read_at timestamptz;
+grant update(read_at) on public.interview_events to authenticated;
 create policy "recipient reads own interview events" on public.interview_events for select to authenticated
 using (recipient_id=(select auth.uid()) and exists(select 1 from public.application_interviews i where i.application_id=interview_events.application_id));
+-- Người nhận chỉ được đánh dấu đã đọc một lần; không được thay đổi nội dung hay người nhận.
+create policy "recipient marks own unread events" on public.interview_events for update to authenticated
+using (recipient_id=(select auth.uid()) and read_at is null and exists(select 1 from public.application_interviews i where i.application_id=interview_events.application_id))
+with check (recipient_id=(select auth.uid()) and read_at is not null and exists(select 1 from public.application_interviews i where i.application_id=interview_events.application_id));
+create function public.mark_interview_event_read(p_event uuid) returns boolean language sql volatile security invoker set search_path='' as $read$
+ with changed as (update public.interview_events set read_at=now() where id=p_event and recipient_id=(select auth.uid()) and read_at is null returning id)
+ select exists(select 1 from changed);
+$read$;
+revoke all on function public.mark_interview_event_read(uuid) from public,anon,authenticated;
+grant execute on function public.mark_interview_event_read(uuid) to authenticated;
 -- Trigger private only: events contain identifiers and fixed status, no CV/email/phone.
 create function app_private.emit_interview_event() returns trigger language plpgsql security definer set search_path='' as $event$
 declare target uuid; event_kind text;

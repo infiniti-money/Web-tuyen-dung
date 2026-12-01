@@ -570,3 +570,13 @@ html[data-theme="dark"] .site-header{background:var(--glass)}
 @media(max-width:700px){.interview-inbox li{display:block}.interview-inbox li span{display:block}.panel,.stat-card,.marketplace-job{border-radius:18px}}
 @media(prefers-reduced-motion:reduce){#root{animation:none}*{scroll-behavior:auto!important}}
 @media print{body.printing-cv .cv-preview[data-template="executive"] h2{font-size:24pt}}
+
+/* Bảng điều khiển và CV: bố cục ổn định, hỗ trợ chiều rộng nhỏ. */
+#reportPeriod{max-width:220px}
+#reportCards{margin-top:16px}
+.interview-inbox li>div{min-width:0;overflow-wrap:anywhere}.interview-inbox li>div span{display:block}
+.cv-preview[data-density="compact"] section{margin-bottom:6px}.cv-preview[data-density="compact"] p{line-height:1.35;margin-bottom:4px}
+.cv-preview{overflow-wrap:anywhere}
+@media print{body.printing-cv .cv-preview[data-density="compact"]{font-size:10pt;line-height:1.35}}
+@media(min-width:1000px){.cv-builder-panel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px 24px}.cv-builder-panel>h2,.cv-builder-panel>.muted{grid-column:1/-1}.cv-builder-panel #cvPreview{margin-top:0;align-self:start}}
+@media print{body.printing-cv .cv-builder-panel{display:block}}

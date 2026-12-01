@@ -105,3 +105,10 @@ Cập nhật: **02/11/2026**. Nền tảng hiện tại: [GitHub Pages](https://
 - Dashboard báo cáo hôm qua, 7 ngày đã hoàn tất và tháng trước (UTC), không tải hồ sơ cá nhân. Mẫu CV thứ tư quản lý/chuyên gia, ngoại ngữ, test PDF giả lập; bổ sung CSS sáng/tối và theme-color, SEO/accessibility.
 - Không công bố lỗi backend chi tiết có mã lỗi; chưa kích hoạt CAPTCHA server hoặc anti-fraud tự động.
 - Cổng v2.5: CI trên SHA mới, nghiệm thu Supabase staging thật (Auth/Storage/RLS/REST RPC), backup/restore DB và bucket CV, kiểm thử thiết bị thật, phê duyệt chính sách dữ liệu, rollback và smoke test production. Giữ flags tắt, không migration/deploy Edge Function tự động. Không phát hành v2.5 cho đến khi đủ bằng chứng.
+
+## Vòng sau PR #38 — 02/12/2026
+- PR #38 đạt 4 workflow; CI ghi nhận 100.000 tin giả lập, truy vấn trang cuối 1.504,701 ms; 10.005 tin 144,799 ms. Không coi đây là SLA hoặc kết quả tải đồng thời production.
+- Trung tâm thông báo phỏng vấn có bộ lọc chưa đọc, RPC SECURITY INVOKER đánh dấu đọc, RLS theo người nhận và cấm thay đổi nội dung sự kiện. Vẫn tắt trên production.
+- Báo cáo ngày/tuần/tháng chọn khoảng và xuất CSV chỉ số tổng hợp, không chứa dữ liệu cá nhân. CV chọn mật độ và bố cục preview desktop; PDF test 4 mẫu bằng Chromium.
+- Sửa skip link không đổi route, từ chối URL Push có query, không cache CSS redirect. Không thay đổi service provider/secrets/schema production.
+- Cổng phát hành v2.5 vẫn chờ Supabase staging đầy đủ, kiểm thử Auth/Storage thật, backup bucket CV, kiểm thử thiết bị và anti-spam server. Rollback revert PR; giữ flags tắt. Không phát hành stable khi chưa đạt.
