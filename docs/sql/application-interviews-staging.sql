@@ -5,6 +5,7 @@ create table public.application_interviews (
  starts_at timestamptz not null,
  duration_minutes integer not null check(duration_minutes between 15 and 240),
  status text not null default 'scheduled' check(status in ('scheduled','cancelled')),
+ revision uuid not null default gen_random_uuid(),
  created_at timestamptz not null default now()
 );
 alter table public.application_interviews enable row level security;
@@ -25,4 +26,33 @@ using (exists (select 1 from public.applications a join public.jobs j on j.id=a.
  join public.companies c on c.id=j.company_id where a.id=application_id and c.owner_id=(select auth.uid()) and c.status='approved'))
 with check ((status='cancelled' or starts_at>now()) and exists (select 1 from public.applications a join public.jobs j on j.id=a.job_id
  join public.companies c on c.id=j.company_id where a.id=application_id and c.owner_id=(select auth.uid()) and c.status='approved'));
--- Chưa có giao diện đồng bộ, phản hồi ứng viên hay kiểm tra trùng lịch; cần test RLS staging trước migration.
+-- Mỗi lần đổi lịch/hủy lịch phải tạo revision mới; client không được ghi revision.
+create function public.rotate_interview_revision() returns trigger language plpgsql security invoker set search_path='' as $
+begin
+ if (new.starts_at,new.duration_minutes,new.status) is distinct from (old.starts_at,old.duration_minutes,old.status)
+ then new.revision=gen_random_uuid();end if;
+ return new;
+end;$;
+revoke all on function public.rotate_interview_revision() from public,anon,authenticated;
+create trigger rotate_interview_revision before update on public.application_interviews for each row execute function public.rotate_interview_revision();
+create table public.interview_responses(
+ application_id uuid not null references public.application_interviews(application_id) on delete cascade,
+ revision uuid not null,
+ response text not null check(response in ('accepted','declined','reschedule')),
+ primary key(application_id,revision)
+);
+alter table public.interview_responses enable row level security;
+revoke all on public.interview_responses from public,anon,authenticated;
+grant select on public.interview_responses to authenticated;
+grant insert(application_id,revision,response),update(response) on public.interview_responses to authenticated;
+create policy "participants read current response" on public.interview_responses for select to authenticated
+using (exists(select 1 from public.application_interviews i where i.application_id=interview_responses.application_id and i.revision=interview_responses.revision));
+create policy "candidate responds to own current interview" on public.interview_responses for insert to authenticated
+with check (exists(select 1 from public.application_interviews i join public.applications a on a.id=i.application_id
+ where i.application_id=interview_responses.application_id and i.revision=interview_responses.revision and i.status='scheduled' and i.starts_at>now() and a.candidate_id=(select auth.uid())));
+create policy "candidate updates own current response" on public.interview_responses for update to authenticated
+using (exists(select 1 from public.application_interviews i join public.applications a on a.id=i.application_id
+ where i.application_id=interview_responses.application_id and i.revision=interview_responses.revision and i.status='scheduled' and i.starts_at>now() and a.candidate_id=(select auth.uid())))
+with check (exists(select 1 from public.application_interviews i join public.applications a on a.id=i.application_id
+ where i.application_id=interview_responses.application_id and i.revision=interview_responses.revision and i.status='scheduled' and i.starts_at>now() and a.candidate_id=(select auth.uid())));
+-- Không tự gửi lời mời hoặc thay đổi production. Chống trùng lịch giữa nhiều hồ sơ là bước tiếp theo.

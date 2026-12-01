@@ -26,4 +26,4 @@ jobs:
         run: node --test tests/notification-security.test.mjs
 
       - name: Behavioral matching and endpoint tests (no network permissions)
-        run: deno test supabase/functions/job-alert-dispatch/matching_test.ts
+        run: deno test supabase/functions/job-alert-dispatch/matching_test.ts supabase/functions/job-alert-dispatch/delivery_test.ts

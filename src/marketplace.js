@@ -157,7 +157,7 @@ export function createMarketplace({db,root,request,e,heading,onApply,onMessage=(
       const turn=++revision,keyword=filters.keyword;
       root.querySelectorAll('[data-quick]').forEach(b=>{const selected=filters.industry===b.dataset.quick;b.classList.toggle('active',selected);b.setAttribute('aria-pressed',String(selected))});
       let response=null;
-      if(serverSearch){try{response=await searchJobsOnServer(db,request,filters,currentPage,selectedCompany)}catch(error){if(turn===revision&&input.isConnected)onMessage('Không thể tải kết quả tìm kiếm');return}if(turn!==revision||!input.isConnected)return}
+      if(serverSearch){root.querySelector('#list').setAttribute('aria-busy','true');try{response=await searchJobsOnServer(db,request,filters,currentPage,selectedCompany)}catch(error){if(turn===revision&&input.isConnected){root.querySelector('#list').setAttribute('aria-busy','false');onMessage('Không thể tải kết quả tìm kiếm')}return}if(turn!==revision||!input.isConnected)return;root.querySelector('#list').setAttribute('aria-busy','false')}
       let visible=response?response.items:allJobs.filter(j=>
         matchesJobKeyword(j,keyword)&&
         (!filters.location||j.location===filters.location)&&

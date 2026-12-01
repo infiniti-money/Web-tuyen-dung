@@ -78,3 +78,9 @@ Cập nhật: **02/11/2026**. Nền tảng hiện tại: [GitHub Pages](https://
 - Tin đã lưu truy vấn riêng theo ID (tối đa 100 ID/lượt), không phụ thuộc 1.000 tin mới nhất; không hiển thị tin đã đóng hoặc doanh nghiệp chưa duyệt.
 - Không thay đổi Supabase schema, RLS, tài khoản, CV hoặc cấu hình sản xuất. Phân trang tìm kiếm phía máy chủ vẫn là nhiệm vụ riêng của v2.5.
 - Nghiệm thu: smoke test mới và CI/QA trình duyệt trên PR. Rollback bằng revert commit nếu có hồi quy.
+
+## Nâng cấp tiếp 02/12/2026
+- PR #34 đã đạt 5 workflow, bao gồm SQL PostgreSQL cô lập, và hợp nhất main. Search RPC/lịch vẫn tắt mặc định.
+- Bổ sung phản hồi ứng viên theo revision của lịch, ngăn doanh nghiệp sửa phản hồi và vô hiệu phản hồi cũ khi đổi lịch. SQL chưa chạy production.
+- Bổ sung kiểm thử dataset 10.005 tin, UI RPC giả lập, provider giả lập không mạng, trạng thái aria-busy và bố cục in CV.
+- Giới hạn: chưa có Supabase staging hoàn chỉnh, chưa bật flags, chưa chống trùng lịch nhiều hồ sơ, chưa nghiệm thu PDF trên thiết bị thật. Rollback: revert PR; không có migration production.

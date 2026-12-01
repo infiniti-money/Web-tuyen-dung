@@ -519,3 +519,8 @@ tr[hidden]{display:none!important}
 /* Cải thiện khoảng chạm, bố cục và khả năng đọc trên màn hình nhỏ. */
 @media(max-width:700px){.marketplace-job .job-actions{align-items:stretch;flex-direction:column}.marketplace-job .inline-actions{flex-wrap:wrap}.marketplace-job .inline-actions>*{min-height:44px;flex:1 1 auto}.advanced-search-head{flex-wrap:wrap}.advanced-search-head .inline-actions{flex-wrap:wrap}.cv-builder-panel textarea{min-height:100px}}
 @media(min-width:1100px){.workspace-hero{padding:48px}.job-grid{gap:20px}.advanced-search{border-radius:24px}}
+
+/* Liquid Glass: accessible interview cards and CV print layout. */
+.interview-card{background:linear-gradient(155deg,#fff,#f4f9fc);margin:12px 0;padding:18px}
+.interview-card form{max-width:500px}.interview-card label{display:block}.interview-card input,.interview-card select{margin-top:6px}
+@media print{body.printing-cv .cv-preview{font-size:11pt;line-height:1.45}body.printing-cv .cv-preview p{orphans:3;widows:3}body.printing-cv .cv-preview h3{break-after:avoid}body.printing-cv .cv-preview section{break-inside:auto}}

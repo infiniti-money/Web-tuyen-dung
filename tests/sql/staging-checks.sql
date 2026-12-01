@@ -26,3 +26,36 @@ do $$begin
  if exists(select 1 from public.application_interviews) then raise exception 'cross employer leak';end if;
 end$$;
 reset role;
+
+-- Candidate accepts current schedule. Employer can read but not change response.
+set role authenticated;
+select set_config('request.jwt.claim.sub','50000000-0000-4000-8000-000000000001',false);
+insert into public.interview_responses(application_id,revision,response)
+ select application_id,revision,'accepted' from public.application_interviews;
+select set_config('request.jwt.claim.sub','20000000-0000-4000-8000-000000000001',false);
+do $$begin
+ if (select count(*) from public.interview_responses where response='accepted')<>1 then raise exception 'employer cannot see response';end if;
+ update public.interview_responses set response='declined';
+ if found then raise exception 'employer edited response';end if;
+end$$;
+update public.application_interviews set starts_at=starts_at+interval '1 day';
+do $$begin
+ if exists(select 1 from public.interview_responses) then raise exception 'stale response visible';end if;
+end$$;
+select set_config('request.jwt.claim.sub','50000000-0000-4000-8000-000000000002',false);
+do $$begin
+ if exists(select 1 from public.interview_responses) then raise exception 'cross candidate response leak';end if;
+end$$;
+reset role;
+-- Load 10,005 synthetic public jobs only after baseline assertions.
+insert into public.jobs(id,company_id,title,description,requirements,location,industry,salary_min,salary_max,status,created_at)
+select gen_random_uuid(),'10000000-0000-4000-8000-000000000001','Nhân viên kiểm thử '||n,'','','Hưng Yên','Kho vận',10,15,'published',now()+n*interval '1 second' from generate_series(1,10005) n;
+set role anon;
+do $$declare result jsonb; first_page jsonb; second_page jsonb;begin
+ result=public.search_public_jobs_v2(p_keyword=>'nhan vien kiem thu',p_page=>834,p_size=>12);
+ if (result->>'total')::int<>10005 or jsonb_array_length(result->'items')<>9 then raise exception 'large dataset pagination failed';end if;
+ first_page=public.search_public_jobs_v2(p_keyword=>'nhan vien kiem thu',p_page=>1);
+ second_page=public.search_public_jobs_v2(p_keyword=>'nhan vien kiem thu',p_page=>2);
+ if exists(select 1 from jsonb_array_elements(first_page->'items') x join jsonb_array_elements(second_page->'items') y on x->>'id'=y->>'id') then raise exception 'duplicate page rows';end if;
+end$$;
+reset role;

@@ -5,6 +5,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2.75.0";
 import webPush from "npm:web-push@3.6.7";
 import {matches,isKnownPushEndpoint} from "./matching.ts";
+import {deliverEmail,deliverPush} from "./delivery.ts";
 
 const serviceUrl=Deno.env.get("SUPABASE_URL")||"";
 const serviceKey=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")||"";
@@ -43,11 +44,10 @@ async function sendEmail(email:string,job:Record<string,unknown>){
     '<p>'+escapeHtml(job.company_name)+' — '+escapeHtml(job.location)+'</p>'+
     '<p><a href="'+url+'">Xem thông tin tuyển dụng</a></p>'+
     '<p>Bạn có thể tắt email tại <a href="https://infiniti-money.github.io/Web-tuyen-dung/app.html#alerts">Tùy chọn thông báo</a>.</p>';
-  const res=await fetch("https://api.resend.com/emails",{
+  await deliverEmail(()=>fetch("https://api.resend.com/emails",{
     method:"POST",headers:{"Authorization":"Bearer "+resendToken,"Content-Type":"application/json"},
     body:JSON.stringify({from:fromEmail,to:[email],subject,html})
-  });
-  if(!res.ok)throw Error("email_provider_http_"+res.status);
+  }));
 }
 async function sendPush(subs:Record<string,unknown>[],job:Record<string,unknown>){
   if(!vapidPublic||!vapidPrivate||!vapidContact)throw Error("webpush_not_configured");
@@ -57,24 +57,13 @@ async function sendPush(subs:Record<string,unknown>[],job:Record<string,unknown>
     body:String(job.title).slice(0,110),
     url:base+String(job.id)
   });
-  let success=0;
-  for(const sub of subs.slice(0,8)){
-    if(!isKnownPushEndpoint(String(sub.endpoint)))continue;
-    try{
-      await webPush.sendNotification({
-        endpoint:String(sub.endpoint),
-        keys:{p256dh:String(sub.p256dh),auth:String(sub.auth_key)}
-      },payload,{TTL:3600,urgency:"normal"});
-      success++;
-    }catch(error){
-      const status=(error as {statusCode?:number})?.statusCode;
-      if(status===404||status===410){
-        // Device subscription expired. Best effort cleanup below is delegated to the caller.
-        console.info("push_subscription_expired");
-      }else console.error("push_delivery_failed",{status:status||"unknown"});
-    }
-  }
-  if(!success)throw Error("push_no_active_subscriptions");
+  await deliverPush(subs,sub=>isKnownPushEndpoint(String(sub.endpoint)),sub=>webPush.sendNotification({
+    endpoint:String(sub.endpoint),keys:{p256dh:String(sub.p256dh),auth:String(sub.auth_key)}
+  },payload,{TTL:3600,urgency:"normal"}),error=>{
+    const status=(error as {statusCode?:number})?.statusCode;
+    if(status===404||status===410)console.info("push_subscription_expired");
+    else console.error("push_delivery_failed",{status:status||"unknown"});
+  });
 }
 
 Deno.serve(async(req:Request)=>{
