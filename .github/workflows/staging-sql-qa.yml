@@ -35,7 +35,13 @@ jobs:
           docker exec "$FIXTURE_CONTAINER" createdb -U postgres hyjobs_restore
           docker exec -i "$FIXTURE_CONTAINER" pg_restore -U postgres --exit-on-error -d hyjobs_restore < /tmp/hyjobs-fixture.dump
           docker exec "$FIXTURE_CONTAINER" psql -U postgres -d hyjobs_restore -v ON_ERROR_STOP=1 -c "set role anon; select 1 / ((public.search_public_jobs_v2(p_keyword=>'nhan vien kiem thu')->>'total')::int=10005)::int;"
-          rm /tmp/hyjobs-fixture.dump
+          # So sánh dữ liệu theo thứ tự ổn định, không xuất dữ liệu vào artifact.
+          for db in hyjobs_test hyjobs_restore; do
+            docker exec -i "$FIXTURE_CONTAINER" psql -X -qAt -U postgres -d "$db" -v ON_ERROR_STOP=1 < tests/sql/restore-fingerprint.sql > "/tmp/$db.fingerprint"
+          done
+          diff -u /tmp/hyjobs_test.fingerprint /tmp/hyjobs_restore.fingerprint
+          docker exec -i "$FIXTURE_CONTAINER" psql -X -U postgres -d hyjobs_restore -v ON_ERROR_STOP=1 < tests/sql/restore-permissions.sql
+          rm /tmp/hyjobs-fixture.dump /tmp/hyjobs_test.fingerprint /tmp/hyjobs_restore.fingerprint
 
       - name: Benchmark 100000 synthetic jobs after fixture restore
         run: psql -h 127.0.0.1 -U postgres -d hyjobs_test -v ON_ERROR_STOP=1 -f tests/sql/staging-scale.sql
