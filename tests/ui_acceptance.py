@@ -317,6 +317,9 @@ def test_candidate_alert_and_cv_routes_mock(browser):
         assert page.locator("#cvPreview").inner_text().find("Ứng viên QA <script>")>=0
         assert page.locator("#cvPreview script").count()==0
         page.evaluate("window.print=()=>{window.__printClass=document.body.classList.contains('printing-cv')}")
+        page.locator("#cvPreviewToggle").click()
+        assert page.locator("#cvPreviewToggle").get_attribute("aria-expanded")=="false"
+        assert not page.locator("#cvPreview").is_visible()
         page.locator("#cvBuilder button[type=submit]").click()
         assert page.evaluate("window.__printClass") is True
         page.evaluate("document.body.classList.add('printing-cv')")
@@ -329,6 +332,8 @@ def test_candidate_alert_and_cv_routes_mock(browser):
             assert pdf.startswith(b"%PDF-") and len(pdf)>1000
         page.emulate_media(media="screen")
         page.evaluate("document.body.classList.remove('printing-cv')")
+        page.locator("#cvPreviewToggle").click()
+        assert page.locator("#cvPreviewToggle").get_attribute("aria-expanded")=="true"
         page.locator("#cvBuilder button[type=reset]").click()
         assert page.locator("#cvPreview").inner_text()==""
         assert "CV của tôi" in page.locator("#root").inner_text()

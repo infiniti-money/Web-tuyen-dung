@@ -609,3 +609,9 @@ html[data-theme="dark"]{--glass-elevation:0 12px 32px #0005;--glass-focus:#8ed6f
 #reviewState{max-width:220px}.review-signal-card button{margin-top:8px;min-height:44px}
 @media(max-width:700px){#reviewState{max-width:100%;width:100%}.review-signal-card button{width:100%}}
 @media print{body.printing-cv .cv-preview p{overflow-wrap:anywhere;white-space:pre-wrap}}
+
+/* Xem trước CV có thể thu gọn; bản in luôn hiện nội dung. */
+.cv-preview-pane{min-width:0;align-self:start}.cv-preview-pane #cvPreviewToggle{margin-bottom:12px;min-height:44px}
+@media screen{.cv-preview-collapsed{display:none!important}}
+@media(max-width:700px){.cv-preview-pane #cvPreviewToggle{width:100%}}
+@media print{body.printing-cv #cvPreviewToggle{display:none!important}body.printing-cv .cv-preview-pane{display:block!important}}

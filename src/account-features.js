@@ -41,7 +41,11 @@ export function createAccountFeatures({db,root,request,e,heading,note,getUser,ge
     form.addEventListener('input',render);
     form.addEventListener('change',render);
     form.onsubmit=ev=>{ev.preventDefault();if(!String(new FormData(form).get('name')||'').trim()){note('Vui lòng nhập họ tên');return}render();document.body.classList.add('printing-cv');try{window.print()}finally{document.body.classList.remove('printing-cv')}};
-    form.onreset=()=>queueMicrotask(()=>preview.replaceChildren());
+    form.onreset=()=>queueMicrotask(()=>{preview.replaceChildren();delete preview.dataset.template;delete preview.dataset.density;delete preview.dataset.accent;});
+    // Chỉ giữ dữ liệu trong DOM; không lưu localStorage hoặc gửi mạng.
+    const toggle=root.querySelector('#cvPreviewToggle');
+    toggle.onclick=()=>{const hidden=preview.classList.toggle('cv-preview-collapsed');toggle.setAttribute('aria-expanded',String(!hidden));toggle.textContent=hidden?'Hiện xem trước CV':'Ẩn xem trước CV';};
+    render();
   }
   async function cv(){
     const user=await requireCandidate();if(!user)return;
@@ -59,7 +63,7 @@ export function createAccountFeatures({db,root,request,e,heading,note,getUser,ge
       '<form id="cvBuilder"><label for="cvTemplate">Mẫu CV</label><select id="cvTemplate" name="template"><option value="classic">Chuyên nghiệp</option><option value="modern">Hiện đại</option><option value="compact">Tối giản</option><option value="executive">Quản lý / chuyên gia</option></select><label for="cvDensity">Khoảng cách nội dung</label><select id="cvDensity" name="density"><option value="normal">Tiêu chuẩn</option><option value="compact">Gọn</option></select><label for="cvAccent">Màu nhấn</label><select id="cvAccent" name="accent"><option value="navy">Xanh navy</option><option value="teal">Xanh ngọc</option><option value="gray">Xám trung tính</option></select><div class="form-row"><div><label for="cvName">Họ và tên</label><input id="cvName" name="name" required maxlength="100" autocomplete="name"></div><div><label for="cvRole">Vị trí mong muốn</label><input id="cvRole" name="role" maxlength="150"></div></div>'+
       '<label for="cvContact">Liên hệ (tùy chọn)</label><input id="cvContact" name="contact" maxlength="160" autocomplete="off"><label for="cvSummary">Giới thiệu</label><textarea id="cvSummary" name="summary" maxlength="1000"></textarea>'+
       '<label for="cvExperience">Kinh nghiệm</label><textarea id="cvExperience" name="experience" maxlength="3000"></textarea><label for="cvEducation">Học vấn</label><textarea id="cvEducation" name="education" maxlength="1500"></textarea><label for="cvSkills">Kỹ năng</label><textarea id="cvSkills" name="skills" maxlength="1000"></textarea><label for="cvCertificates">Chứng chỉ và thành tựu (tùy chọn)</label><textarea id="cvCertificates" name="certificates" maxlength="1500"></textarea><label for="cvLanguages">Ngoại ngữ (tùy chọn)</label><textarea id="cvLanguages" name="languages" maxlength="500"></textarea><label for="cvProjects">Dự án tiêu biểu (tùy chọn)</label><textarea id="cvProjects" name="projects" maxlength="2000"></textarea>'+
-      '<div class="inline-actions"><button type="submit">In / lưu CV PDF</button><button class="secondary" type="reset">Xóa nội dung</button></div></form><article id="cvPreview" class="cv-preview" aria-label="Xem trước CV"></article></section>'+
+      '<div class="inline-actions"><button type="submit">In / lưu CV PDF</button><button class="secondary" type="reset">Xóa nội dung</button></div></form><div class="cv-preview-pane"><button id="cvPreviewToggle" type="button" class="secondary" aria-controls="cvPreview" aria-expanded="true">Ẩn xem trước CV</button><article id="cvPreview" class="cv-preview" aria-label="Xem trước CV"></article></div></section>'+
       '<section class="panel"><h2>Tải CV mới</h2><p class="muted">Chỉ hỗ trợ tệp PDF tối đa 5 MB. Bạn sẽ chủ động chọn CV khi ứng tuyển.</p>'+
       '<form id="cvLibraryForm"><label for="cvLibraryInput">Chọn PDF</label><input type="file" id="cvLibraryInput" name="cv" accept="application/pdf,.pdf" required>'+
       '<p id="cvLibraryHint" role="status" class="small-note">Chưa chọn tệp</p>'+
