@@ -501,7 +501,7 @@ tr[hidden]{display:none!important}
 @media(max-width:700px){.cv-builder-panel .inline-actions{flex-wrap:wrap}.cv-builder-panel .inline-actions button{flex:1 1 140px}.cv-preview{padding:16px}}
 @media print{
  body.printing-cv{background:white;color:black}
- body.printing-cv .site-header,body.printing-cv .site-footer,body.printing-cv .skip-link,body.printing-cv #alert,body.printing-cv #root>:not(.cv-builder-panel),body.printing-cv .cv-builder-panel>:not(#cvPreview){display:none!important}
+ body.printing-cv .site-header,body.printing-cv .site-footer,body.printing-cv .skip-link,body.printing-cv #alert,body.printing-cv #root>:not(.cv-builder-panel),body.printing-cv .cv-builder-panel>:not(.cv-preview-pane){display:none!important}
  body.printing-cv main,body.printing-cv .cv-builder-panel,body.printing-cv #cvPreview{width:auto;max-width:none;margin:0;padding:0;box-shadow:none;border:0;background:white;animation:none}
  body.printing-cv .cv-preview section{break-inside:avoid}
 }
@@ -614,4 +614,4 @@ html[data-theme="dark"]{--glass-elevation:0 12px 32px #0005;--glass-focus:#8ed6f
 .cv-preview-pane{min-width:0;align-self:start}.cv-preview-pane #cvPreviewToggle{margin-bottom:12px;min-height:44px}
 @media screen{.cv-preview-collapsed{display:none!important}}
 @media(max-width:700px){.cv-preview-pane #cvPreviewToggle{width:100%}}
-@media print{body.printing-cv #cvPreviewToggle{display:none!important}body.printing-cv .cv-preview-pane{display:block!important}}
+@media print{body.printing-cv #cvPreviewToggle{display:none!important}body.printing-cv .cv-preview-pane{display:block!important}body.printing-cv #cvPreview{display:block!important}}

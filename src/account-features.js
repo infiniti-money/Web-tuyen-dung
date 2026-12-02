@@ -42,7 +42,7 @@ export function createAccountFeatures({db,root,request,e,heading,note,getUser,ge
     form.addEventListener('change',render);
     form.onsubmit=ev=>{ev.preventDefault();if(!String(new FormData(form).get('name')||'').trim()){note('Vui lòng nhập họ tên');return}render();document.body.classList.add('printing-cv');try{window.print()}finally{document.body.classList.remove('printing-cv')}};
     form.onreset=()=>queueMicrotask(()=>{preview.replaceChildren();delete preview.dataset.template;delete preview.dataset.density;delete preview.dataset.accent;});
-    // Chỉ giữ dữ liệu trong DOM; không lưu localStorage hoặc gửi mạng.
+    // Chỉ giữ dữ liệu trong DOM; không lưu bền vững hoặc gửi mạng.
     const toggle=root.querySelector('#cvPreviewToggle');
     toggle.onclick=()=>{const hidden=preview.classList.toggle('cv-preview-collapsed');toggle.setAttribute('aria-expanded',String(!hidden));toggle.textContent=hidden?'Hiện xem trước CV':'Ẩn xem trước CV';};
     render();
