@@ -25,6 +25,7 @@ create trigger staging_validate_application_content before insert on public.appl
 create table app_private.job_review_signals(
  job_id uuid primary key references public.jobs(id) on delete cascade,
  signals text[] not null,
+ revision uuid not null default gen_random_uuid(),
  updated_at timestamptz not null default now()
 );
 alter table app_private.job_review_signals enable row level security;
@@ -40,28 +41,58 @@ begin
  if body~'(mã otp|mật khẩu ngân hàng|mật khẩu tài khoản)' then hits=array_append(hits,'credential_request');end if;
  if cardinality(hits)=0 then delete from app_private.job_review_signals where job_id=new.id;
  else insert into app_private.job_review_signals(job_id,signals) values(new.id,hits)
- on conflict(job_id) do update set signals=excluded.signals,updated_at=now();end if;
+ on conflict(job_id) do update set signals=excluded.signals,revision=gen_random_uuid(),updated_at=now();end if;
  return new;
 end;$signals$;
 revoke all on function app_private.collect_job_review_signals() from public,anon,authenticated;
 create trigger staging_collect_job_signals after insert or update on public.jobs for each row execute function app_private.collect_job_review_signals();
 
+-- Nhật ký ghi nhận xem xét, không tự thay đổi trạng thái tin.
+create table app_private.job_review_audit(
+ job_id uuid not null references public.jobs(id) on delete cascade,
+ revision uuid not null, reviewer_id uuid not null, reviewed_at timestamptz not null default now(),
+ primary key(job_id,revision)
+);
+alter table app_private.job_review_audit enable row level security;
+revoke all on app_private.job_review_audit from public,anon,authenticated;
+create function app_private.ack_job_review(p_job uuid,p_revision uuid) returns boolean
+language plpgsql volatile security definer set search_path='' as $ack$
+declare actual uuid;
+begin
+ if (select auth.uid()) is null or not coalesce(app_private.is_admin(),false) then
+  raise exception using errcode='42501',message='admin_required';
+ end if;
+ select s.revision into actual from app_private.job_review_signals s where s.job_id=p_job for update;
+ if actual is null or actual is distinct from p_revision then return false;end if;
+ insert into app_private.job_review_audit(job_id,revision,reviewer_id)
+ values(p_job,p_revision,(select auth.uid())) on conflict do nothing;
+ return true;
+end;$ack$;
+revoke all on function app_private.ack_job_review(uuid,uuid) from public,anon,authenticated;
+grant execute on function app_private.ack_job_review(uuid,uuid) to authenticated;
+create function public.admin_ack_job_review(p_job uuid,p_revision uuid) returns boolean
+language sql volatile security invoker set search_path='' as $ack$
+ select app_private.ack_job_review(p_job,p_revision);
+$ack$;
+revoke all on function public.admin_ack_job_review(uuid,uuid) from public,anon,authenticated;
+grant execute on function public.admin_ack_job_review(uuid,uuid) to authenticated;
 -- Danh sách kiểm duyệt chỉ đọc, phân quyền server. Không công khai nội dung hồ sơ ứng viên.
 create function app_private.list_job_review_signals(p_limit integer)
-returns table(job_id uuid,title text,company_name text,job_status text,signals text[],updated_at timestamptz)
+returns table(job_id uuid,title text,company_name text,job_status text,signals text[],updated_at timestamptz,revision uuid,reviewed_at timestamptz)
 language plpgsql stable security definer set search_path='' as $review$
 begin
  if (select auth.uid()) is null or not coalesce(app_private.is_admin(),false) then
    raise exception using errcode='42501',message='admin_required';
  end if;
- return query select s.job_id,j.title,c.name,j.status,s.signals,s.updated_at
+ return query select s.job_id,j.title,c.name,j.status,s.signals,s.updated_at,s.revision,r.reviewed_at
  from app_private.job_review_signals s join public.jobs j on j.id=s.job_id join public.companies c on c.id=j.company_id
+ left join app_private.job_review_audit r on r.job_id=s.job_id and r.revision=s.revision
  order by s.updated_at desc,s.job_id asc limit greatest(1,least(coalesce(p_limit,50),100));
 end;$review$;
 revoke all on function app_private.list_job_review_signals(integer) from public,anon,authenticated;
 grant execute on function app_private.list_job_review_signals(integer) to authenticated;
 create function public.admin_job_review_signals(p_limit integer default 50)
-returns table(job_id uuid,title text,company_name text,job_status text,signals text[],updated_at timestamptz)
+returns table(job_id uuid,title text,company_name text,job_status text,signals text[],updated_at timestamptz,revision uuid,reviewed_at timestamptz)
 language sql stable security invoker set search_path='' as $review$
  select * from app_private.list_job_review_signals(p_limit);
 $review$;

@@ -63,4 +63,28 @@ do $test$begin
  begin perform 1 from public.admin_job_review_signals(100);raise exception 'anonymous access allowed';exception when insufficient_privilege then null;end;
 end;$test$;
 reset role;
+set role authenticated;
+select set_config('request.jwt.claim.sub','60000000-0000-4000-8000-000000000099',false);
+do $ack$declare rev uuid;begin
+ select revision into strict rev from public.admin_job_review_signals(100) where job_id='30000000-0000-4000-8000-000000000099';
+ if not public.admin_ack_job_review('30000000-0000-4000-8000-000000000099',rev) then raise exception 'ack failed';end if;
+ if not public.admin_ack_job_review('30000000-0000-4000-8000-000000000099',rev) then raise exception 'idempotent ack failed';end if;
+ if not exists(select 1 from public.admin_job_review_signals(100) where job_id='30000000-0000-4000-8000-000000000099' and reviewed_at is not null) then raise exception 'missing review receipt';end if;
+ begin perform 1 from app_private.job_review_audit;raise exception 'direct audit read allowed';exception when insufficient_privilege then null;end;
+end;$ack$;
+select set_config('request.jwt.claim.sub','20000000-0000-4000-8000-000000000099',false);
+do $ack$begin
+ begin perform public.admin_ack_job_review('30000000-0000-4000-8000-000000000099',gen_random_uuid());raise exception 'employer ack allowed';exception when insufficient_privilege then null;end;
+end;$ack$;
+reset role;
+do $ack$declare rev uuid;begin
+ select revision into strict rev from app_private.job_review_signals where job_id='30000000-0000-4000-8000-000000000099';
+ if (select count(*) from app_private.job_review_audit where job_id='30000000-0000-4000-8000-000000000099')<>1 then raise exception 'duplicate audit';end if;
+ update public.jobs set description='Yêu cầu đặt cọc (nội dung thay đổi)' where id='30000000-0000-4000-8000-000000000099';
+ perform set_config('request.jwt.claim.sub','60000000-0000-4000-8000-000000000099',true);
+ set local role authenticated;
+ if public.admin_ack_job_review('30000000-0000-4000-8000-000000000099',rev) then raise exception 'stale revision accepted';end if;
+ if exists(select 1 from public.admin_job_review_signals(100) where job_id='30000000-0000-4000-8000-000000000099' and reviewed_at is not null) then raise exception 'stale acknowledgement shown';end if;
+ reset role;
+end;$ack$;
 rollback;
