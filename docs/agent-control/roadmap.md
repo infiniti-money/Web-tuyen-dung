@@ -66,3 +66,9 @@ Ba workflow lỗi: kiểm tra tĩnh nhận diện từ khóa trong chú thích, 
 - PR #46, base `ad1b1a3`, commit mã `c220e58300b7f47ce2f260d22cf3912b9ef053ab`: SHA-256 theo luồng, kiểm tra thay đổi cùng kích thước, khôi phục tệp hợp lệ trước kiểm tra tệp mồ côi, junction Windows.
 - Chờ CI trên head mới; chưa chạy kiểm thử cục bộ, chưa xác minh Storage staging, RPO/RTO. Giữ Draft, không triển khai production.
 - Phiên sau kiểm tra CI đúng SHA, sửa lỗi nếu có; tiếp tục P1 độc lập. Rollback bằng revert commit mã và tài liệu trên nhánh phát triển.
+
+## 04/12/2026 — P0 module manifest ngoại tuyến
+- PR #46: head cũ `17d20c678f2191be95ddd02f77e96b35f59d4ceb` có 4 workflow pull_request thành công; chưa xác minh từng required check.
+- `0e40cf622011b284675bc71f76910a8610d4186d`: tách `scripts/cv-storage-manifest.mjs`, từ chối symlink ở thư mục gốc. `fdba5a9f5918096e2348cf501bc2a3edb682ea05`: test sử dụng module và kiểm tra symlink gốc.
+- Chờ CI đúng head mới; module chỉ dành cho bản sao ngoại tuyến cô lập, không bảo đảm chống thay đổi đồng thời trong cây thư mục. Chưa nghiệm thu Storage staging, RPO/RTO. Không merge main trước nghiệm thu phát hành.
+- Phiên sau: kiểm tra CI, tiếp tục P1 độc lập. Rollback revert hai commit mã và commit bàn giao trên nhánh phát triển.
