@@ -55,3 +55,9 @@ PR #44 đã merge tại 66eacaa846a82c249e574d75300b63d5b2cb3f91 sau 4 workflow 
 
 ## 03/12/2026 — Sửa CI PR #45
 Ba workflow lỗi: kiểm tra tĩnh nhận diện từ khóa trong chú thích, kiểm thử in CV không hiển thị do selector ẩn wrapper. Sửa chú thích và selector in, giữ nguyên kiểm thử bảo mật và trình duyệt. Chờ CI trên SHA mới; không đổi production.
+
+## 04/12/2026 — P0: toàn vẹn bản sao CV
+- Main đối chiếu: `ad1b1a3181a8f5f67607c9e807c8a49da900e196`; hai workflow push đạt (47046343140, 47046343091).
+- Nhánh `dev/cv-storage-integrity`: `8914344` thêm kiểm thử manifest SHA-256, sao lưu/phục hồi fixture, phát hiện thiếu tệp, tệp mồ côi, sai nội dung và symlink; `3c33dde` tích hợp vào validate.yml.
+- Chưa có kết quả chạy test trên SHA mới; mở PR để chạy CI, không merge main tự triển khai production trước nghiệm thu phát hành. Không đóng issue #6: chưa kiểm thử Storage staging thực, RPO/RTO hoặc phân quyền.
+- Phiên sau: đọc CI đúng head SHA, sửa lỗi nếu có, tiếp tục phát triển trên nhánh riêng. Rollback bằng revert các commit kiểm thử/CI/tài liệu trên nhánh, không đụng dữ liệu thật.
