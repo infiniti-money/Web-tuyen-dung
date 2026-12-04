@@ -61,3 +61,8 @@ Ba workflow lỗi: kiểm tra tĩnh nhận diện từ khóa trong chú thích, 
 - Nhánh `dev/cv-storage-integrity`: `8914344` thêm kiểm thử manifest SHA-256, sao lưu/phục hồi fixture, phát hiện thiếu tệp, tệp mồ côi, sai nội dung và symlink; `3c33dde` tích hợp vào validate.yml.
 - Chưa có kết quả chạy test trên SHA mới; mở PR để chạy CI, không merge main tự triển khai production trước nghiệm thu phát hành. Không đóng issue #6: chưa kiểm thử Storage staging thực, RPO/RTO hoặc phân quyền.
 - Phiên sau: đọc CI đúng head SHA, sửa lỗi nếu có, tiếp tục phát triển trên nhánh riêng. Rollback bằng revert các commit kiểm thử/CI/tài liệu trên nhánh, không đụng dữ liệu thật.
+
+## 04/12/2026 — P0 tối ưu kiểm thử CV (A09/A17/A19)
+- PR #46, base `ad1b1a3`, commit mã `c220e58300b7f47ce2f260d22cf3912b9ef053ab`: SHA-256 theo luồng, kiểm tra thay đổi cùng kích thước, khôi phục tệp hợp lệ trước kiểm tra tệp mồ côi, junction Windows.
+- Chờ CI trên head mới; chưa chạy kiểm thử cục bộ, chưa xác minh Storage staging, RPO/RTO. Giữ Draft, không triển khai production.
+- Phiên sau kiểm tra CI đúng SHA, sửa lỗi nếu có; tiếp tục P1 độc lập. Rollback bằng revert commit mã và tài liệu trên nhánh phát triển.
