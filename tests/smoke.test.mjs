@@ -139,6 +139,20 @@ test('bookmarks persist only validated IDs and reject corrupt or unavailable sto
  assert.deepEqual(blocked.all(),[]);
  assert.equal(blocked.toggle(id).ok,false);
 });
+test('chuẩn hóa UUID đã lưu và không ghi kiểu dữ liệu khác chuỗi',async()=>{
+ const {createBookmarks}=await import('../src/bookmarks.js');
+ const id='6b11db28-62f5-48f3-91d7-404a356cf31d';
+ const upper=id.toUpperCase(),other='ba7dd590-1ec5-4a37-9106-5f755ff95338';
+ let raw=JSON.stringify([upper,id,other,{},'không phải UUID']);
+ const saved=createBookmarks({getItem:()=>raw,setItem:(_key,value)=>{raw=value}});
+ assert.deepEqual(saved.all(),[id,other]);
+ assert.equal(saved.has(upper),true);
+ assert.deepEqual(saved.toggle(upper),{saved:false,ok:true,count:1});
+ assert.deepEqual(saved.toggle(upper),{saved:true,ok:true,count:2});
+ assert.deepEqual(JSON.parse(raw),[id,other]);
+ assert.deepEqual(saved.toggle({toString(){throw Error('không được ép kiểu')}}),{saved:false,ok:false});
+ assert.deepEqual(JSON.parse(raw),[id,other]);
+});
 test('saved jobs, share actions, quick categories and mobile navigation are present',()=>{
  const main=read('src/app.js'),module=read('src/marketplace.js'),shell=read('app.html');
  const css=read('src/app.css');
