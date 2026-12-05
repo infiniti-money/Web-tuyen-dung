@@ -8,7 +8,7 @@ NO DB mutations); real admin RLS is checked separately by Supabase SQL.
 import json
 import os
 from pathlib import Path
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright, expect
 
 BASE = os.environ.get("HYJOBS_URL", "https://infiniti-money.github.io/Web-tuyen-dung/app.html")
 JOB = "6b11db28-62f5-48f3-91d7-404a356cf31d"
@@ -594,10 +594,32 @@ def test_admin_review_mock(browser):
         assert page.evaluate("window.__reviewCalls||0")==0
     finally:context.close()
 
+def test_theme_sync_across_tabs(browser):
+    context=browser.new_context(color_scheme="dark",service_workers="block")
+    origin="https://hyjobs-theme.test/"
+    source=(Path(__file__).resolve().parents[1]/"src"/"theme.js").read_text(encoding="utf-8")
+    shell='<meta name="theme-color"><select data-theme-select><option value="system">Hệ thống</option><option value="light">Sáng</option><option value="dark">Tối</option></select><script src="/theme.js"></script>'
+    context.route(origin+"**",lambda route:route.fulfill(
+        content_type="text/javascript" if route.request.url.endswith("/theme.js") else "text/html; charset=utf-8",
+        body=source if route.request.url.endswith("/theme.js") else shell))
+    try:
+        first,second=context.new_page(),context.new_page()
+        first.goto(origin)
+        second.goto(origin)
+        expect(second.locator("html")).to_have_attribute("data-theme","dark")
+        first.locator("[data-theme-select]").select_option("light")
+        expect(second.locator("[data-theme-select]")).to_have_value("light")
+        expect(second.locator("html")).to_have_attribute("data-theme","light")
+        first.evaluate("localStorage.removeItem('hyjobs-theme')")
+        expect(second.locator("[data-theme-select]")).to_have_value("system")
+        expect(second.locator("html")).to_have_attribute("data-theme","dark")
+    finally:context.close()
+
 def main():
     with sync_playwright() as p:
         browser=p.chromium.launch(headless=True,args=["--no-sandbox"])
         try:
+            check("Theme sync — two tabs with isolated localStorage",lambda:test_theme_sync_across_tabs(browser))
             check("Admin review signals — permission and filter mock",lambda:test_admin_review_mock(browser))
             check("Interview inbox — isolated recipient and receipt mock",lambda:test_interview_inbox_mock(browser))
             check("Server search feature flag — mocked RPC pagination",lambda:test_server_search_mock(browser))
