@@ -67,6 +67,15 @@ test('responsive application has dedicated stylesheet, visible navigation and ac
  assert.match(css,/:focus-visible/);
  assert.match(css,/prefers-reduced-motion:reduce/);
 });
+test('shared shell exposes resilient loading, retry and mobile navigation states',()=>{
+ const app=read('app.html'),main=read('src/app.js'),css=read('src/app.css');
+ assert.match(app,/aria-live="polite" aria-busy="true"/);
+ assert.match(main,/root\.setAttribute\('aria-busy','true'\)/);
+ assert.match(main,/id="retryRoute"/);
+ assert.match(css,/\.loading-panel/);
+ assert.match(css,/\.route-error/);
+ assert.match(css,/overflow-x:auto/);
+});
 test('live job search and dashboard rely on actual Supabase records, never demo arrays',()=>{
  const js=read('src/app.js');
  const marketplace=read('src/marketplace.js');

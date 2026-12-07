@@ -156,6 +156,10 @@ td .badge{max-width:max-content}
 .site-footer a{color:#cbe4f3}
 .small-note{font-size:11px;color:var(--muted)}
 .loading-shimmer{height:20px;max-width:330px;background:linear-gradient(110deg,#edf5fc 25%,#fff 40%,#edf5fc 60%);background-size:200% 100%;border-radius:8px;animation:shimmer 1.6s linear infinite}
+.loading-panel{min-height:180px;display:grid;place-content:center;gap:10px;text-align:center}
+.loading-panel p{margin:0}
+.route-error{display:flex;align-items:center;justify-content:space-between;gap:18px}
+.route-error p{margin:0}
 @keyframes shimmer{to{background-position-x:-200%}}
 @media(max-width:960px){
   .header-inner{gap:10px}.nav-link{padding:10px 12px}
@@ -165,7 +169,8 @@ td .badge{max-width:max-content}
   .header-inner{padding:10px 15px;align-items:center;flex-wrap:wrap;gap:8px 12px}
   .brand-mark{width:39px;height:39px;border-radius:12px}.brand-name{font-size:15px}
   .brand-subtitle{font-size:8px;letter-spacing:.9px}
-  .primary-nav{order:3;width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;border-top:1px solid #edf3f8;padding-top:8px}
+  .primary-nav{order:3;width:100%;display:flex;gap:4px;overflow-x:auto;overscroll-behavior-inline:contain;border-top:1px solid #edf3f8;padding-top:8px;scrollbar-width:none}
+  .primary-nav::-webkit-scrollbar{display:none}
   .nav-link{font-size:10px;padding:9px 6px;border-radius:10px;gap:5px}
   .nav-icon{font-size:13px}.nav-divider{display:none}
   .header-logout{margin-left:auto;min-height:36px;padding:8px 11px;font-size:10px}
@@ -191,6 +196,7 @@ td .badge{max-width:max-content}
  .job-top{gap:10px}
  .search-panel{margin-left:0;margin-right:0}
 }
+@media(max-width:700px){.route-error{align-items:flex-start;flex-direction:column}.route-error button{width:100%}}
 @media(prefers-reduced-motion:reduce){
  html{scroll-behavior:auto}
  *,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
