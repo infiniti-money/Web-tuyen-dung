@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { manifest } from '../scripts/cv-storage-manifest.mjs';
-import { mkdtemp, mkdir, writeFile, readdir, rm, cp, symlink } from 'node:fs/promises';
+import { mkdtemp, mkdir, writeFile, rm, cp, symlink } from 'node:fs/promises';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 
@@ -41,6 +41,26 @@ test('Từ chối liên kết tượng trưng trong fixture', async () => {
     await symlink(tmpdir(), join(root, 'unsafe'), process.platform === 'win32' ? 'junction' : 'dir');
     await assert.rejects(manifest(root), /không an toàn/);
     await assert.rejects(manifest(join(root, 'unsafe')), /không an toàn/);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test('Manifest rỗng và thứ tự đường dẫn lồng nhau ổn định', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'hyjobs-cv-order-'));
+  try {
+    assert.deepEqual(await manifest(root), []);
+    await mkdir(join(root, 'z', 'nested'), { recursive: true });
+    await mkdir(join(root, 'a'));
+    await writeFile(join(root, 'z', 'nested', 'cv.pdf'), '');
+    await writeFile(join(root, 'a', 'cv.pdf'), 'abc');
+    await writeFile(join(root, 'middle.pdf'), 'abc');
+    const entries = await manifest(root);
+    assert.deepEqual(entries.map(entry => entry.path), ['a/cv.pdf', 'middle.pdf', 'z/nested/cv.pdf']);
+    assert.equal(entries[0].sha256, 'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad');
+    assert.equal(entries[2].size, 0);
+    assert.equal(entries[2].sha256, 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855');
+    assert.deepEqual(await manifest(root), entries);
   } finally {
     await rm(root, { recursive: true, force: true });
   }
