@@ -57,7 +57,20 @@ function fail(err){if(!err)return;const msg=err.message||String(err);
  else if(err.code)note('Không thể hoàn tất thao tác. Hãy kiểm tra kết nối và quyền truy cập.');
  else note(msg)}
 async function request(p){const {data,error}=await p;if(error)throw error;return data}
-async function session(){const {data}=await db.auth.getUser();user=data?.user||null;profile=user?await request(db.from('profiles').select('*').eq('id',user.id).single()):null;q('#accountLink').textContent=user?'Tài khoản':'Đăng nhập';q('#logoutBtn').classList.toggle('hidden',!user);await syncSavedAccount()}
+let sessionGeneration=0;
+async function session(){
+  const generation=++sessionGeneration;
+  const {data}=await db.auth.getUser();
+  if(generation!==sessionGeneration)return false;
+  const nextUser=data?.user||null;
+  const nextProfile=nextUser?await request(db.from('profiles').select('*').eq('id',nextUser.id).single()):null;
+  if(generation!==sessionGeneration)return false;
+  user=nextUser;profile=nextProfile;
+  q('#accountLink').textContent=user?'Tài khoản':'Đăng nhập';
+  q('#logoutBtn').classList.toggle('hidden',!user);
+  await syncSavedAccount();
+  return generation===sessionGeneration;
+}
 async function navigate(p){
  page=p;
  const shouldFocus=document.activeElement===document.body;
@@ -66,7 +79,7 @@ async function navigate(p){
  root.innerHTML='<div class="panel loading-panel" role="status"><div class="loading-shimmer" aria-hidden="true"></div><p class="muted">Đang tải nội dung...</p></div>';
  if(!db){root.removeAttribute('aria-busy');root.innerHTML='<div class="panel route-error"><div><h1>Chưa kết nối cơ sở dữ liệu</h1><p class="muted">Kiểm tra cấu hình Supabase publishable key của website.</p></div></div>';return}
  try{
-  await session();
+  if(!await session())return;
   if(p==='jobs')await jobs();else if(p==='saved')await marketplace.saved();else if(p==='alerts')await accountFeatures.alerts();else if(p==='interviews')await interviewInbox();else if(p==='cv')await accountFeatures.cv();else if(p==='privacy')privacyFeatures.privacy();else if(p==='data-rights')await privacyFeatures.requests();else if(p==='admin-rights')await privacyFeatures.adminQueue();else if(p==='admin-review')await adminReview();else if(p==='account')await account();else if(p==='dashboard')await dashboard();else if(/^job\/[0-9a-f-]{36}$/i.test(p))await marketplace.jobDetail(p.slice(4));else if(/^company\/[0-9a-f-]{36}$/i.test(p))await marketplace.companyProfile(p.slice(8));else await jobs();
   root.removeAttribute('aria-busy');
   if(shouldFocus)q('#main')?.focus({preventScroll:true});
