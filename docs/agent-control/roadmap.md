@@ -55,3 +55,7 @@ PR #44 đã merge tại 66eacaa846a82c249e574d75300b63d5b2cb3f91 sau 4 workflow 
 
 ## 03/12/2026 — Sửa CI PR #45
 Ba workflow lỗi: kiểm tra tĩnh nhận diện từ khóa trong chú thích, kiểm thử in CV không hiển thị do selector ẩn wrapper. Sửa chú thích và selector in, giữ nguyên kiểm thử bảo mật và trình duyệt. Chờ CI trên SHA mới; không đổi production.
+
+
+## 13/12/2026 — P0 phiên tài khoản, PR #51
+Base 2072ce5; CI head 3902355 đạt 5/5 workflow. Commit mã mới adc690cbc4c244b6af2520c483d3fbe017d6d354 sửa src/app.js: dùng thế hệ phiên, chỉ công bố user/profile cùng lượt, bỏ điều hướng khi phiên đã lỗi thời. Chưa kiểm thử SHA mới; cần fixture truy vấn đảo thứ tự, lỗi hồ sơ và điều hướng chồng lấn sau khi render bắt đầu. Không merge main, không đổi production. Rollback revert commit mã trên nhánh dev/account-sync-20261213. PR #46, #49, #50 vẫn draft; #51 tiếp tục nghiệm thu.
