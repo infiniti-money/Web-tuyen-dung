@@ -26,21 +26,26 @@ const marketplace=createMarketplace({db,root,request,e,heading,serverSearch:cfg.
 const accountFeatures=createAccountFeatures({db,root,request,e,heading,note,getUser:()=>user,getRole:()=>profile?.role});
 const privacyFeatures=createPrivacyFeatures({db,root,request,e,heading,note,getUser:()=>user,getRole:()=>profile?.role});
 let syncedAccount=null;
+let syncGeneration=0;
 async function syncSavedAccount(){
-  if(!user){marketplace.setCloudSaved(null,[]);syncedAccount=null;return}
-  if(user.id===syncedAccount)return;
-  // Migrate anonymous local bookmarks once. Server wins for subsequent account sessions.
+  const generation=++syncGeneration, owner=user?.id;
+  const current=()=>generation===syncGeneration&&user?.id===owner;
+  if(!owner){marketplace.setCloudSaved(null,[]);syncedAccount=null;return}
+  if(owner===syncedAccount)return;
+  marketplace.setCloudSaved(owner,[]);
   const pending=marketplace.bookmarks.all();
   if(pending.length){
-    // Previously saved public jobs may have been deleted/closed; avoid foreign-key failures on login.
     const stillPublished=await request(db.from('jobs').select('id').in('id',pending).eq('status','published').limit(100));
-    const rows=stillPublished.map(({id:job_id})=>({user_id:user.id,job_id}));
+    if(!current())return;
+    const rows=stillPublished.map(({id:job_id})=>({user_id:owner,job_id}));
     if(rows.length)await request(db.from('saved_jobs').upsert(rows,{onConflict:'user_id,job_id',ignoreDuplicates:true}));
+    if(!current())return;
   }
-  const saved=await request(db.from('saved_jobs').select('job_id').eq('user_id',user.id).order('created_at',{ascending:false}).limit(1000));
-  marketplace.setCloudSaved(user.id,saved.map(x=>x.job_id));
+  const saved=await request(db.from('saved_jobs').select('job_id').eq('user_id',owner).order('created_at',{ascending:false}).limit(1000));
+  if(!current())return;
+  marketplace.setCloudSaved(owner,saved.map(x=>x.job_id));
   if(pending.length)marketplace.bookmarks.clear();
-  syncedAccount=user.id;
+  syncedAccount=owner;
 }
 function note(x){let n=q('#alert');n.textContent=x;n.classList.add('show');setTimeout(()=>n.classList.remove('show'),4500)}
 function fail(err){if(!err)return;const msg=err.message||String(err);
