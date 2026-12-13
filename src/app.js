@@ -71,7 +71,10 @@ async function session(){
   await syncSavedAccount();
   return generation===sessionGeneration;
 }
+let navigationGeneration=0;
 async function navigate(p){
+ const generation=++navigationGeneration;
+ const current=()=>generation===navigationGeneration;
  page=p;
  const shouldFocus=document.activeElement===document.body;
  document.querySelectorAll('.nav-link').forEach(a=>{let active=a.dataset.page===p||((p.startsWith('job/')||p.startsWith('company/'))&&a.dataset.page==='jobs');a.classList.toggle('active',active);if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
@@ -79,11 +82,13 @@ async function navigate(p){
  root.innerHTML='<div class="panel loading-panel" role="status"><div class="loading-shimmer" aria-hidden="true"></div><p class="muted">Đang tải nội dung...</p></div>';
  if(!db){root.removeAttribute('aria-busy');root.innerHTML='<div class="panel route-error"><div><h1>Chưa kết nối cơ sở dữ liệu</h1><p class="muted">Kiểm tra cấu hình Supabase publishable key của website.</p></div></div>';return}
  try{
-  if(!await session())return;
+  if(!await session()||!current())return;
   if(p==='jobs')await jobs();else if(p==='saved')await marketplace.saved();else if(p==='alerts')await accountFeatures.alerts();else if(p==='interviews')await interviewInbox();else if(p==='cv')await accountFeatures.cv();else if(p==='privacy')privacyFeatures.privacy();else if(p==='data-rights')await privacyFeatures.requests();else if(p==='admin-rights')await privacyFeatures.adminQueue();else if(p==='admin-review')await adminReview();else if(p==='account')await account();else if(p==='dashboard')await dashboard();else if(/^job\/[0-9a-f-]{36}$/i.test(p))await marketplace.jobDetail(p.slice(4));else if(/^company\/[0-9a-f-]{36}$/i.test(p))await marketplace.companyProfile(p.slice(8));else await jobs();
+  if(!current())return;
   root.removeAttribute('aria-busy');
   if(shouldFocus)q('#main')?.focus({preventScroll:true});
  }catch(ex){
+  if(!current())return;
   fail(ex);root.removeAttribute('aria-busy');
   root.innerHTML='<div class="panel route-error"><div><h1>Chưa thể tải nội dung</h1><p class="muted">Kiểm tra kết nối rồi thử lại. Dữ liệu riêng tư vẫn được bảo vệ.</p></div><button type="button" id="retryRoute">Thử lại</button></div>';
   q('#retryRoute').onclick=()=>navigate(p);
