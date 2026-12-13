@@ -55,3 +55,9 @@ PR #44 đã merge tại 66eacaa846a82c249e574d75300b63d5b2cb3f91 sau 4 workflow 
 
 ## 03/12/2026 — Sửa CI PR #45
 Ba workflow lỗi: kiểm tra tĩnh nhận diện từ khóa trong chú thích, kiểm thử in CV không hiển thị do selector ẩn wrapper. Sửa chú thích và selector in, giữ nguyên kiểm thử bảo mật và trình duyệt. Chờ CI trên SHA mới; không đổi production.
+
+## 13/12/2026 — P1 vòng đời thông báo
+- Base 2072ce5; commit mã bb066633b7119dc03c764cf27a5d6033e5dd1a74. Nhánh dev/notification-lifecycle-20261213.
+- src/app.js: hủy timer thông báo trước khi hiển thị thông báo mới; xử lý thiếu phần tử alert.
+- Chưa chạy smoke, build Pages, Playwright hoặc nghiệm thu toàn diện. PR #46 và #49 còn draft; không gộp main trước nghiệm thu phát hành.
+- Tiếp theo: kiểm thử timer chồng lấn, kiểm tra CI đúng SHA, xử lý điều hướng bất đồng bộ. Rollback: revert commit mã trên nhánh phát triển.
