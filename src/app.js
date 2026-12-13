@@ -42,7 +42,8 @@ async function syncSavedAccount(){
   if(pending.length)marketplace.bookmarks.clear();
   syncedAccount=user.id;
 }
-function note(x){let n=q('#alert');n.textContent=x;n.classList.add('show');setTimeout(()=>n.classList.remove('show'),4500)}
+let noteTimer;
+function note(x){let n=q('#alert');if(!n)return;clearTimeout(noteTimer);n.textContent=x;n.classList.add('show');noteTimer=setTimeout(()=>{n.classList.remove('show');noteTimer=undefined},4500)}
 function fail(err){if(!err)return;const msg=err.message||String(err);
  if(err.code==='PGRST116')note('Dữ liệu đã thay đổi hoặc không còn quyền truy cập. Hãy tải lại trang.');
  else if(err.code==='22023'&&msg.includes('recruitment_content_invalid'))note('Nội dung tuyển dụng chưa hợp lệ hoặc vượt giới hạn.');
