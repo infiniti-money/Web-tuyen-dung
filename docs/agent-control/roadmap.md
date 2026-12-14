@@ -66,3 +66,11 @@ Base 2072ce5; CI head 3902355 đạt 5/5 workflow. Commit mã mới adc690cbc4c2
 - Cố định chủ tài khoản và thế hệ điều hướng cho candidate/employer; kiểm tra sau truy vấn và sau render lịch trước khi gắn handler. PR #46 và #49 vẫn mở dạng draft tại thời điểm đọc.
 - Lần thay thế đầu không khớp chuỗi duy nhất; đã sửa điểm neo và commit thành công. Chưa chạy kiểm thử hồi quy, CI SHA mới, admin và các module render khác còn cần rà soát.
 - Không merge main, không deploy. Rollback: revert commit mã trên nhánh phát triển. Tiếp theo: kiểm thử chuyển trang/đổi tài khoản và kiểm tra CI đúng SHA.
+
+
+### 14/12/2026 — P0/P3/P6: vòng đời quản trị
+- PR #51, commit mã `13c031c4a2f1418144411432d9423e314050f030`, `src/app.js`: kiểm tra thế hệ điều hướng, chủ tài khoản, vai trò và trang sau từng nhóm truy vấn Admin; bảo vệ bộ lọc, xuất CSV và phản hồi thao tác kiểm duyệt. AdminReview cũng kiểm tra thế hệ điều hướng.
+- PR #46, #49, #51 đều mở dạng draft, base main, mergeable tại thời điểm đọc. Không merge/deploy.
+- Lần ghi đầu INVALID_ARGUMENT do truyền ref không thuộc schema update_file; bỏ ref, giữ branch và blob SHA, ghi thành công.
+- Chưa chạy smoke/build/Playwright hoặc CI SHA mới; cần kiểm thử rời trang, quay lại cùng trang, đổi tài khoản khi truy vấn hoặc RPC đang chạy. RLS không thay đổi. RPC đã gửi không thể hủy bằng guard giao diện.
+- Rollback: revert commit mã trên nhánh phát triển; tiếp theo kiểm tra CI và các render còn lại. Chưa điều phối đầy đủ 24 vai trò logic.
