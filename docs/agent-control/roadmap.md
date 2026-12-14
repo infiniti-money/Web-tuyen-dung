@@ -80,3 +80,10 @@ Base 2072ce5; CI head 3902355 đạt 5/5 workflow. Commit mã mới adc690cbc4c2
 - Bản vá src/app.js khôi phục kiểm tra trực tiếp vai trò admin khi xuất CSV; lỗi smoke ERR_ASSERTION tại tests/smoke.test.mjs:549 ở SHA trước. Không giảm yêu cầu kiểm thử.
 - Chưa xác minh required checks, base main hiện hành, triển khai Pages thực tế hoặc kiểm thử chuyên biệt đảo thứ tự truy vấn; không merge/deploy production. Rollback: revert e25726f trên nhánh phát triển nếu cần.
 - Tiếp theo: kiểm thử hồi quy điều hướng và phiên, rà PR #46/#49, xác định nhánh tích hợp an toàn. Chưa điều phối đủ A01–A24.
+
+
+### 14/12/2026 — P0/P3/P4: vòng đời phỏng vấn
+- PR #51; commit mã: `d649f4a1e64d5708dc6b3918bb10d07c3bdbf60b`; tệp `src/app.js`.
+- Bổ sung navigationGeneration cho hộp thư và lịch phỏng vấn; kiểm tra vai trò hiện hành ở panel. Ngăn phản hồi cũ render sau khi điều hướng lại cùng trang. Không thay RLS, RPC hoặc gửi thông báo thật.
+- Đã kiểm tra 5 điểm neo thay thế duy nhất; chưa chạy smoke/build/Playwright hoặc xác minh CI SHA mới. Chưa nghiệm thu production.
+- Rollback: revert commit mã trên nhánh phát triển. Tiếp theo: kiểm thử điều hướng A→B→A, đổi vai trò, đăng ký doanh nghiệp; kiểm tra PR #46/#49 và required checks.
