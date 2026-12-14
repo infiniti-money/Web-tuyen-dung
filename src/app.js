@@ -226,15 +226,18 @@ if(q('#jobForm'))q('#jobForm').onsubmit=async ev=>{ev.preventDefault();const for
 root.querySelectorAll('[data-close]').forEach(b=>b.onclick=async()=>{if(!current()||!b.isConnected||b.disabled)return;b.disabled=true;try{await request(db.from('jobs').update({status:'closed'}).eq('id',b.dataset.close).eq('company_id',company.id).select('id,status').single());if(current()&&b.isConnected)navigate('dashboard')}catch(ex){if(current()&&b.isConnected)fail(ex)}finally{if(current()&&b.isConnected)b.disabled=false}});
 root.querySelectorAll('[data-status]').forEach(s=>s.onchange=async()=>{if(!current()||!s.isConnected||s.disabled)return;const previous=s.dataset.saved,requested=s.value;s.disabled=true;try{const updated=await request(db.from('applications').update({status:requested}).eq('id',s.dataset.status).select('id,status').single());if(!current()||!s.isConnected)return;s.dataset.saved=updated.status;const record=apps.find(a=>a.id===s.dataset.status);if(record)record.status=updated.status;drawApplicants();note('Đã cập nhật trạng thái: '+(statusLabels[updated.status]||updated.status))}catch(ex){if(current()&&s.isConnected){s.value=previous;fail(ex)}}finally{if(current()&&s.isConnected)s.disabled=false}});
 root.querySelectorAll('[data-cv]').forEach(b=>b.onclick=async()=>{if(!current()||!b.isConnected||b.disabled)return;b.disabled=true;try{let {data}=await db.storage.from('candidate-cvs').createSignedUrl(b.dataset.cv,60);if(!current()||!b.isConnected)return;if(!data?.signedUrl)throw Error('Không thể mở CV');window.open(data.signedUrl,'_blank','noopener,noreferrer')}catch(ex){if(current()&&b.isConnected)fail(ex)}finally{if(current()&&b.isConnected)b.disabled=false}});
+// Chỉ lập chỉ mục tên và vị trí trong phiên dashboard hiện tại.
+const applicantJobTitles=new Map(jobs.map(job=>[job.id,job.title]));
+const applicantSearchIndex=new Map(apps.map(app=>[app.id,normalizeJobSearch([app.full_name,applicantJobTitles.get(app.job_id)].join(' '))]));
+const applicantRows=new Map(Array.from(root.querySelectorAll('[data-app-row]'),row=>[row.dataset.appRow,row]));
 function drawApplicants(){
   if(!current()||!q('#applicantSearch'))return;
-  const normalizeApplicantSearch=value=>String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('vi').replace(/đ/g,'d').trim();
-  const keywords=normalizeApplicantSearch(q('#applicantSearch').value).split(/\s+/).filter(Boolean),status=q('#applicantFilter').value;
+  const keywords=normalizeJobSearch(q('#applicantSearch').value).split(' ').filter(Boolean),status=q('#applicantFilter').value;
   let shown=0;
   for(const app of apps){
-    const title=jobs.find(j=>j.id===app.job_id)?.title||'';
-    const match=(!status||app.status===status)&&keywords.every(word=>normalizeApplicantSearch(String(app.full_name||'')+' '+title).includes(word));
-    const row=root.querySelector('[data-app-row="'+app.id+'"]');
+    const searchable=applicantSearchIndex.get(app.id)||'';
+    const match=(!status||app.status===status)&&keywords.every(word=>searchable.includes(word));
+    const row=applicantRows.get(String(app.id));
     if(row)row.hidden=!match;
     if(match)shown++;
   }
