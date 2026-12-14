@@ -74,3 +74,9 @@ Base 2072ce5; CI head 3902355 đạt 5/5 workflow. Commit mã mới adc690cbc4c2
 - Lần ghi đầu INVALID_ARGUMENT do truyền ref không thuộc schema update_file; bỏ ref, giữ branch và blob SHA, ghi thành công.
 - Chưa chạy smoke/build/Playwright hoặc CI SHA mới; cần kiểm thử rời trang, quay lại cùng trang, đổi tài khoản khi truy vấn hoặc RPC đang chạy. RLS không thay đổi. RPC đã gửi không thể hủy bằng guard giao diện.
 - Rollback: revert commit mã trên nhánh phát triển; tiếp theo kiểm tra CI và các render còn lại. Chưa điều phối đầy đủ 24 vai trò logic.
+
+### 14/12/2026 — P0/P8: xác minh phục hồi CI
+- PR #51: SHA `e25726f9476a58b421ab9c4cdd693a556b89c0e6` đạt 5/5 workflow (runs 49195295893, 49195295835, 49195295859, 49195295894, 49195295780).
+- Bản vá src/app.js khôi phục kiểm tra trực tiếp vai trò admin khi xuất CSV; lỗi smoke ERR_ASSERTION tại tests/smoke.test.mjs:549 ở SHA trước. Không giảm yêu cầu kiểm thử.
+- Chưa xác minh required checks, base main hiện hành, triển khai Pages thực tế hoặc kiểm thử chuyên biệt đảo thứ tự truy vấn; không merge/deploy production. Rollback: revert e25726f trên nhánh phát triển nếu cần.
+- Tiếp theo: kiểm thử hồi quy điều hướng và phiên, rà PR #46/#49, xác định nhánh tích hợp an toàn. Chưa điều phối đủ A01–A24.
