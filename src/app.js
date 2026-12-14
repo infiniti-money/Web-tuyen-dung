@@ -228,11 +228,12 @@ root.querySelectorAll('[data-status]').forEach(s=>s.onchange=async()=>{if(!curre
 root.querySelectorAll('[data-cv]').forEach(b=>b.onclick=async()=>{if(!current()||!b.isConnected||b.disabled)return;b.disabled=true;try{let {data}=await db.storage.from('candidate-cvs').createSignedUrl(b.dataset.cv,60);if(!current()||!b.isConnected)return;if(!data?.signedUrl)throw Error('Không thể mở CV');window.open(data.signedUrl,'_blank','noopener,noreferrer')}catch(ex){if(current()&&b.isConnected)fail(ex)}finally{if(current()&&b.isConnected)b.disabled=false}});
 function drawApplicants(){
   if(!current()||!q('#applicantSearch'))return;
-  const keyword=q('#applicantSearch').value.trim().toLocaleLowerCase('vi'),status=q('#applicantFilter').value;
+  const normalizeApplicantSearch=value=>String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('vi').replace(/đ/g,'d').trim();
+  const keywords=normalizeApplicantSearch(q('#applicantSearch').value).split(/\s+/).filter(Boolean),status=q('#applicantFilter').value;
   let shown=0;
   for(const app of apps){
     const title=jobs.find(j=>j.id===app.job_id)?.title||'';
-    const match=(!status||app.status===status)&&(!keyword||(String(app.full_name||'')+' '+title).toLocaleLowerCase('vi').includes(keyword));
+    const match=(!status||app.status===status)&&keywords.every(word=>normalizeApplicantSearch(String(app.full_name||'')+' '+title).includes(word));
     const row=root.querySelector('[data-app-row="'+app.id+'"]');
     if(row)row.hidden=!match;
     if(match)shown++;
