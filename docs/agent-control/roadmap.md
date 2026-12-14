@@ -87,3 +87,10 @@ Base 2072ce5; CI head 3902355 đạt 5/5 workflow. Commit mã mới adc690cbc4c2
 - Bổ sung navigationGeneration cho hộp thư và lịch phỏng vấn; kiểm tra vai trò hiện hành ở panel. Ngăn phản hồi cũ render sau khi điều hướng lại cùng trang. Không thay RLS, RPC hoặc gửi thông báo thật.
 - Đã kiểm tra 5 điểm neo thay thế duy nhất; chưa chạy smoke/build/Playwright hoặc xác minh CI SHA mới. Chưa nghiệm thu production.
 - Rollback: revert commit mã trên nhánh phát triển. Tiếp theo: kiểm thử điều hướng A→B→A, đổi vai trò, đăng ký doanh nghiệp; kiểm tra PR #46/#49 và required checks.
+
+
+### 14/12/2026 — P0/P3/P6: bảo vệ thao tác doanh nghiệp
+- PR #51; commit mã `499b84c21091b916989cde51d0b67c1f4b155c5c`, `src/app.js`, 15 điểm neo duy nhất. Guard phiên/DOM cho cập nhật doanh nghiệp, đăng tin, đóng tin, trạng thái ứng viên, mở CV và xuất lịch cá nhân; cố định owner, giới hạn đóng tin theo company_id, chống gửi lặp trong UI.
+- SHA trước `acbdb737d0a539f26cf05b8aea5f93a90e7fff62` đạt 5/5 workflow (49328605882, 49328605883, 49328605974, 49328605968, 49328605892). PR #46/#49/#51 mở dạng draft, base main. Đã đọc AGENTS.md main và registry 24 vai trò; chưa xác minh SHA main hoặc required checks.
+- HANDOVER.md trả 404; dùng roadmap hiện hữu thay thế. Chưa chạy smoke/build/Playwright trên mã mới; guard UI không hủy RPC đã gửi, không thay RLS. Chưa xử lý CV mồ côi. Không merge/deploy production.
+- Rollback: revert commit mã và commit ghi chú nếu cần. Tiếp theo: kiểm thử đổi phiên khi cập nhật hồ sơ/đóng tin/mở CV, xác minh CI mới và tiếp tục P1/P2 độc lập. Vai trò trọng tâm A01/A02/A07/A12/A13/A17/A21/A22/A24; không giả định 24 tiến trình độc lập.
