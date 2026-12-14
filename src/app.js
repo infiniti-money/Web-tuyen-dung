@@ -122,13 +122,13 @@ async function dashboard(){if(!user){await account();return}if(profile?.role==='
 async function interviewInbox(){
  if(cfg.interviews!==true){root.innerHTML=heading('Thông báo','Chức năng đang nghiệm thu','Thông báo phỏng vấn chưa được kích hoạt.');return}
  if(!user){root.innerHTML=heading('Thông báo','Cần đăng nhập','Đăng nhập để xem thông báo riêng tư.')+'<a class="button" href="#account">Đăng nhập</a>';return}
- const owner=user.id;
+ const owner=user.id,generation=navigationGeneration;
  const events=await request(db.from('interview_events').select('id,kind,created_at,read_at').eq('recipient_id',owner).order('created_at',{ascending:false}).order('id',{ascending:false}).limit(100));
- if(user?.id!==owner||page!=='interviews')return;
+ if(generation!==navigationGeneration||user?.id!==owner||page!=='interviews')return;
  const labels={scheduled:'Có lịch phỏng vấn mới',rescheduled:'Lịch đã thay đổi',cancelled:'Lịch đã hủy',accepted:'Ứng viên xác nhận',declined:'Ứng viên từ chối',reschedule:'Ứng viên đề nghị đổi lịch'};
  root.innerHTML=heading('Trung tâm thông báo','Thông báo phỏng vấn','Chỉ hiển thị 100 sự kiện gần nhất của bạn; không gửi ra email hoặc Web Push.')+'<section class="panel"><div class="inline-actions"><label for="interviewFilter">Hiển thị</label><select id="interviewFilter"><option value="all">Tất cả</option><option value="unread">Chưa đọc</option></select><a href="#dashboard" class="button secondary">Xem lịch phỏng vấn</a><button type="button" id="refreshInterviewInbox" class="secondary">Làm mới</button></div><p id="inboxCount" role="status"></p><div id="inboxEvents" class="interview-inbox"></div></section>';
  const list=q('#inboxEvents'),filter=q('#interviewFilter');
- const current=()=>user?.id===owner&&page==='interviews'&&list.isConnected;
+ const current=()=>generation===navigationGeneration&&user?.id===owner&&page==='interviews'&&list.isConnected;
  function draw(){
   if(!current())return;
   const visible=events.filter(ev=>filter.value!=='unread'||!ev.read_at);
@@ -143,8 +143,8 @@ async function interviewInbox(){
 }
 async function renderInterviewPanel(apps,employerMode){
  if(cfg.interviews!==true||!apps.length)return;
- const owner=user?.id,anchor=document.createElement('section');anchor.className='panel interview-panel';anchor.innerHTML='<h2>Lịch phỏng vấn đồng bộ</h2><p role="status">Đang tải lịch…</p>';root.append(anchor);
- const current=()=>user?.id===owner&&anchor.isConnected;
+ const owner=user?.id,generation=navigationGeneration,role=profile?.role,anchor=document.createElement('section');anchor.className='panel interview-panel';anchor.innerHTML='<h2>Lịch phỏng vấn đồng bộ</h2><p role="status">Đang tải lịch…</p>';root.append(anchor);
+ const current=()=>generation===navigationGeneration&&user?.id===owner&&profile?.role===role&&anchor.isConnected;
  const labels={accepted:'Đã xác nhận',declined:'Từ chối',reschedule:'Đề nghị đổi lịch'};
  try{
  const ids=apps.map(x=>x.id).slice(0,100);
