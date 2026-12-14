@@ -557,3 +557,16 @@ test('review center requires admin and explicit feature flag',()=>{
  const a=read('src/app.js').split('async function adminReview()')[1].split('async function admin()')[0];
  assert.match(a,/profile\?\.role!=='admin'/);assert.match(a,/cfg\.reviewSignals!==true/);assert.match(a,/rpc\('admin_job_review_signals'/);assert.doesNotMatch(a,/\.insert\(|\.update\(|\.delete\(/);
 });
+
+test('ứng tuyển giữ định danh và ngữ cảnh qua các bước bất đồng bộ',()=>{
+ const js=read('src/app.js');
+ const part=js.slice(js.indexOf('async function apply(jobId)'),js.indexOf('async function employer()'));
+ assert.match(part,/const owner=user\.id,generation=navigationGeneration/);
+ assert.match(part,/user\?\.id===owner&&profile\?\.role==='candidate'&&generation===navigationGeneration/);
+ assert.match(part,/if\(!current\(\)\)return;/);
+ assert.match(part,/!form\.isConnected\|\|btn\.disabled/);
+ assert.match(part,/await validateCvPdf\(file\);if\(!active\(\)\)return;/);
+ assert.match(part,/if\(!active\(\)\)return;await request\(db\.from\('applications'\)\.insert\(\{candidate_id:owner/);
+ assert.match(part,/if\(active\(\)\)\{note\(/);
+ assert.doesNotMatch(part,/\.remove\(/);
+});
