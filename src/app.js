@@ -240,32 +240,38 @@ if(q('#applicantSearch')){q('#applicantSearch').oninput=drawApplicants;q('#appli
 async function adminReview(){
  if(!user||profile?.role!=='admin'){root.innerHTML=heading('Kiểm duyệt','Không có quyền truy cập','Chỉ quản trị viên được xem tín hiệu kiểm duyệt.');return}
  if(cfg.reviewSignals!==true){root.innerHTML=heading('Kiểm duyệt','Chức năng đang nghiệm thu','Tín hiệu kiểm duyệt chưa được kích hoạt.');return}
- const owner=user.id;
+ const owner=user.id,generation=navigationGeneration;
+ const current=()=>generation===navigationGeneration&&user?.id===owner&&profile?.role==='admin'&&page==='admin-review';
  const items=await request(db.rpc('admin_job_review_signals',{p_limit:100}));
- if(user?.id!==owner||profile?.role!=='admin'||page!=='admin-review')return;
+ if(!current())return;
  if(!Array.isArray(items)||items.length>100)throw Error('Danh sách kiểm duyệt không hợp lệ');
  const labels={advance_payment:'Yêu cầu thanh toán trước',credential_request:'Yêu cầu thông tin đăng nhập'};
  root.innerHTML=heading('Trung tâm quản trị','Tín hiệu kiểm duyệt tuyển dụng','Tín hiệu từ khóa có thể nhầm lẫn. Cần kiểm tra nội dung và ngữ cảnh trước khi quyết định.')+'<section class="panel"><div class="inline-actions"><label for="reviewSignal">Loại tín hiệu</label><select id="reviewSignal"><option value="">Tất cả</option><option value="advance_payment">Thanh toán trước</option><option value="credential_request">Thông tin đăng nhập</option></select><label for="reviewState">Trạng thái xem xét</label><select id="reviewState"><option value="all">Tất cả</option><option value="pending">Chưa xem xét</option><option value="reviewed">Đã xem xét</option></select><a class="button secondary" href="#dashboard">Về xét duyệt tin</a></div><p id="reviewCount" role="status"></p><div id="reviewItems"></div><p class="small-note">Tối đa 100 tin có tín hiệu gần nhất. Không tự động khóa tài khoản, từ chối hoặc xuất bản tin.</p></section>';
  const filter=q('#reviewSignal'),state=q('#reviewState'),list=q('#reviewItems');
  function draw(){
-  if(user?.id!==owner||profile?.role!=='admin'||!list.isConnected)return;
+  if(!current()||!list.isConnected)return;
   const visible=items.filter(x=>Array.isArray(x.signals)&&(!filter.value||x.signals.includes(filter.value))&&(state.value==='all'||(state.value==='reviewed'?Boolean(x.reviewed_at):!x.reviewed_at)));
   q('#reviewCount').textContent=visible.length+' tin cần xem xét';
   list.innerHTML=visible.length?visible.map(x=>'<article class="review-signal-card"><h3>'+e(x.title)+'</h3><p>'+e(x.company_name)+' · '+e(statusLabels[x.job_status]||x.job_status)+'</p><ul>'+x.signals.filter(k=>Object.hasOwn(labels,k)).map(k=>'<li>'+e(labels[k])+'</li>').join('')+'</ul><p class="small-note">Mã tin: '+e(x.job_id)+'</p>'+(x.reviewed_at?'<p>Đã xem xét · '+e(new Date(x.reviewed_at).toLocaleString('vi-VN'))+'</p>':x.revision?'<button type="button" class="secondary" data-review-ack="'+e(x.job_id)+'">Ghi nhận đã xem xét</button>':'')+'</article>').join(''):'<p>Không có tín hiệu phù hợp.</p>';
   list.querySelectorAll('[data-review-ack]').forEach(btn=>btn.onclick=async()=>{
-   if(user?.id!==owner||profile?.role!=='admin'||!list.isConnected||btn.disabled)return;
+   if(!current()||!list.isConnected||btn.disabled)return;
    const item=items.find(x=>x.job_id===btn.dataset.reviewAck);
    if(!item?.revision||!window.confirm('Ghi nhận đã xem xét tín hiệu? Thao tác này không phê duyệt hay từ chối tin.'))return;
    btn.disabled=true;
-   try{const ok=await request(db.rpc('admin_ack_job_review',{p_job:item.job_id,p_revision:item.revision}));if(user?.id!==owner||!list.isConnected)return;if(ok!==true){note('Tín hiệu đã thay đổi. Hãy tải lại trang.');return}await navigate('admin-review')}catch(err){if(list.isConnected)fail(err)}finally{btn.disabled=false}
+   try{const ok=await request(db.rpc('admin_ack_job_review',{p_job:item.job_id,p_revision:item.revision}));if(!current()||!list.isConnected)return;if(ok!==true){note('Tín hiệu đã thay đổi. Hãy tải lại trang.');return}await navigate('admin-review')}catch(err){if(current()&&list.isConnected)fail(err)}finally{btn.disabled=false}
   });
  }
  filter.onchange=draw;state.onchange=draw;draw();
 }
 async function admin(){
+  const owner=user?.id,generation=navigationGeneration;
+  const current=()=>Boolean(owner)&&generation===navigationGeneration&&user?.id===owner&&profile?.role==='admin'&&page==='dashboard';
+  if(!current())return;
   // Existing policies permit full moderation only for the admin role.
   const companies=await request(db.from('companies').select('*').order('created_at',{ascending:false}).limit(100));
+  if(!current())return;
   const jobs=await request(db.from('jobs').select('*,companies(name,status)').order('created_at',{ascending:false}).limit(100));
+  if(!current())return;
   // RLS vẫn áp dụng: chỉ yêu cầu số đếm, không tải toàn bộ dữ liệu.
   const countRows=async(table,status,range)=>{
     let query=db.from(table).select('id',{count:'exact',head:true});
@@ -279,17 +285,21 @@ async function admin(){
   const [totalCompanies,companyPending,jobPending,jobPublished,totalJobs]=await Promise.all([
     countRows('companies'),countRows('companies','pending'),countRows('jobs','pending'),countRows('jobs','published'),countRows('jobs')
   ]);
+  if(!current())return;
   const stages=[['submitted','Đã nộp'],['reviewing','Đang xem xét'],['shortlisted','Vào vòng tiếp theo'],['hired','Đã tuyển'],['rejected','Không phù hợp']];
   const [applicationTotal,...stageCounts]=await Promise.all([countRows('applications'),...stages.map(([status])=>countRows('applications',status))]);
+  if(!current())return;
   // Ba khoảng 7 ngày theo UTC, chỉ đếm hồ sơ, không tải dữ liệu cá nhân.
   const endDay=new Date();endDay.setUTCHours(0,0,0,0);
   const windows=Array.from({length:3},(_,i)=>[new Date(endDay.getTime()-(3-i)*7*86400000),new Date(endDay.getTime()-(2-i)*7*86400000)]);
   const activity=await Promise.all(windows.map(([start,end])=>countRows('applications',null,[start.toISOString(),end.toISOString()])));
+  if(!current())return;
   const dateFmt=new Intl.DateTimeFormat('vi-VN',{day:'2-digit',month:'2-digit',timeZone:'UTC'}),peak=Math.max(1,...activity);
   const monthStart=new Date(Date.UTC(endDay.getUTCFullYear(),endDay.getUTCMonth(),1));
   const yesterday=new Date(endDay.getTime()-86400000),weekStart=new Date(endDay.getTime()-7*86400000),previousMonth=new Date(Date.UTC(endDay.getUTCFullYear(),endDay.getUTCMonth()-1,1));
   const periods=[['Hôm qua',yesterday,endDay],['7 ngày hoàn tất',weekStart,endDay],['Tháng trước',previousMonth,monthStart]];
   const periodCounts=await Promise.all(periods.map(([,start,end])=>countRows('applications',null,[start.toISOString(),end.toISOString()])));
+  if(!current())return;
   const reports='<section class="panel" aria-label="Báo cáo thời gian"><h2>Báo cáo ngày, tuần, tháng</h2><p class="muted">Khoảng thời gian đã hoàn tất theo UTC; số hồ sơ tạo mới, các khoảng có thể giao nhau.</p><div class="inline-actions"><label for="reportPeriod">Khoảng báo cáo</label><select id="reportPeriod"><option value="all">Tất cả</option><option value="0">Ngày</option><option value="1">Tuần</option><option value="2">Tháng</option></select><button id="exportReport" type="button" class="secondary">Tải CSV tổng hợp</button></div><div id="reportCards" class="stats-grid"></div><div id="reportChart" role="group" aria-label="Biểu đồ báo cáo đã chọn"></div></section>';
   const trend='<section class="panel" aria-label="Xu hướng hồ sơ"><h2>Xu hướng hồ sơ theo tuần</h2><p class="muted">Ba tuần 7 ngày đã hoàn tất, giờ UTC; số hồ sơ mới theo ngày tạo, không phải số tuyển thành công.</p>'+windows.map(([start,end],i)=>'<div class="pipeline-row"><span>'+e(dateFmt.format(start)+' – '+dateFmt.format(new Date(end.getTime()-86400000)))+'</span><strong>'+activity[i]+'</strong><progress aria-label="'+e(dateFmt.format(start))+'" value="'+activity[i]+'" max="'+peak+'"></progress></div>').join('')+'</section>';
   const pipeline='<section class="panel" aria-label="Thống kê hồ sơ tuyển dụng"><h2>Hồ sơ tuyển dụng theo trạng thái</h2><p class="muted">Tổng '+applicationTotal+' hồ sơ theo quyền quản trị. Không tải CV hoặc dữ liệu cá nhân.</p>'+stages.map(([,label],i)=>'<div class="pipeline-row"><span>'+e(label)+'</span><strong>'+stageCounts[i]+'</strong><progress aria-label="'+e(label)+'" value="'+Math.min(applicationTotal,stageCounts[i])+'" max="'+Math.max(1,applicationTotal)+'"></progress></div>').join('')+'</section>';
@@ -311,16 +321,16 @@ async function admin(){
     '<section class="moderation-group"><div class="section-heading"><h3>Hồ sơ doanh nghiệp</h3><span class="result-count" id="adminCompanyCount"></span></div><div id="adminCompanies"></div></section>'+
     '<section class="moderation-group"><div class="section-heading"><h3>Tin tuyển dụng</h3><span class="result-count" id="adminJobCount"></span></div><div id="adminJobs"></div></section></div>';
   const reportPeriod=q('#reportPeriod'),reportCards=q('#reportCards');
-  const reportOwner=user?.id;
   const reportIndices=()=>reportPeriod.value==='all'?[0,1,2]:[0,1,2].filter(i=>String(i)===reportPeriod.value);
   const renderReports=()=>{
+   if(!current()||!reportCards.isConnected)return;
    const indices=reportIndices(),max=Math.max(1,...indices.map(i=>periodCounts[i]));
    reportCards.innerHTML=indices.map(i=>{const [label,start,end]=periods[i];return statCard(label,periodCounts[i],dateFmt.format(start)+' – '+dateFmt.format(new Date(end.getTime()-86400000)))}).join('');
    q('#reportChart').innerHTML=indices.map(i=>'<div class="pipeline-row"><span>'+e(periods[i][0])+'</span><strong>'+periodCounts[i]+'</strong><progress aria-label="'+e(periods[i][0])+'" value="'+periodCounts[i]+'" max="'+max+'"></progress></div>').join('');
   };
   reportPeriod.onchange=renderReports;renderReports();
   q('#exportReport').onclick=()=>{
-   if(user?.id!==reportOwner||profile?.role!=='admin'||!reportCards.isConnected)return;
+   if(!current()||!reportCards.isConnected)return;
    const rows=[['Khoảng','Bắt đầu UTC','Kết thúc loại trừ UTC','Số hồ sơ mới'],...reportIndices().map(i=>[periods[i][0],periods[i][1].toISOString(),periods[i][2].toISOString(),periodCounts[i]])];
    const csv='\ufeff'+rows.map(row=>row.join(',')).join('\r\n');
    const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})),link=document.createElement('a');
@@ -331,6 +341,7 @@ async function admin(){
     return '<div class="table-wrap"><table><thead><tr>'+head.map(t=>'<th>'+e(t)+'</th>').join('')+'</tr></thead><tbody>'+body.join('')+'</tbody></table></div>';
   }
   function draw(){
+    if(!current())return;
     const needle=normalizeJobSearch(q('#adminSearch').value);
     const cf=q('#companyFilter').value,jf=q('#jobFilter').value;
     const cs=companies.filter(c=>(!cf||c.status===cf)&&normalizeJobSearch(c.name+' '+c.location).includes(needle));
@@ -351,14 +362,18 @@ async function admin(){
           (x==='published'?'Xuất bản':x==='rejected'?'Từ chối':'Đóng tin')+'</button>').join('')+'</div></td></tr>'),
       'Không có tin tuyển dụng trong bộ lọc');
     root.querySelectorAll('[data-company]').forEach(b=>b.onclick=async()=>{
+      if(!current()||!b.isConnected||b.disabled)return;
       b.disabled=true;
       try{await request(db.from('companies').update({status:b.dataset.newstatus}).eq('id',b.dataset.company).select('id,status').single());
-        note('Đã cập nhật doanh nghiệp');await navigate('dashboard')}catch(ex){b.disabled=false;fail(ex)}
+        if(!current()||!b.isConnected)return;
+        note('Đã cập nhật doanh nghiệp');await navigate('dashboard')}catch(ex){if(current()&&b.isConnected){b.disabled=false;fail(ex)}}
     });
     root.querySelectorAll('[data-job]').forEach(b=>b.onclick=async()=>{
+      if(!current()||!b.isConnected||b.disabled)return;
       b.disabled=true;
       try{await request(db.from('jobs').update({status:b.dataset.newstatus}).eq('id',b.dataset.job).select('id,status').single());
-        note('Đã cập nhật tin');await navigate('dashboard')}catch(ex){b.disabled=false;fail(ex)}
+        if(!current()||!b.isConnected)return;
+        note('Đã cập nhật tin');await navigate('dashboard')}catch(ex){if(current()&&b.isConnected){b.disabled=false;fail(ex)}}
     });
   }
   q('#adminSearch').oninput=draw;
