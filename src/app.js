@@ -330,7 +330,7 @@ async function admin(){
   };
   reportPeriod.onchange=renderReports;renderReports();
   q('#exportReport').onclick=()=>{
-   if(!current()||!reportCards.isConnected)return;
+   if(profile?.role!=='admin'||!current()||!reportCards.isConnected)return;
    const rows=[['Khoảng','Bắt đầu UTC','Kết thúc loại trừ UTC','Số hồ sơ mới'],...reportIndices().map(i=>[periods[i][0],periods[i][1].toISOString(),periods[i][2].toISOString(),periodCounts[i]])];
    const csv='\ufeff'+rows.map(row=>row.join(',')).join('\r\n');
    const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})),link=document.createElement('a');
