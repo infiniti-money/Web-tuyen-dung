@@ -132,3 +132,11 @@ Base 2072ce5; CI head 3902355 đạt 5/5 workflow. Commit mã mới adc690cbc4c2
 - CI SHA trước 4/5 đạt; job 152591096815, run 49558400855 lỗi AssertionError tại tests/ui_acceptance.py:261 vì kỳ vọng số hồ sơ bằng 0 thiếu thông báo mới. Đã đọc log và đối chiếu src/app.js.
 - tests/ui_acceptance.py: cập nhật hai kỳ vọng thông báo, bổ sung kiểm tra nút đặt lại, hai giá trị bộ lọc, tiêu điểm và hàng hồ sơ hiển thị. Giữ fixture cô lập, không thay mã production. Kiểm tra điểm neo duy nhất; chưa chạy Python/Playwright hoặc CI SHA mới. Rủi ro tiêu điểm trên trình duyệt mobile cần xác minh.
 - Vai trò logic A01/A02/A07/A12/A20/A21/A22/A24; đã đọc AGENTS.md, registry, roadmap. PR #46/#49/#51 còn mở. Chưa xác minh required checks, không merge/phát hành. Quay lui bằng revert commit kiểm thử và nhật ký. Tiếp theo: xác minh CI mới, xử lý lỗi tiếp theo nếu có và tiếp tục P1/P5.
+
+
+### 16/12/2026 05:57 GMT+7 — P0/P3/P6: bảo vệ vai trò ứng viên
+- Main `2072ce5fc0a9fed815c2d3a711a1176e665cd936`; PR #51, nhánh `dev/account-sync-20261213`; SHA trước `af4e63f2460912bea86a91543adad5905113cce2`, commit mã `b93d93f4835eeabb6cc4601aa6826b2bc49e1f85`.
+- Tệp src/app.js: kiểm tra vai trò candidate sau truy vấn bất đồng bộ trước khi dựng dashboard; giữ kiểm tra chủ tài khoản và thế hệ điều hướng. Không thay RLS hoặc dữ liệu production.
+- CI SHA trước đạt 5/5 (49597762170, 49597763307, 49597762238, 49597762207, 49597762105). Kiểm tra điểm neo duy nhất trước khi ghi; chưa chạy smoke/build/Playwright hoặc CI SHA mới. Cần kiểm thử đổi vai trò trong lúc truy vấn; guard giao diện không thay thế quyền máy chủ.
+- Vai trò logic thực hiện trong một phiên: A01/A02/A07/A17/A21/A22/A24. Đã đọc AGENTS.md, registry, roadmap, main và PR #46/#49/#51 (đều mở dạng nháp). Base báo cáo của #46 khác main; chưa xác minh required checks hoặc triển khai. Không merge/phát hành. Không gặp lỗi ghi mã.
+- Quay lui: revert commit mã và nhật ký trên nhánh phát triển. Tiếp theo: thêm hồi quy đổi vai trò, kiểm tra CI đúng SHA và tiếp tục responsive/CV.
