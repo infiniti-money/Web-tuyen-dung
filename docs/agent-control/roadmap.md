@@ -94,3 +94,11 @@ Base 2072ce5; CI head 3902355 đạt 5/5 workflow. Commit mã mới adc690cbc4c2
 - SHA trước `acbdb737d0a539f26cf05b8aea5f93a90e7fff62` đạt 5/5 workflow (49328605882, 49328605883, 49328605974, 49328605968, 49328605892). PR #46/#49/#51 mở dạng draft, base main. Đã đọc AGENTS.md main và registry 24 vai trò; chưa xác minh SHA main hoặc required checks.
 - HANDOVER.md trả 404; dùng roadmap hiện hữu thay thế. Chưa chạy smoke/build/Playwright trên mã mới; guard UI không hủy RPC đã gửi, không thay RLS. Chưa xử lý CV mồ côi. Không merge/deploy production.
 - Rollback: revert commit mã và commit ghi chú nếu cần. Tiếp theo: kiểm thử đổi phiên khi cập nhật hồ sơ/đóng tin/mở CV, xác minh CI mới và tiếp tục P1/P2 độc lập. Vai trò trọng tâm A01/A02/A07/A12/A13/A17/A21/A22/A24; không giả định 24 tiến trình độc lập.
+
+
+### 15/12/2026 10:00 GMT+7 — P2/P6/P7: tối ưu dựng bảng ứng viên
+- Main `2072ce5fc0a9fed815c2d3a711a1176e665cd936`; PR #51, nhánh `dev/account-sync-20261213`; SHA trước `4cfcb33dc13d657ebfd46b63d69bb22829b82541`, commit mã `4f7d324d44fdb1a267a6a51aea6c80ff3b33e669`.
+- Tệp src/app.js: chuyển Map vị trí lên trước khi dựng bảng, dùng chung với chỉ mục tìm kiếm; bỏ jobs.find lặp theo hồ sơ. Giữ nguyên escape HTML và bộ lọc. Giả định ID vị trí duy nhất.
+- CI SHA trước đạt 5/5: 49415608207, 49415608190, 49415608242, 49415608257, 49415608201. Đã kiểm tra ba điểm neo duy nhất; chưa chạy smoke/build/Playwright, benchmark hoặc CI SHA mới.
+- PR #46/#49/#51 còn mở dạng nháp. Chưa xác minh required checks hoặc production; không merge/deploy. Nhật ký riêng trả 404 nên nối tiếp roadmap hiện hữu. Vai trò thực hiện: điều phối, frontend, hiệu năng và kiểm tra CI trong một phiên; chưa đối chiếu registry để gán mã A01–A24.
+- Quay lui: revert commit mã và ghi chú nếu cần. Tiếp theo: kiểm thử hồi quy tìm kiếm kết hợp trạng thái và xác minh CI đúng SHA.
