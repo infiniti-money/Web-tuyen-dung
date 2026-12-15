@@ -125,3 +125,10 @@ Base 2072ce5; CI head 3902355 đạt 5/5 workflow. Commit mã mới adc690cbc4c2
 - tests/smoke.test.mjs: cập nhật kỳ vọng thông báo, thêm kiểm thử đặt lại hai trường, tiêu điểm, hiển thị tất cả và guard phiên cũ bằng DOM giả lập. Không giảm yêu cầu bảo mật. Chưa chạy test mới, build, Playwright hoặc CI SHA mới.
 - Vai trò logic A01/A02/A07/A12/A19/A21/A22/A24 trong cùng phiên; đọc AGENTS.md, registry, roadmap, main và PR #46/#49/#51 (đều draft). Chưa xác minh required checks. Không merge/deploy, không ghi production.
 - Quyết định: giữ kiểm thử trích hàm hiện hữu; rủi ro phụ thuộc điểm neo nguồn, chưa thay thế kiểm thử trình duyệt. Quay lui bằng revert commit kiểm thử và nhật ký trên nhánh phát triển. Tiếp theo: đọc log lỗi, xác minh CI đúng SHA mới, sửa lỗi còn lại và tiếp tục responsive.
+
+
+### 16/12/2026 00:04 GMT+7 — P0/P2/P6: sửa hồi quy Chromium
+- PR #51, nhánh dev/account-sync-20261213; SHA trước 921c15b9026adfd58030942f6c57647273f5eb60; SHA kiểm thử 35094dfeea03aef00ed235b0beafc1f9f970370d. Base PR #51 là 2072ce5fc0a9fed815c2d3a711a1176e665cd936; chưa xác minh ref main trực tiếp.
+- CI SHA trước 4/5 đạt; job 152591096815, run 49558400855 lỗi AssertionError tại tests/ui_acceptance.py:261 vì kỳ vọng số hồ sơ bằng 0 thiếu thông báo mới. Đã đọc log và đối chiếu src/app.js.
+- tests/ui_acceptance.py: cập nhật hai kỳ vọng thông báo, bổ sung kiểm tra nút đặt lại, hai giá trị bộ lọc, tiêu điểm và hàng hồ sơ hiển thị. Giữ fixture cô lập, không thay mã production. Kiểm tra điểm neo duy nhất; chưa chạy Python/Playwright hoặc CI SHA mới. Rủi ro tiêu điểm trên trình duyệt mobile cần xác minh.
+- Vai trò logic A01/A02/A07/A12/A20/A21/A22/A24; đã đọc AGENTS.md, registry, roadmap. PR #46/#49/#51 còn mở. Chưa xác minh required checks, không merge/phát hành. Quay lui bằng revert commit kiểm thử và nhật ký. Tiếp theo: xác minh CI mới, xử lý lỗi tiếp theo nếu có và tiếp tục P1/P5.
