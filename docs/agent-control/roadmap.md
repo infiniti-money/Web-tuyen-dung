@@ -109,3 +109,11 @@ Base 2072ce5; CI head 3902355 đạt 5/5 workflow. Commit mã mới adc690cbc4c2
 - CI SHA trước đạt 5/5: 49512972033, 49512972154, 49512972074, 49512972026, 49512972251. Chưa chạy ca mới hoặc xác minh CI SHA mới. Kiểm thử trích hàm theo điểm neo nguồn, có thể cần cập nhật khi refactor; chưa kiểm thử sự kiện trình duyệt hoặc RPC.
 - Vai trò logic thực hiện A01/A02/A07/A12/A19/A21/A22/A24 trong cùng phiên. PR #46/#49/#51 vẫn mở dạng nháp. Không gặp lỗi công cụ ghi. Chưa xác minh required checks; không merge main hoặc deploy production.
 - Quay lui: revert commit kiểm thử và nhật ký trên nhánh phát triển. Tiếp theo: xác minh CI mới, bổ sung kiểm thử trình duyệt và nâng cấp P1.
+
+
+### 15/12/2026 19:56 GMT+7 — P1/P2/P6: đặt lại bộ lọc hồ sơ
+- Main `2072ce5fc0a9fed815c2d3a711a1176e665cd936`; PR #51, nhánh `dev/account-sync-20261213`; SHA trước `1402968b4eba65d13adfd42079c959b7468bbace`, SHA mã mới `34bed187ccd3eff7b87957ac4eae51cc46962318`.
+- Tệp src/app.js: thêm nút đặt lại tìm kiếm và trạng thái, trả tiêu điểm về ô tìm kiếm, thông báo không có hồ sơ phù hợp trong vùng role=status. Giữ guard phiên và escape hiện hữu; không gọi mạng mới.
+- CI SHA trước: 5/5 thành công, runs 49525029809, 49525030164, 49525029973, 49525029741, 49525029697. Đã kiểm tra ba điểm neo duy nhất; chưa chạy smoke/build/Playwright hoặc CI SHA mới. Cần kiểm tra fixture số đếm bằng 0 và thao tác bàn phím; có thể cần cập nhật kỳ vọng kiểm thử cũ.
+- Vai trò logic thực hiện A01/A02/A05/A06/A07/A12/A21/A22/A24 trong cùng phiên. Đã đọc AGENTS.md, registry và roadmap bàn giao. PR #46/#49/#51 mở dạng nháp. Không gặp lỗi ghi mã; chưa xác minh required checks. Không merge/deploy production.
+- Quay lui: revert commit mã và nhật ký trên nhánh phát triển. Tiếp theo: xác minh CI mới, kiểm thử nút đặt lại và tiếp tục responsive.
