@@ -117,3 +117,11 @@ Base 2072ce5; CI head 3902355 đạt 5/5 workflow. Commit mã mới adc690cbc4c2
 - CI SHA trước: 5/5 thành công, runs 49525029809, 49525030164, 49525029973, 49525029741, 49525029697. Đã kiểm tra ba điểm neo duy nhất; chưa chạy smoke/build/Playwright hoặc CI SHA mới. Cần kiểm tra fixture số đếm bằng 0 và thao tác bàn phím; có thể cần cập nhật kỳ vọng kiểm thử cũ.
 - Vai trò logic thực hiện A01/A02/A05/A06/A07/A12/A21/A22/A24 trong cùng phiên. Đã đọc AGENTS.md, registry và roadmap bàn giao. PR #46/#49/#51 mở dạng nháp. Không gặp lỗi ghi mã; chưa xác minh required checks. Không merge/deploy production.
 - Quay lui: revert commit mã và nhật ký trên nhánh phát triển. Tiếp theo: xác minh CI mới, kiểm thử nút đặt lại và tiếp tục responsive.
+
+
+### 15/12/2026 21:04 GMT+7 — P1/P2/P6: sửa hồi quy bộ lọc
+- Main 2072ce5fc0a9fed815c2d3a711a1176e665cd936; PR #51, nhánh dev/account-sync-20261213; SHA trước 8ce76bf26dcef8f39356d9189de88f22d0cab79c; SHA kiểm thử mới 6230ea3f1fedffb09b3921c009abe5ae2ee447bc.
+- CI SHA trước: 2/5 đạt (PostgreSQL 49545161539, cấu hình agent 49545161257); 3 lỗi (browser 49545161296, Pages 49545161301, website 49545161302). Phát hiện kỳ vọng chuỗi 0 hồ sơ cũ không khớp thông báo mới; chưa đọc log job nên chưa khẳng định đây là nguyên nhân duy nhất.
+- tests/smoke.test.mjs: cập nhật kỳ vọng thông báo, thêm kiểm thử đặt lại hai trường, tiêu điểm, hiển thị tất cả và guard phiên cũ bằng DOM giả lập. Không giảm yêu cầu bảo mật. Chưa chạy test mới, build, Playwright hoặc CI SHA mới.
+- Vai trò logic A01/A02/A07/A12/A19/A21/A22/A24 trong cùng phiên; đọc AGENTS.md, registry, roadmap, main và PR #46/#49/#51 (đều draft). Chưa xác minh required checks. Không merge/deploy, không ghi production.
+- Quyết định: giữ kiểm thử trích hàm hiện hữu; rủi ro phụ thuộc điểm neo nguồn, chưa thay thế kiểm thử trình duyệt. Quay lui bằng revert commit kiểm thử và nhật ký trên nhánh phát triển. Tiếp theo: đọc log lỗi, xác minh CI đúng SHA mới, sửa lỗi còn lại và tiếp tục responsive.
