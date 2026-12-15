@@ -570,3 +570,27 @@ test('ứng tuyển giữ định danh và ngữ cảnh qua các bước bất �
  assert.match(part,/if\(active\(\)\)\{note\(/);
  assert.doesNotMatch(part,/\.remove\(/);
 });
+
+test('lọc ứng viên theo nhiều từ khóa không dấu và trạng thái đã cập nhật',async()=>{
+ const {normalizeJobSearch}=await import('../src/marketplace.js');
+ const source=read('src/app.js');
+ const start=source.indexOf('function drawApplicants(){');
+ const end=source.indexOf("\nif(q('#applicantSearch'))",start);
+ assert.ok(start>=0&&end>start);
+ const apps=[{id:'1',status:'submitted'},{id:'2',status:'reviewing'}];
+ const applicantSearchIndex=new Map([['1',normalizeJobSearch('Nguyễn Văn An Kỹ sư')],['2',normalizeJobSearch('Trần Bình Kỹ sư')]]);
+ const applicantRows=new Map(apps.map(app=>[app.id,{hidden:false}]));
+ const fields={'#applicantSearch':{value:'nguyen ky'},'#applicantFilter':{value:'submitted'},'#applicantCount':{textContent:''}};
+ const draw=new Function('current','q','apps','applicantSearchIndex','applicantRows','normalizeJobSearch',source.slice(start,end)+';return drawApplicants;')(()=>true,id=>fields[id],apps,applicantSearchIndex,applicantRows,normalizeJobSearch);
+ draw();
+ assert.equal(applicantRows.get('1').hidden,false);
+ assert.equal(applicantRows.get('2').hidden,true);
+ assert.equal(fields['#applicantCount'].textContent,'1 / 2 hồ sơ');
+ apps[0].status='reviewing';
+ draw();
+ assert.equal(applicantRows.get('1').hidden,true);
+ assert.equal(fields['#applicantCount'].textContent,'0 / 2 hồ sơ');
+ fields['#applicantFilter'].value='reviewing';
+ draw();
+ assert.equal(applicantRows.get('1').hidden,false);
+});
