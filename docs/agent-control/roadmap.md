@@ -102,3 +102,10 @@ Base 2072ce5; CI head 3902355 đạt 5/5 workflow. Commit mã mới adc690cbc4c2
 - CI SHA trước đạt 5/5: 49415608207, 49415608190, 49415608242, 49415608257, 49415608201. Đã kiểm tra ba điểm neo duy nhất; chưa chạy smoke/build/Playwright, benchmark hoặc CI SHA mới.
 - PR #46/#49/#51 còn mở dạng nháp. Chưa xác minh required checks hoặc production; không merge/deploy. Nhật ký riêng trả 404 nên nối tiếp roadmap hiện hữu. Vai trò thực hiện: điều phối, frontend, hiệu năng và kiểm tra CI trong một phiên; chưa đối chiếu registry để gán mã A01–A24.
 - Quay lui: revert commit mã và ghi chú nếu cần. Tiếp theo: kiểm thử hồi quy tìm kiếm kết hợp trạng thái và xác minh CI đúng SHA.
+
+### 15/12/2026 18:02 GMT+7 — P2/P6: hồi quy bộ lọc ứng viên
+- Main `2072ce5fc0a9fed815c2d3a711a1176e665cd936`; PR #51, nhánh `dev/account-sync-20261213`; SHA trước `685aba02529e9be279413b747d1543f9087674b0`, SHA kiểm thử mới `d02ccc0ca63ac91846c5744a20031661f420bef8`.
+- Tệp tests/smoke.test.mjs: thêm ca chạy hàm lọc thực tế với DOM giả lập, tên tiếng Việt không dấu, nhiều từ khóa, trạng thái và số hồ sơ hiển thị sau cập nhật. Không gửi yêu cầu mạng hoặc thông báo.
+- CI SHA trước đạt 5/5: 49512972033, 49512972154, 49512972074, 49512972026, 49512972251. Chưa chạy ca mới hoặc xác minh CI SHA mới. Kiểm thử trích hàm theo điểm neo nguồn, có thể cần cập nhật khi refactor; chưa kiểm thử sự kiện trình duyệt hoặc RPC.
+- Vai trò logic thực hiện A01/A02/A07/A12/A19/A21/A22/A24 trong cùng phiên. PR #46/#49/#51 vẫn mở dạng nháp. Không gặp lỗi công cụ ghi. Chưa xác minh required checks; không merge main hoặc deploy production.
+- Quay lui: revert commit kiểm thử và nhật ký trên nhánh phát triển. Tiếp theo: xác minh CI mới, bổ sung kiểm thử trình duyệt và nâng cấp P1.
