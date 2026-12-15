@@ -589,8 +589,35 @@ test('lọc ứng viên theo nhiều từ khóa không dấu và trạng thái �
  apps[0].status='reviewing';
  draw();
  assert.equal(applicantRows.get('1').hidden,true);
- assert.equal(fields['#applicantCount'].textContent,'0 / 2 hồ sơ');
+ assert.equal(fields['#applicantCount'].textContent,'0 / 2 hồ sơ — Không tìm thấy hồ sơ phù hợp.');
  fields['#applicantFilter'].value='reviewing';
  draw();
  assert.equal(applicantRows.get('1').hidden,false);
+});
+
+
+test('đặt lại bộ lọc hồ sơ, trả tiêu điểm và bỏ qua phiên cũ',async()=>{
+ const {normalizeJobSearch}=await import('../src/marketplace.js');
+ const source=read('src/app.js');
+ const start=source.indexOf('function drawApplicants(){');
+ const end=source.indexOf('\n}\nasync function adminReview()',start);
+ assert.ok(start>=0&&end>start);
+ let active=true,focused=0;
+ const apps=[{id:'1',status:'submitted'},{id:'2',status:'reviewing'}];
+ const index=new Map([['1','nguyen an'],['2','tran binh']]);
+ const rows=new Map(apps.map(app=>[app.id,{hidden:false}]));
+ const fields={'#applicantSearch':{value:'khong co',focus(){focused++}},'#applicantFilter':{value:'hired'},'#applicantCount':{textContent:''},'#resetApplicantFilters':{}};
+ new Function('current','q','apps','applicantSearchIndex','applicantRows','normalizeJobSearch',source.slice(start,end))(()=>active,id=>fields[id],apps,index,rows,normalizeJobSearch);
+ assert.equal(fields['#applicantCount'].textContent,'0 / 2 hồ sơ — Không tìm thấy hồ sơ phù hợp.');
+ fields['#resetApplicantFilters'].onclick();
+ assert.equal(fields['#applicantSearch'].value,'');
+ assert.equal(fields['#applicantFilter'].value,'');
+ assert.equal(fields['#applicantCount'].textContent,'2 / 2 hồ sơ');
+ assert.equal(focused,1);
+ assert.ok([...rows.values()].every(row=>!row.hidden));
+ active=false;
+ fields['#applicantSearch'].value='nguyen';
+ fields['#resetApplicantFilters'].onclick();
+ assert.equal(fields['#applicantSearch'].value,'nguyen');
+ assert.equal(focused,1);
 });
