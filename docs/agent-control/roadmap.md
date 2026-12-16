@@ -79,3 +79,11 @@ Ba workflow lỗi: kiểm tra tĩnh nhận diện từ khóa trong chú thích, 
 - Tệp `scripts/cv-storage-manifest.mjs`: đối chiếu loại tệp, thiết bị, inode, kích thước, mtime/ctime nanosecond trước và sau đọc; từ chối sai lệch. Không thêm phụ thuộc.
 - CI SHA trước: bốn workflow pull_request thành công theo API; chưa xác minh required checks, chưa chạy test hoặc CI SHA mới. Không gặp lỗi ghi mã. Chỉ áp dụng bản sao ngoại tuyến; không chống hoàn toàn TOCTOU, không bảo đảm snapshot nguyên tử của cây thư mục.
 - Rollback: revert commit mã và bàn giao trên nhánh. Tiếp theo: thêm hồi quy thay đổi đồng thời, xác minh CI đúng SHA, kiểm tra staging và gate tích hợp. Không merge hoặc phát hành, không tác động production.
+
+## 16/12/2026 — 22:59 GMT+7 — P0/P5 hồi quy descriptor CV
+- Vai trò logic trong cùng phiên: A01 điều phối, A11 CV, A19 kiểm thử đơn vị, A21 CI, A24 tài liệu.
+- Main xác minh trực tiếp: `2072ce5fc0a9fed815c2d3a711a1176e665cd936`. PR #46, #49, #51 đều mở dạng nháp; base SHA #46 khác main hiện tại. Nhánh `dev/cv-storage-integrity`, SHA trước `281b1e824a164aa4e73617480c33a36311b87e68`, SHA mã mới `4fb2758eee7f22a8630c3c097abf6036ceab11a8`.
+- Tệp `tests/cv-storage-integrity.test.mjs`: thêm fixture nhiều khối, đối chiếu SHA-256 và kích thước, xóa tệp sau đọc và kiểm tra manifest rỗng. Không thêm phụ thuộc.
+- CI pull_request trên SHA trước: bốn workflow hoàn thành thành công; chưa xác minh required checks. Chưa chạy test mới hoặc xác minh CI SHA mới. Không gặp lỗi ghi mã. Chưa có kiểm thử thay thế đồng thời xác định; không coi xóa tệp là bằng chứng tuyệt đối descriptor đã đóng trên Linux.
+- Quyết định: ưu tiên hồi quy xác định, tránh kiểm thử đua phụ thuộc thời gian. Chưa nghiệm thu Storage staging, RPO/RTO, snapshot nguyên tử hoặc production. Không merge main vì có thể kích hoạt Pages.
+- Rollback: revert commit kiểm thử và bàn giao trên nhánh. Tiếp theo: xác minh CI đúng head, bổ sung kiểm thử thay thế đồng thời có điều phối xác định, xử lý base và gate tích hợp.
