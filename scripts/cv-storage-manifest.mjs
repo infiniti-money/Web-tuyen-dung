@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
-import { createReadStream } from 'node:fs';
-import { readdir, lstat } from 'node:fs/promises';
+import { constants } from 'node:fs';
+import { readdir, lstat, open } from 'node:fs/promises';
 import { join } from 'node:path';
 
 // Chỉ dùng thư mục fixture hoặc bản sao ngoại tuyến đã được cô lập.
@@ -23,16 +23,24 @@ async function walk(root, prefix, result) {
       if (!before.isFile()) throw new Error('Loại tệp không an toàn');
       const hash = createHash('sha256');
       let size = 0;
-      for await (const chunk of createReadStream(path)) {
-        size += chunk.length;
-        hash.update(chunk);
-      }
-      const after = await lstat(path, { bigint: true });
-      // Phát hiện thay đổi quan sát được trong lúc đọc bản sao ngoại tuyến.
-      if (!after.isFile() || before.dev !== after.dev || before.ino !== after.ino ||
-          before.size !== after.size || before.mtimeNs !== after.mtimeNs ||
-          before.ctimeNs !== after.ctimeNs || BigInt(size) !== before.size) {
-        throw new Error('Tệp thay đổi trong quá trình tạo manifest');
+      const handle = await open(path, constants.O_RDONLY | (constants.O_NOFOLLOW ?? 0) | (constants.O_NONBLOCK ?? 0));
+      try {
+        const same = (a, b) => b.isFile() && a.dev === b.dev && a.ino === b.ino &&
+          a.size === b.size && a.mtimeNs === b.mtimeNs && a.ctimeNs === b.ctimeNs;
+        // Đối chiếu chính descriptor được đọc, không mở lại đường dẫn.
+        if (!same(before, await handle.stat({ bigint: true }))) {
+          throw new Error('Tệp thay đổi trong quá trình tạo manifest');
+        }
+        for await (const chunk of handle.createReadStream({ autoClose: false })) {
+          size += chunk.length;
+          hash.update(chunk);
+        }
+        if (!same(before, await handle.stat({ bigint: true })) ||
+            !same(before, await lstat(path, { bigint: true })) || BigInt(size) !== before.size) {
+          throw new Error('Tệp thay đổi trong quá trình tạo manifest');
+        }
+      } finally {
+        await handle.close();
       }
       result.push({ path: relative, size, sha256: hash.digest('hex') });
     } else throw new Error('Loại tệp không an toàn');
