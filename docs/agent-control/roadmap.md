@@ -155,3 +155,11 @@ Base 2072ce5; CI head 3902355 đạt 5/5 workflow. Commit mã mới adc690cbc4c2
 - Tệp src/app.js: đặt tên vùng cuộn bảng bằng tiêu đề hiện hữu, cho phép nhận tiêu điểm bàn phím, khai báo scope cột và tên bảng. Giữ nguyên dữ liệu, phân quyền và bố cục. Kiểm tra điểm neo duy nhất trước khi ghi; chưa chạy smoke/build/Playwright hoặc kiểm tra tiêu điểm thực tế.
 - CI SHA trước 5/5 thành công theo truy vấn workflow pull_request; PR #46/#49/#51 mở dạng nháp, base main. Đã đọc AGENTS.md, registry, roadmap bàn giao và ref main. Chưa xác minh required checks hoặc CI SHA mới; không merge/deploy production.
 - Vai trò logic trong một phiên: A01/A02/A05/A07/A20/A21/A22/A24. Quyết định cải thiện trợ năng không thêm phụ thuộc; rủi ro thêm một điểm tab và cần xác minh cuộn bàn phím trên trình duyệt. Không gặp lỗi ghi mã. Quay lui bằng revert commit mã và nhật ký. Tiếp theo: kiểm thử trợ năng, xác minh CI mới và tiếp tục P5.
+
+
+### 16/12/2026 09:57 GMT+7 — P1/P6: hồi quy trợ năng lịch sử ứng tuyển
+- Main 2072ce5fc0a9fed815c2d3a711a1176e665cd936; PR #51, nhánh dev/account-sync-20261213; SHA trước 68d7128fbc4b6a0efb187fb9c4e7308e4a49c88b; SHA kiểm thử 5d6cb536cba950eaa84657f90059468467c4da22.
+- tests/smoke.test.mjs: thực thi hàm candidate với dữ liệu giả lập rỗng và có hồ sơ, kiểm tra tên vùng cuộn, tên bảng, bốn tiêu đề cột và điểm tab. Không gọi mạng hoặc ghi dữ liệu. Quyết định kiểm thử HTML sinh ra trước khi nghiệm thu bàn phím thực tế.
+- CI truy vấn theo SHA trước: 5/5 thành công (49688278641, 49688278768, 49688278712, 49688278622, 49688278615). Chưa chạy ca mới, smoke/build/Playwright hoặc CI SHA mới. Rủi ro kiểm thử phụ thuộc điểm neo hàm và không xác minh cuộn bàn phím thực tế.
+- Đã đọc main SHA, AGENTS.md nhánh, registry, roadmap và PR #46/#49/#51 (mở dạng nháp). Vai trò logic trong cùng phiên: A01/A02/A19/A20/A21/A24. Không gặp lỗi ghi mã. Chưa xác minh required checks hoặc triển khai production; không merge/phát hành.
+- Quay lui: revert commit kiểm thử và nhật ký trên nhánh phát triển. Tiếp theo: xác minh CI mới, kiểm thử bàn phím trên Chromium, tiếp tục P5 và tích hợp an toàn.
