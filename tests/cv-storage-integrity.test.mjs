@@ -65,3 +65,23 @@ test('Manifest rỗng và thứ tự đường dẫn lồng nhau ổn định', 
     await rm(root, { recursive: true, force: true });
   }
 });
+
+test('Đọc CV nhiều khối qua descriptor và giải phóng tệp sau khi đọc', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'hyjobs-cv-stream-'));
+  try {
+    const file = join(root, 'cv.pdf');
+    const bytes = Buffer.alloc(256 * 1024 + 17, 65);
+    bytes[65536] = 66;
+    bytes[bytes.length - 1] = 67;
+    await writeFile(file, bytes);
+    const { createHash } = await import('node:crypto');
+    assert.deepEqual(await manifest(root), [{
+      path: 'cv.pdf', size: bytes.length,
+      sha256: createHash('sha256').update(bytes).digest('hex')
+    }]);
+    await rm(file);
+    assert.deepEqual(await manifest(root), []);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
