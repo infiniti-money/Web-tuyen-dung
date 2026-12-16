@@ -72,3 +72,10 @@ Ba workflow lỗi: kiểm tra tĩnh nhận diện từ khóa trong chú thích, 
 - `0e40cf622011b284675bc71f76910a8610d4186d`: tách `scripts/cv-storage-manifest.mjs`, từ chối symlink ở thư mục gốc. `fdba5a9f5918096e2348cf501bc2a3edb682ea05`: test sử dụng module và kiểm tra symlink gốc.
 - Chờ CI đúng head mới; module chỉ dành cho bản sao ngoại tuyến cô lập, không bảo đảm chống thay đổi đồng thời trong cây thư mục. Chưa nghiệm thu Storage staging, RPO/RTO. Không merge main trước nghiệm thu phát hành.
 - Phiên sau: kiểm tra CI, tiếp tục P1 độc lập. Rollback revert hai commit mã và commit bàn giao trên nhánh phát triển.
+
+## 16/12/2026 — 16:58 GMT+7 — P0/P5 phát hiện thay đổi tệp CV
+- Vai trò logic thực hiện: A01 điều phối, A09 dữ liệu, A11 CV, A17 bảo mật, A21 CI, A24 tài liệu; không phải các tiến trình độc lập.
+- Main `2072ce5fc0a9fed815c2d3a711a1176e665cd936`; PR #46 nhánh `dev/cv-storage-integrity`, SHA trước `e2cb363c645c66de4877430e6f30e8a06c319e47`, SHA mã mới `2800d2d9f4028da1d2e7dc2ff4a40b5e0481d87e`. PR #49 và #51 còn mở dạng nháp.
+- Tệp `scripts/cv-storage-manifest.mjs`: đối chiếu loại tệp, thiết bị, inode, kích thước, mtime/ctime nanosecond trước và sau đọc; từ chối sai lệch. Không thêm phụ thuộc.
+- CI SHA trước: bốn workflow pull_request thành công theo API; chưa xác minh required checks, chưa chạy test hoặc CI SHA mới. Không gặp lỗi ghi mã. Chỉ áp dụng bản sao ngoại tuyến; không chống hoàn toàn TOCTOU, không bảo đảm snapshot nguyên tử của cây thư mục.
+- Rollback: revert commit mã và bàn giao trên nhánh. Tiếp theo: thêm hồi quy thay đổi đồng thời, xác minh CI đúng SHA, kiểm tra staging và gate tích hợp. Không merge hoặc phát hành, không tác động production.
