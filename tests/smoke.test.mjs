@@ -643,3 +643,28 @@ test('dashboard ứng viên bỏ phản hồi cũ khi đổi vai trò, tài kho�
   assert.equal(panels,change==='none'?1:0,change);
  }
 });
+
+
+test('lịch sử ứng tuyển có tên truy cập, tiêu đề cột và trạng thái rỗng phù hợp',async()=>{
+ const source=read('src/app.js');
+ const start=source.indexOf('async function candidate()');
+ const end=source.indexOf('async function apply(jobId)',start);
+ assert.ok(start>=0&&end>start);
+ for(const apps of [[],[{status:'submitted',created_at:'2026-12-15T00:00:00Z',jobs:{title:'Kế toán',companies:{name:'Doanh nghiệp mẫu'}}}]]){
+  const root={innerHTML:''};
+  const query={select(){return this},eq(){return this},order(){return this}};
+  const run=new Function('user','profile','navigationGeneration','db','request','root','heading','statCard','renderInterviewPanel','e','badge',source.slice(start,end)+';return candidate;')(
+   {id:'owner'},{role:'candidate'},1,{from(){return query}},async()=>apps,root,()=>'',()=>'',async()=>{},String,String);
+  await run();
+  assert.match(root.innerHTML,/<h2 id="candidate-history-heading">Lịch sử ứng tuyển<\/h2>/);
+  if(apps.length){
+   assert.match(root.innerHTML,/<div class="table-wrap" role="region" aria-labelledby="candidate-history-heading" tabindex="0">/);
+   assert.match(root.innerHTML,/<table aria-labelledby="candidate-history-heading">/);
+   assert.equal((root.innerHTML.match(/<th scope="col">/g)||[]).length,4);
+   assert.match(root.innerHTML,/Kế toán/);
+  }else{
+   assert.match(root.innerHTML,/Chưa có hồ sơ/);
+   assert.doesNotMatch(root.innerHTML,/tabindex="0"/);
+  }
+ }
+});
