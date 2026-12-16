@@ -148,3 +148,10 @@ Base 2072ce5; CI head 3902355 đạt 5/5 workflow. Commit mã mới adc690cbc4c2
 - CI SHA trước 5/5 đạt: 49668750266, 49668750191, 49668750242, 49668750202, 49668750233. PR #46/#49/#51 còn mở dạng nháp. Đã đọc AGENTS.md main và nhánh, registry, roadmap bàn giao; chưa xác minh ref main trực tiếp và required checks.
 - Vai trò logic trong một phiên: A01/A02/A07/A17/A19/A21/A22/A24. Không gặp lỗi ghi mã. Quyết định dùng truy vấn giả lập để kiểm tra hành vi thực tế mà không gọi mạng; rủi ro phụ thuộc điểm neo trích hàm, chưa thay thế RLS hay E2E. Không merge/deploy, không ghi production.
 - Quay lui: revert commit kiểm thử và nhật ký trên nhánh phát triển. Tiếp theo: xác minh CI đúng SHA mới, kiểm tra tích hợp an toàn và tiếp tục P1/P5.
+
+
+### 16/12/2026 07:57 GMT+7 — P1/P6: trợ năng lịch sử ứng tuyển
+- Main `2072ce5fc0a9fed815c2d3a711a1176e665cd936`; PR #51, nhánh `dev/account-sync-20261213`; SHA CI trước `63c64a4dbd49f889fd11f16e0fb2dd64f7c3ac40`; commit mã `cc4d33a5fa1407399f006bc0b4443f57da5eddda`.
+- Tệp src/app.js: đặt tên vùng cuộn bảng bằng tiêu đề hiện hữu, cho phép nhận tiêu điểm bàn phím, khai báo scope cột và tên bảng. Giữ nguyên dữ liệu, phân quyền và bố cục. Kiểm tra điểm neo duy nhất trước khi ghi; chưa chạy smoke/build/Playwright hoặc kiểm tra tiêu điểm thực tế.
+- CI SHA trước 5/5 thành công theo truy vấn workflow pull_request; PR #46/#49/#51 mở dạng nháp, base main. Đã đọc AGENTS.md, registry, roadmap bàn giao và ref main. Chưa xác minh required checks hoặc CI SHA mới; không merge/deploy production.
+- Vai trò logic trong một phiên: A01/A02/A05/A07/A20/A21/A22/A24. Quyết định cải thiện trợ năng không thêm phụ thuộc; rủi ro thêm một điểm tab và cần xác minh cuộn bàn phím trên trình duyệt. Không gặp lỗi ghi mã. Quay lui bằng revert commit mã và nhật ký. Tiếp theo: kiểm thử trợ năng, xác minh CI mới và tiếp tục P5.
