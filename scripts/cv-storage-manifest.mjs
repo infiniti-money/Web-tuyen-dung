@@ -18,11 +18,21 @@ async function walk(root, prefix, result) {
     const relative = prefix ? prefix + '/' + name : name;
     if (entry.isDirectory()) await walk(root, relative, result);
     else if (entry.isFile()) {
+      const path = join(root, relative);
+      const before = await lstat(path, { bigint: true });
+      if (!before.isFile()) throw new Error('Loại tệp không an toàn');
       const hash = createHash('sha256');
       let size = 0;
-      for await (const chunk of createReadStream(join(root, relative))) {
+      for await (const chunk of createReadStream(path)) {
         size += chunk.length;
         hash.update(chunk);
+      }
+      const after = await lstat(path, { bigint: true });
+      // Phát hiện thay đổi quan sát được trong lúc đọc bản sao ngoại tuyến.
+      if (!after.isFile() || before.dev !== after.dev || before.ino !== after.ino ||
+          before.size !== after.size || before.mtimeNs !== after.mtimeNs ||
+          before.ctimeNs !== after.ctimeNs || BigInt(size) !== before.size) {
+        throw new Error('Tệp thay đổi trong quá trình tạo manifest');
       }
       result.push({ path: relative, size, sha256: hash.digest('hex') });
     } else throw new Error('Loại tệp không an toàn');
