@@ -621,3 +621,25 @@ test('đặt lại bộ lọc hồ sơ, trả tiêu điểm và bỏ qua phiên 
  assert.equal(fields['#applicantSearch'].value,'nguyen');
  assert.equal(focused,1);
 });
+
+
+test('dashboard ứng viên bỏ phản hồi cũ khi đổi vai trò, tài khoản hoặc điều hướng',async()=>{
+ const source=read('src/app.js');
+ const start=source.indexOf('async function candidate()');
+ const end=source.indexOf('async function apply(jobId)',start);
+ assert.ok(start>=0&&end>start);
+ for(const change of ['role','owner','navigation','none']){
+  let resolve,rendered=0,panels=0;
+  const pending=new Promise(r=>{resolve=r});
+  const query={select(){return this},eq(key,value){assert.equal(key,'candidate_id');assert.equal(value,'owner');return this},order(){return this}};
+  const state={user:{id:'owner'},profile:{role:'candidate'},generation:1};
+  const root={set innerHTML(value){rendered++;assert.match(value,/Lịch sử ứng tuyển/)}};
+  const run=new Function('state','db','request','root','heading','statCard','renderInterviewPanel',
+   'let user=state.user,profile=state.profile,navigationGeneration=state.generation;'+source.slice(start,end)+
+   ';return {run:candidate,change(kind){if(kind==="role")profile={role:"employer"};if(kind==="owner")user={id:"other"};if(kind==="navigation")navigationGeneration++}}'
+  )(state,{from(){return query}},()=>pending,root,()=>'',()=>'',async()=>{panels++});
+  const task=run.run();run.change(change);resolve([]);await task;
+  assert.equal(rendered,change==='none'?1:0,change);
+  assert.equal(panels,change==='none'?1:0,change);
+ }
+});
