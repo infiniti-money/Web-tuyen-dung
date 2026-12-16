@@ -140,3 +140,11 @@ Base 2072ce5; CI head 3902355 đạt 5/5 workflow. Commit mã mới adc690cbc4c2
 - CI SHA trước đạt 5/5 (49597762170, 49597763307, 49597762238, 49597762207, 49597762105). Kiểm tra điểm neo duy nhất trước khi ghi; chưa chạy smoke/build/Playwright hoặc CI SHA mới. Cần kiểm thử đổi vai trò trong lúc truy vấn; guard giao diện không thay thế quyền máy chủ.
 - Vai trò logic thực hiện trong một phiên: A01/A02/A07/A17/A21/A22/A24. Đã đọc AGENTS.md, registry, roadmap, main và PR #46/#49/#51 (đều mở dạng nháp). Base báo cáo của #46 khác main; chưa xác minh required checks hoặc triển khai. Không merge/phát hành. Không gặp lỗi ghi mã.
 - Quay lui: revert commit mã và nhật ký trên nhánh phát triển. Tiếp theo: thêm hồi quy đổi vai trò, kiểm tra CI đúng SHA và tiếp tục responsive/CV.
+
+
+### 16/12/2026 07:04 GMT+7 — P0/P3/P6: hồi quy ngữ cảnh dashboard ứng viên
+- PR #51, nhánh `dev/account-sync-20261213`; base PR `2072ce5fc0a9fed815c2d3a711a1176e665cd936`; SHA trước `0e773bbf8ff0a0c6f55d0f04d9e93ec018d69711`; commit kiểm thử `c7ee18d16919dd56e0766a75e77758d9fd0accbe`.
+- Tệp tests/smoke.test.mjs: thực thi hàm candidate trích từ mã nguồn với truy vấn trì hoãn, kiểm tra đổi vai trò, đổi chủ tài khoản, đổi thế hệ điều hướng và đối chứng hợp lệ. Cả bốn tình huống đạt trong môi trường JavaScript cô lập với assertion tương đương; chưa chạy toàn bộ Node smoke/build/Playwright hoặc CI SHA mới.
+- CI SHA trước 5/5 đạt: 49668750266, 49668750191, 49668750242, 49668750202, 49668750233. PR #46/#49/#51 còn mở dạng nháp. Đã đọc AGENTS.md main và nhánh, registry, roadmap bàn giao; chưa xác minh ref main trực tiếp và required checks.
+- Vai trò logic trong một phiên: A01/A02/A07/A17/A19/A21/A22/A24. Không gặp lỗi ghi mã. Quyết định dùng truy vấn giả lập để kiểm tra hành vi thực tế mà không gọi mạng; rủi ro phụ thuộc điểm neo trích hàm, chưa thay thế RLS hay E2E. Không merge/deploy, không ghi production.
+- Quay lui: revert commit kiểm thử và nhật ký trên nhánh phát triển. Tiếp theo: xác minh CI đúng SHA mới, kiểm tra tích hợp an toàn và tiếp tục P1/P5.
