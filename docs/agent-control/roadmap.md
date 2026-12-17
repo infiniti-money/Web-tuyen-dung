@@ -163,3 +163,11 @@ Base 2072ce5; CI head 3902355 đạt 5/5 workflow. Commit mã mới adc690cbc4c2
 - CI truy vấn theo SHA trước: 5/5 thành công (49688278641, 49688278768, 49688278712, 49688278622, 49688278615). Chưa chạy ca mới, smoke/build/Playwright hoặc CI SHA mới. Rủi ro kiểm thử phụ thuộc điểm neo hàm và không xác minh cuộn bàn phím thực tế.
 - Đã đọc main SHA, AGENTS.md nhánh, registry, roadmap và PR #46/#49/#51 (mở dạng nháp). Vai trò logic trong cùng phiên: A01/A02/A19/A20/A21/A24. Không gặp lỗi ghi mã. Chưa xác minh required checks hoặc triển khai production; không merge/phát hành.
 - Quay lui: revert commit kiểm thử và nhật ký trên nhánh phát triển. Tiếp theo: xác minh CI mới, kiểm thử bàn phím trên Chromium, tiếp tục P5 và tích hợp an toàn.
+
+
+### 17/12/2026 23:03 GMT+7 — P0/P3: bảo vệ cập nhật hồ sơ cá nhân
+- Main `2072ce5fc0a9fed815c2d3a711a1176e665cd936`; PR #51, nhánh `dev/account-sync-20261213`; SHA trước `a3416f6aefa53e55fe718c3e815b8fb88d764678`; SHA mã `b81b640f5a8e906c529f239140c503faa529a515`.
+- `src/app.js`: cố định chủ tài khoản và thế hệ điều hướng khi lưu hồ sơ, kiểm tra nút hiện hành, chống gửi lặp, bỏ qua phản hồi và lỗi của ngữ cảnh cũ. Không đổi RLS, không gọi dữ liệu thật trong phiên phát triển.
+- CI SHA trước #51 đạt 5/5 (49705991249, 49705991335, 49705991299, 49705991283, 49705991316); #46 SHA 37c4cc4 đạt 4/4, #49 SHA 9c1be8c đạt 4/4. Cả ba PR mở dạng nháp; base báo cáo #46 khác main. Đã đọc AGENTS.md, registry và roadmap bàn giao. Hai điểm neo mã duy nhất; chưa chạy smoke/build/Playwright hoặc CI SHA mới.
+- Vai trò logic thực hiện trong cùng phiên: A01/A02/A07/A17/A21/A22/A24. Không gặp lỗi ghi mã. Quyết định ưu tiên lỗi cập nhật hồ sơ bất đồng bộ; guard UI không hủy yêu cầu đã gửi và không thay thế RLS. Chưa xác minh required checks hoặc nghiệm thu production; không merge/deploy.
+- Quay lui: revert commit mã và nhật ký trên nhánh phát triển. Tiếp theo: kiểm thử đổi tài khoản, rời trang và gửi lặp khi lưu hồ sơ; xác minh CI đúng SHA, tiếp tục tích hợp an toàn.
