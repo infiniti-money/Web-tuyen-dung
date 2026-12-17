@@ -108,3 +108,10 @@ Ba workflow lỗi: kiểm tra tĩnh nhận diện từ khóa trong chú thích, 
 - Tệp tests/cv-storage-integrity.test.mjs: kiểm tra đường dẫn Unicode, hai tệp cùng nội dung vẫn là hai mục riêng, xóa một tệp không ảnh hưởng mục còn lại. Không thêm phụ thuộc.
 - CI SHA trước: [{"name":"Validate and deploy Hưng Yên Jobs to GitHub Pages","status":"completed","conclusion":"success"},{"name":"Validate Hưng Yên Jobs agent configuration","status":"completed","conclusion":"success"},{"name":"Validate recruitment website","status":"completed","conclusion":"success"},{"name":"Isolated PostgreSQL staging QA","status":"completed","conclusion":"success"}]. Chưa chạy test mới hoặc xác minh CI SHA mới, required checks, Storage staging, RPO/RTO. Không gặp lỗi ghi mã.
 - Quyết định ưu tiên hồi quy xác định độc lập; chưa hoàn thành kiểm thử thay thế thư mục đồng thời. Không merge hoặc phát hành. Rollback revert commit kiểm thử và bàn giao trên nhánh. Tiếp theo kiểm tra CI đúng SHA và hồi quy đồng thời.
+
+## 17/12/2026 — 14:57 GMT+7 — P0/P5 kiểm thử đầu vào manifest
+- Vai trò logic cùng phiên: A01, A02, A11, A19, A21, A24.
+- Main 2072ce5fc0a9fed815c2d3a711a1176e665cd936; PR #46, #49, #51 mở dạng nháp. Nhánh dev/cv-storage-integrity; SHA trước 00c68fcef2d4c05e8553bde05613cde4da124bb5; SHA mã 306cad71c6f49e1bb821eec0234a7df5917cb32a.
+- Tệp tests/cv-storage-integrity.test.mjs: kiểm tra từ chối tệp gốc và đường dẫn không tồn tại, xác nhận fixture vẫn đọc được. Không thêm phụ thuộc. Chọn hồi quy xác định độc lập thay vì kiểm thử đua chưa có cơ chế điều phối.
+- CI pull_request SHA trước: 4 workflow thành công. Chưa chạy kiểm thử mới, chưa xác minh required checks, CI SHA mới, Storage staging, RPO/RTO hoặc snapshot nguyên tử. Tệp nhật ký riêng trên main trả 404; dùng roadmap hiện hữu trên nhánh. Không merge main vì có thể kích hoạt production.
+- Rollback: revert commit kiểm thử và bàn giao trên nhánh. Tiếp theo: xác minh CI đúng SHA, hồi quy thay đổi đồng thời và tiếp tục PR #51.
