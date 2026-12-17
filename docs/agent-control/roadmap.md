@@ -115,3 +115,10 @@ Ba workflow lỗi: kiểm tra tĩnh nhận diện từ khóa trong chú thích, 
 - Tệp tests/cv-storage-integrity.test.mjs: kiểm tra từ chối tệp gốc và đường dẫn không tồn tại, xác nhận fixture vẫn đọc được. Không thêm phụ thuộc. Chọn hồi quy xác định độc lập thay vì kiểm thử đua chưa có cơ chế điều phối.
 - CI pull_request SHA trước: 4 workflow thành công. Chưa chạy kiểm thử mới, chưa xác minh required checks, CI SHA mới, Storage staging, RPO/RTO hoặc snapshot nguyên tử. Tệp nhật ký riêng trên main trả 404; dùng roadmap hiện hữu trên nhánh. Không merge main vì có thể kích hoạt production.
 - Rollback: revert commit kiểm thử và bàn giao trên nhánh. Tiếp theo: xác minh CI đúng SHA, hồi quy thay đổi đồng thời và tiếp tục PR #51.
+
+## 17/12/2026 — 18:55 GMT+7 — P0/P5 đường dẫn CV đa nền tảng
+- Vai trò logic cùng phiên: A01, A02, A11, A17, A19, A21, A24.
+- Main 2072ce5fc0a9fed815c2d3a711a1176e665cd936; PR #46, #49, #51 mở dạng nháp. Nhánh dev/cv-storage-integrity; SHA trước 54dad187d0f3d53e0e02a58e7e92a2f64bb4a48e; SHA mã 17c748d6b490ae84e016a511913800f9df97cbd5.
+- Tệp tests/cv-storage-integrity.test.mjs: hồi quy tên tệp chứa dấu gạch chéo ngược trên POSIX, xác nhận đường dẫn hợp lệ sau khi loại bỏ tệp lỗi; bỏ qua ca này trên Windows do dấu phân cách hệ thống. Không thêm phụ thuộc.
+- CI pull_request SHA trước #46: 4/4 thành công; #49 SHA 9c1be8ca79230452954bc939743b002cb2253d6b: 4/4; #51 SHA a3416f6aefa53e55fe718c3e815b8fb88d764678: 5/5. Chưa xác minh required checks, chưa chạy ca mới hoặc CI SHA mới. Không gặp lỗi ghi mã.
+- Quyết định ưu tiên hồi quy đường dẫn đa nền tảng; chưa kiểm thử thay thế đồng thời, Storage staging, RPO/RTO hoặc snapshot nguyên tử. Base #46 khác main; không merge main tự triển khai. Rollback revert commit kiểm thử và bàn giao. Tiếp theo xác minh CI đúng SHA, chuyển sang PR #51 và kiểm tra nhánh tích hợp an toàn.
