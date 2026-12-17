@@ -171,3 +171,11 @@ Base 2072ce5; CI head 3902355 đạt 5/5 workflow. Commit mã mới adc690cbc4c2
 - CI SHA trước #51 đạt 5/5 (49705991249, 49705991335, 49705991299, 49705991283, 49705991316); #46 SHA 37c4cc4 đạt 4/4, #49 SHA 9c1be8c đạt 4/4. Cả ba PR mở dạng nháp; base báo cáo #46 khác main. Đã đọc AGENTS.md, registry và roadmap bàn giao. Hai điểm neo mã duy nhất; chưa chạy smoke/build/Playwright hoặc CI SHA mới.
 - Vai trò logic thực hiện trong cùng phiên: A01/A02/A07/A17/A21/A22/A24. Không gặp lỗi ghi mã. Quyết định ưu tiên lỗi cập nhật hồ sơ bất đồng bộ; guard UI không hủy yêu cầu đã gửi và không thay thế RLS. Chưa xác minh required checks hoặc nghiệm thu production; không merge/deploy.
 - Quay lui: revert commit mã và nhật ký trên nhánh phát triển. Tiếp theo: kiểm thử đổi tài khoản, rời trang và gửi lặp khi lưu hồ sơ; xác minh CI đúng SHA, tiếp tục tích hợp an toàn.
+
+
+### 18/12/2026 05:01 GMT+7 — P0/P3: sửa CI lưu hồ sơ
+- Main 2072ce5fc0a9fed815c2d3a711a1176e665cd936; PR #51, nhánh dev/account-sync-20261213; SHA trước ae1e0210db3dd14aca0a856c1645ae94042f7e6b; SHA kiểm thử 5aa69b736bb66e8f9af08db555d1d5c72a80541e.
+- CI SHA trước 3/5 đạt; Pages run 50095860171 job 154454333854 và website run 50095860468 job 154454334922 lỗi AssertionError tại tests/smoke.test.mjs:409: kỳ vọng user.id cũ trong khi mã đã cố định owner. Browser, PostgreSQL cô lập và cấu hình agent đạt.
+- tests/smoke.test.mjs: thay kỳ vọng cũ bằng owner cố định, bổ sung kiểm tra thế hệ điều hướng, chống gửi lặp và guard trước cập nhật profile. Bốn biểu thức đã đối chiếu thành công với src/app.js thực tế; chưa chạy toàn bộ smoke/build/E2E hoặc CI SHA mới. Kiểm thử tĩnh không thay thế kiểm thử hành vi bất đồng bộ.
+- Đã đọc main SHA, AGENTS.md, registry, roadmap bàn giao, PR #46/#49/#51 đều mở. Base báo cáo #46 khác main. Đọc package.json và nhật ký riêng gặp HTTP 404; dùng roadmap hiện hữu để nối tiếp lịch sử, không tạo tệp trùng. Vai trò logic thực hiện trong cùng phiên: A01/A02/A17/A19/A21/A22/A24. Không thay mã production, không merge/phát hành, chưa xác minh required checks.
+- Quay lui bằng revert commit kiểm thử và bàn giao trên nhánh phát triển. Tiếp theo: xác minh CI SHA mới, thêm kiểm thử hành vi đổi phiên/điều hướng/gửi lặp, tiếp tục P1/P5/P7.
