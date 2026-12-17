@@ -122,3 +122,16 @@ test('Phân biệt đường dẫn Unicode và nội dung CV trùng nhau', async
     await rm(root, { recursive: true, force: true });
   }
 });
+
+test('Từ chối tệp gốc thay vì thư mục bản sao CV', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'hyjobs-cv-root-file-'));
+  try {
+    const file = join(root, 'cv.pdf');
+    await writeFile(file, 'fixture');
+    await assert.rejects(manifest(file), /Thư mục không an toàn/);
+    await assert.rejects(manifest(join(root, 'missing')), { code: 'ENOENT' });
+    assert.equal((await manifest(root)).length, 1);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
