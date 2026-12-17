@@ -87,3 +87,10 @@ Ba workflow lỗi: kiểm tra tĩnh nhận diện từ khóa trong chú thích, 
 - CI pull_request trên SHA trước: bốn workflow hoàn thành thành công; chưa xác minh required checks. Chưa chạy test mới hoặc xác minh CI SHA mới. Không gặp lỗi ghi mã. Chưa có kiểm thử thay thế đồng thời xác định; không coi xóa tệp là bằng chứng tuyệt đối descriptor đã đóng trên Linux.
 - Quyết định: ưu tiên hồi quy xác định, tránh kiểm thử đua phụ thuộc thời gian. Chưa nghiệm thu Storage staging, RPO/RTO, snapshot nguyên tử hoặc production. Không merge main vì có thể kích hoạt Pages.
 - Rollback: revert commit kiểm thử và bàn giao trên nhánh. Tiếp theo: xác minh CI đúng head, bổ sung kiểm thử thay thế đồng thời có điều phối xác định, xử lý base và gate tích hợp.
+
+## 17/12/2026 — 09:01 GMT+7 — P0/P3/P5 kiểm tra thư mục CV
+- Vai trò logic trong cùng phiên: A01 điều phối, A11 CV, A17 bảo mật, A21 CI, A24 tài liệu.
+- Main `2072ce5fc0a9fed815c2d3a711a1176e665cd936`; PR #46 nhánh `dev/cv-storage-integrity`, SHA trước `4fc7136e55a115fad7ad99db6c5bd519b2e81b29`, SHA mã `498c9fececb13d9a277e54ba7b9b71e5492e9b07`. PR #49 và #51 vẫn mở dạng nháp.
+- Tệp `scripts/cv-storage-manifest.mjs`: kiểm tra loại, thiết bị, inode, mtime/ctime thư mục trước và sau duyệt; từ chối sai lệch. Không thêm phụ thuộc. Chỉ dùng bản sao cô lập, không bảo đảm snapshot nguyên tử hoặc ngăn hoàn toàn TOCTOU.
+- CI pull_request SHA trước: bốn workflow thành công; chưa xác minh required checks. Chưa chạy kiểm thử mới, chưa xác minh CI SHA mã mới; không gặp lỗi ghi mã. Base PR #46 khác main. Chưa nghiệm thu Storage staging, RPO/RTO, Windows hoặc production.
+- Quyết định giữ nhánh nháp, không merge main tự triển khai. Rollback bằng revert commit mã và bàn giao. Tiếp theo: hồi quy thay đổi thư mục có điều phối xác định, kiểm tra CI đúng SHA và gate tích hợp.
