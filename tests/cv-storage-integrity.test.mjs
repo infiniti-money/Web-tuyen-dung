@@ -104,3 +104,21 @@ test('Từ chối liên kết thư mục trung gian trong bản sao CV', async (
     await rm(root, { recursive: true, force: true });
   }
 });
+
+
+test('Phân biệt đường dẫn Unicode và nội dung CV trùng nhau', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'hyjobs-cv-unicode-'));
+  try {
+    await mkdir(join(root, 'Hồ sơ'));
+    await writeFile(join(root, 'Hồ sơ', 'Ứng viên.pdf'), 'fixture');
+    await writeFile(join(root, 'CV.pdf'), 'fixture');
+    const entries = await manifest(root);
+    assert.deepEqual(entries.map(entry => entry.path), ['CV.pdf', 'Hồ sơ/Ứng viên.pdf']);
+    assert.equal(entries[0].sha256, entries[1].sha256);
+    assert.equal(entries[0].size, entries[1].size);
+    await rm(join(root, 'CV.pdf'));
+    assert.deepEqual(await manifest(root), [entries[1]]);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
