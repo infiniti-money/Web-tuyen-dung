@@ -85,3 +85,22 @@ test('Đọc CV nhiều khối qua descriptor và giải phóng tệp sau khi đ
     await rm(root, { recursive: true, force: true });
   }
 });
+
+test('Từ chối liên kết thư mục trung gian trong bản sao CV', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'hyjobs-cv-nested-link-'));
+  try {
+    const source = join(root, 'source');
+    const outside = join(root, 'outside');
+    await mkdir(join(source, 'nested'), { recursive: true });
+    await mkdir(outside);
+    await writeFile(join(outside, 'cv.pdf'), 'fixture');
+    await symlink(outside, join(source, 'nested', 'redirect'),
+      process.platform === 'win32' ? 'junction' : 'dir');
+    await assert.rejects(manifest(source), /không an toàn/);
+    await rm(join(source, 'nested', 'redirect'));
+    assert.deepEqual(await manifest(source), []);
+    assert.equal((await manifest(outside)).length, 1);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
