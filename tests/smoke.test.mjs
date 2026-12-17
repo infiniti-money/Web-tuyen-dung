@@ -406,7 +406,10 @@ test('account and registration collect optional private phone and DOB with verif
  assert.match(app,/name="phone" type="tel"/);
  assert.match(app,/name="birth_date" type="date"/);
  assert.match(app,/validateContactProfile\(\{full_name:f\.get\('name'\),phone:f\.get\('phone'\),birth_date:f\.get\('birth_date'\)\}\)/);
- assert.match(app,/\.update\(changes\)\.eq\('id',user\.id\)\.select\('id,full_name,phone,birth_date'\)\.single\(\)/);
+ assert.match(app,/owner=user\?\.id,generation=navigationGeneration/);
+ assert.match(app,/\.update\(changes\)\.eq\('id',owner\)\.select\('id,full_name,phone,birth_date'\)\.single\(\)/);
+ assert.match(app,/if\(!owner\|\|!current\(\)\|\|btn\.disabled\)return;btn\.disabled=true/);
+ assert.match(app,/if\(!current\(\)\)return;profile=\{\.\.\.profile,\.\.\.saved\}/);
  const privacy=read('src/privacy-rights.js');
  assert.match(privacy,/phone,birth_date,role/);
  assert.match(privacy,/email:user\.email\|\|null/);
