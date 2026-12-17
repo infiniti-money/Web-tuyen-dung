@@ -135,3 +135,19 @@ test('Từ chối tệp gốc thay vì thư mục bản sao CV', async () => {
     await rm(root, { recursive: true, force: true });
   }
 });
+
+
+test('Từ chối tên tệp chứa dấu phân cách Windows trên POSIX', { skip: process.platform === 'win32' }, async () => {
+  const root = await mkdtemp(join(tmpdir(), 'hyjobs-cv-separator-'));
+  try {
+    const unsafe = join(root, 'nested\\cv.pdf');
+    await writeFile(unsafe, 'fixture');
+    await assert.rejects(manifest(root), /Đường dẫn không an toàn/);
+    await rm(unsafe);
+    await mkdir(join(root, 'nested'));
+    await writeFile(join(root, 'nested', 'cv.pdf'), 'fixture');
+    assert.deepEqual((await manifest(root)).map(entry => entry.path), ['nested/cv.pdf']);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
