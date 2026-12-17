@@ -32,6 +32,7 @@ jobs:
           node --test tests/smoke.test.mjs
           node --test tests/cloudflare-keepalive.test.mjs
           node --test tests/notification-security.test.mjs
+          node --test tests/cv-storage-integrity.test.mjs
           node scripts/build-pages.mjs
           test -f dist/index.html
           test -f dist/app.html
