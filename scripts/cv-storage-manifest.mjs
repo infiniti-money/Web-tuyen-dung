@@ -5,14 +5,16 @@ import { join } from 'node:path';
 
 // Chỉ dùng thư mục fixture hoặc bản sao ngoại tuyến đã được cô lập.
 export async function manifest(root) {
-  if (!(await lstat(root)).isDirectory()) throw new Error('Thư mục gốc không an toàn');
   const result = [];
   await walk(root, '', result);
   return result.sort((a, b) => a.path < b.path ? -1 : a.path > b.path ? 1 : 0);
 }
 
 async function walk(root, prefix, result) {
-  for (const entry of await readdir(join(root, prefix), { withFileTypes: true })) {
+  const directory = join(root, prefix);
+  const beforeDirectory = await lstat(directory, { bigint: true });
+  if (!beforeDirectory.isDirectory()) throw new Error('Thư mục không an toàn');
+  for (const entry of await readdir(directory, { withFileTypes: true })) {
     const name = entry.name;
     if (name.includes('\\') || name === '.' || name === '..') throw new Error('Đường dẫn không an toàn');
     const relative = prefix ? prefix + '/' + name : name;
@@ -44,5 +46,12 @@ async function walk(root, prefix, result) {
       }
       result.push({ path: relative, size, sha256: hash.digest('hex') });
     } else throw new Error('Loại tệp không an toàn');
+  }
+  // Phát hiện thay đổi định danh hoặc danh mục trong lúc duyệt; không phải snapshot nguyên tử.
+  const afterDirectory = await lstat(directory, { bigint: true });
+  if (!afterDirectory.isDirectory() || beforeDirectory.dev !== afterDirectory.dev ||
+      beforeDirectory.ino !== afterDirectory.ino || beforeDirectory.mtimeNs !== afterDirectory.mtimeNs ||
+      beforeDirectory.ctimeNs !== afterDirectory.ctimeNs) {
+    throw new Error('Thư mục thay đổi trong quá trình tạo manifest');
   }
 }
