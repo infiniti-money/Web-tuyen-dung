@@ -33,7 +33,11 @@ def main():
                 page.goto(f"{origin}/fixture.html", timeout=10_000)
                 page.evaluate("() => { window.qaInstall = navigator.serviceWorker.register('/sw.js'); }")
                 page.wait_for_function("Boolean(navigator.serviceWorker.controller)", timeout=10_000)
-                context.set_offline(True)
+                # Chromium có thể không áp dụng offline của trang cho fetch trong worker.
+                # Đóng máy chủ thử để chính fetch() trong worker mất kết nối.
+                server.shutdown()
+                thread.join()
+                server.server_close()
                 response = page.goto(f"{origin}/app.html", timeout=10_000)
                 assert response is not None and response.from_service_worker, "Phải do service worker xử lý"
                 assert response.status == 503, response.status
@@ -48,9 +52,10 @@ def main():
                 }"""), "Không được lưu HTML của ứng dụng vào Cache Storage"
             browser.close()
     finally:
-        server.shutdown()
-        thread.join()
-        server.server_close()
+        if thread.is_alive():
+            server.shutdown()
+            thread.join()
+            server.server_close()
     print("PASS: Chromium 390px ngoại tuyến trả 503/no-store từ service worker; không cache HTML.")
 
 
