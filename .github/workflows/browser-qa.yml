@@ -4,6 +4,8 @@ on:
     branches: [main]
     paths:
       - 'tests/ui_acceptance.py'
+      - 'tests/pwa_offline_browser.py'
+      - 'sw.js'
       - '.github/workflows/browser-qa.yml'
       - 'src/**'
       - 'app.html'
@@ -34,6 +36,8 @@ jobs:
           node scripts/build-pages.mjs
           python -m http.server 8765 --bind 127.0.0.1 --directory dist > /tmp/hyj-browser-server.log 2>&1 &
           python tests/ui_acceptance.py
+      - name: Kiểm PWA ngoại tuyến bằng Chromium (chỉ localhost)
+        run: python tests/pwa_offline_browser.py
       - name: Upload screenshots and assertion results
         uses: actions/upload-artifact@v4
         if: always()
