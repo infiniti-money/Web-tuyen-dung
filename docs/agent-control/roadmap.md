@@ -179,3 +179,11 @@ Base 2072ce5; CI head 3902355 đạt 5/5 workflow. Commit mã mới adc690cbc4c2
 - tests/smoke.test.mjs: thay kỳ vọng cũ bằng owner cố định, bổ sung kiểm tra thế hệ điều hướng, chống gửi lặp và guard trước cập nhật profile. Bốn biểu thức đã đối chiếu thành công với src/app.js thực tế; chưa chạy toàn bộ smoke/build/E2E hoặc CI SHA mới. Kiểm thử tĩnh không thay thế kiểm thử hành vi bất đồng bộ.
 - Đã đọc main SHA, AGENTS.md, registry, roadmap bàn giao, PR #46/#49/#51 đều mở. Base báo cáo #46 khác main. Đọc package.json và nhật ký riêng gặp HTTP 404; dùng roadmap hiện hữu để nối tiếp lịch sử, không tạo tệp trùng. Vai trò logic thực hiện trong cùng phiên: A01/A02/A17/A19/A21/A22/A24. Không thay mã production, không merge/phát hành, chưa xác minh required checks.
 - Quay lui bằng revert commit kiểm thử và bàn giao trên nhánh phát triển. Tiếp theo: xác minh CI SHA mới, thêm kiểm thử hành vi đổi phiên/điều hướng/gửi lặp, tiếp tục P1/P5/P7.
+
+
+### 18/12/2026 15:04 GMT+7 — P0/P3 hồi quy phiên đảo thứ tự
+- Main 2072ce5fc0a9fed815c2d3a711a1176e665cd936; PR #51, nhánh dev/account-sync-20261213; SHA trước 055cf321f15ed53dcca3a7a63ae6665a2a5aa07e, SHA kiểm thử 0716d8f4959d2332f39d8c41c3929b15568a6dfc.
+- Vai trò logic trong cùng phiên: A01 điều phối, A17 bảo mật, A19 kiểm thử đơn vị, A21 CI, A24 tài liệu. Đã đọc AGENTS.md, registry, roadmap và bàn giao PR. SESSION-HANDOFF.md trả 404; dùng roadmap nối tiếp.
+- tests/smoke.test.mjs: fixture Promise điều phối hai phiên, xác nhận hồ sơ cũ không ghi đè hồ sơ mới và chỉ đồng bộ một lần. Kiểm thử trích hàm thực tế trong môi trường JavaScript cô lập: đạt. Chưa chạy toàn bộ Node/Playwright hoặc CI SHA mới; phụ thuộc điểm neo nguồn.
+- CI SHA trước #51 đạt 5/5 (50168207828, 50168207517, 50168207529, 50168207597, 50168207504); #46 đạt 4/4; main push 2/2. #46/#49/#51 còn draft. Chưa xác minh CI #49 trong lượt này hoặc required checks.
+- Không đổi mã production, không merge/deploy. Rollback bằng revert commit kiểm thử và bàn giao trên nhánh. Tiếp theo: xác minh CI đúng SHA mới, bổ sung ca đổi phiên trong lúc đồng bộ, kiểm tra base và nhánh tích hợp không deploy.
