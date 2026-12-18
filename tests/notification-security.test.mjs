@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import {runInNewContext} from 'node:vm';
 
 const read=p=>readFileSync(p,'utf8');
 const fn=read('supabase/functions/job-alert-dispatch/index.ts')+'\n'+read('supabase/functions/job-alert-dispatch/matching.ts')+'\n'+read('supabase/functions/job-alert-dispatch/delivery.ts');
@@ -65,4 +66,80 @@ test('notification matching normalizes Vietnamese accents and multiple terms',()
  assert.match(fn,/normalize\("NFD"\)/);
  assert.match(fn,/replace\(\/đ\/g,"d"\)/);
  assert.match(fn,/term\.split\(" "\)\.every/);
+});
+
+// Gọi các handler thật của service worker với mạng và Cache Storage giả.
+function loadOfflineWorker(fetch, caches) {
+ const handlers=[];
+ runInNewContext(read('sw.js'), {
+  self:{registration:{scope:'https://example.test/Web-tuyen-dung/'},
+   addEventListener(type,handler){if(type==='fetch')handlers.push(handler)}},
+  URL, Response, fetch, caches,
+ });
+ return request=>{
+  const responses=[];
+  for(const handle of handlers)handle({request,respondWith(value){responses.push(value)}});
+  assert.ok(responses.length<=1, 'Chỉ một handler được phép trả lời mỗi yêu cầu');
+  return responses[0];
+ };
+}
+
+const qaScope='https://example.test/Web-tuyen-dung/';
+const qaRequest=(path, overrides={})=>({
+ url:new URL(path,qaScope).href,method:'GET',mode:'same-origin',destination:'',...overrides,
+});
+
+test('PWA khi mất mạng: điều hướng trả trang 503, không lưu hoặc đọc HTML riêng tư', async()=>{
+ const dispatch=loadOfflineWorker(async()=>{throw Error('mất kết nối')},{
+  open(){assert.fail('Không được mở cache cho điều hướng ứng dụng')},
+ });
+ const response=await dispatch(qaRequest('app.html',{mode:'navigate',destination:'document'}));
+ assert.equal(response.status,503);
+ assert.equal(response.headers.get('cache-control'),'no-store');
+ assert.match(await response.text(),/Bạn đang ngoại tuyến/);
+});
+
+test('PWA loại trừ API, HTML có query, CSS sai origin và các yêu cầu ghi',()=>{
+ const dispatch=loadOfflineWorker(()=>assert.fail('Không được tự fetch'),{
+  open(){assert.fail('Không được mở cache')},
+ });
+ for(const request of [
+  qaRequest('/rest/v1/jobs'),
+  qaRequest('app.html?qa=fixture',{mode:'navigate',destination:'document'}),
+  qaRequest('https://other.example.test/Web-tuyen-dung/src/app.css',{destination:'style'}),
+  qaRequest('src/app.css',{destination:'style',method:'POST'}),
+  qaRequest('src/app.css?v=fixture',{destination:'style'}),
+  qaRequest('app.html',{mode:'navigate',destination:'document',method:'POST'}),
+ ]){
+  assert.equal(dispatch(request),undefined,request.url);
+ }
+});
+
+test('PWA chỉ ghi CSS công khai không bị chuyển hướng và dùng bản đó khi mất mạng',async()=>{
+ const request=qaRequest('src/app.css',{destination:'style'});
+ const saved=new Map();
+ let network={ok:true,type:'basic',redirected:false,clone(){return 'css-mẫu'}};
+ const dispatch=loadOfflineWorker(async()=>{
+  if(network===null)throw Error('mất kết nối');
+  return network;
+ },{
+  async open(name){
+   assert.match(name,/^hyjobs-public-style-/);
+   return {
+    async put(req,value){saved.set(req.url,value)},
+    async match(req){return saved.get(req.url)},
+   };
+  },
+ });
+ await dispatch(request);
+ assert.equal(saved.get(request.url),'css-mẫu');
+ for(const patch of [{redirected:true},{type:'opaque'},{ok:false}]){
+  let cloned=0;
+  network={ok:true,type:'basic',redirected:false,...patch,clone(){cloned++;return 'css-không-hợp-lệ'}};
+  assert.equal(await dispatch(request),network);
+  assert.equal(cloned,0);
+  assert.equal(saved.get(request.url),'css-mẫu');
+ }
+ network=null;
+ assert.equal(await dispatch(request),'css-mẫu');
 });
