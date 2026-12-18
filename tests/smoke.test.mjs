@@ -671,3 +671,28 @@ test('lịch sử ứng tuyển có tên truy cập, tiêu đề cột và trạ
   }
  }
 });
+
+
+test('Phiên cũ không ghi đè hồ sơ khi truy vấn trả về đảo thứ tự', async()=>{
+ const source=read('src/app.js');
+ const start=source.indexOf('async function session(){');
+ const end=source.indexOf('let navigationGeneration=',start);
+ assert.ok(start>=0&&end>start);
+ let resolveOld, signalOld;
+ const oldProfile=new Promise(resolve=>{resolveOld=resolve});
+ const started=new Promise(resolve=>{signalOld=resolve});
+ let calls=0, syncs=0;
+ const db={auth:{getUser:async()=>({data:{user:{id:++calls===1?'old':'new'}}})},
+ from:()=>({select:()=>({eq:(_key,id)=>({single:()=>{if(id==='old'){signalOld();return oldProfile}return Promise.resolve({id})}})})})};
+ const nodes={'#accountLink':{},'#logoutBtn':{classList:{toggle(){}}}};
+ const harness=new Function('db','request','q','syncSavedAccount',
+  'let sessionGeneration=0,user=null,profile=null;'+source.slice(start,end)+';return {session,state:()=>({user,profile})};'
+ )(db,p=>p,key=>nodes[key],async()=>{syncs++});
+ const old=harness.session();
+ await started;
+ assert.equal(await harness.session(),true);
+ resolveOld({id:'old'});
+ assert.equal(await old,false);
+ assert.deepEqual(harness.state(),{user:{id:'new'},profile:{id:'new'}});
+ assert.equal(syncs,1);
+});
