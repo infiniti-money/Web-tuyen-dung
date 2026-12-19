@@ -1,0 +1,21 @@
+name: Kiểm giao diện sáng tối
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'src/theme.js'
+      - 'tests/theme.test.mjs'
+      - '.github/workflows/theme-qa.yml'
+permissions:
+  contents: read
+jobs:
+  theme:
+    name: Kiểm chế độ giao diện
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/theme.test.mjs
