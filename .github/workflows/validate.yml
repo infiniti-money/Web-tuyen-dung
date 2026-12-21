@@ -1,4 +1,4 @@
-name: Validate recruitment website
+name: Kiểm tra website tuyển dụng
 on:
   pull_request:
     branches: [main]
@@ -54,7 +54,7 @@ jobs:
           test -f dist/sw.js
           test ! -e dist/supabase
           test ! -e dist/.github
-      - name: Validate cron Worker bundle without deploying or accessing secrets
+      - name: Kiểm tra gói Worker theo lịch, không triển khai và không truy cập secrets
         working-directory: cloudflare/supabase-keepalive
         env:
           WRANGLER_SEND_METRICS: 'false'

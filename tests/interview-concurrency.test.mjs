@@ -4,17 +4,17 @@ import {readFileSync} from 'node:fs';
 
 const app=readFileSync('src/app.js','utf8');
 
-test('interview schedule update is optimistic and rejects stale revisions',()=>{
+test('Cập nhật lịch phỏng vấn theo optimistic locking và từ chối revision cũ',()=>{
  assert.ok(app.includes(".eq('application_id',form.dataset.interview).eq('revision',previous.revision)"));
  assert.ok(app.includes(".eq('application_id',row.application_id).eq('revision',row.revision)"));
 });
 
-test('interview response is bound to the schedule revision',()=>{
+test('Phản hồi phỏng vấn gắn với revision lịch',()=>{
  assert.ok(app.includes(".eq('application_id',row.application_id).eq('revision',row.revision)"));
  assert.ok(app.includes('revision:row.revision,response'));
 });
 
-test('interview UI abandons stale async work after account or route changes',()=>{
+test('Giao diện phỏng vấn hủy kết quả bất đồng bộ cũ khi đổi tài khoản hoặc tuyến',()=>{
  assert.ok(app.includes('const current=()=>generation===navigationGeneration&&user?.id===owner&&profile?.role===role&&anchor.isConnected'));
  assert.ok(app.includes('if(!current())return'));
  assert.ok(app.includes('if(cfg.interviews!==true)'));

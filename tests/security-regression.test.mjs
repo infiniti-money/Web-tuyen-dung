@@ -6,7 +6,7 @@ const sql=readFileSync('supabase/schema.sql','utf8');
 const app=readFileSync('src/app.js','utf8');
 const migration=readFileSync('supabase/migrations/20261221000200_p3_private_employer_applications.sql','utf8');
 
-test('RLS remains enabled for every private recruitment table',()=>{
+test('RLS vẫn bật trên mọi bảng tuyển dụng riêng tư',()=>{
  for(const table of ['profiles','companies','jobs','applications'])
   assert.ok(sql.includes('alter table public.'+table+' enable row level security'),table);
  assert.ok(sql.includes('candidate or admin view applications'));
@@ -18,28 +18,28 @@ test('RLS remains enabled for every private recruitment table',()=>{
  assert.ok(migration.includes('candidate_id=auth.uid() or app_private.is_admin()'));
 });
 
-test('employer applicant data is returned only by the scoped private function',()=>{
+test('Dữ liệu ứng viên của nhà tuyển dụng chỉ được trả về qua hàm riêng có phạm vi',()=>{
  assert.ok(sql.includes('where c.owner_id=auth.uid() and app_private.is_employer()'));
  assert.ok(sql.includes('revoke all on function app_private.employer_applications() from public,anon'));
  assert.ok(sql.includes('grant execute on function app_private.employer_applications() to authenticated'));
  assert.ok(sql.includes('revoke all on function public.employer_applications() from public,anon'));
 });
 
-test('role and application identity/content cannot be escalated by browser updates',()=>{
+test('Không thể nâng quyền hoặc sửa định danh, nội dung hồ sơ bằng cập nhật từ trình duyệt',()=>{
  assert.ok(sql.includes('if new.role is distinct from old.role then raise exception'));
  assert.ok(sql.includes('Application contents are immutable'));
  assert.ok(sql.includes('Application status belongs to employer'));
  assert.ok(sql.includes('grant update(full_name,phone) on public.profiles to authenticated'));
 });
 
-test('CV storage is private, applicant-owned and PDF-scoped',()=>{
+test('Kho CV ở chế độ riêng tư, thuộc ứng viên và chỉ nhận PDF',()=>{
  assert.ok(sql.includes("values('candidate-cvs','candidate-cvs',false"));
  assert.ok(sql.includes('candidate uploads own pdf'));
  assert.ok(sql.includes("split_part(new.cv_path,'/',1) <> new.candidate_id::text"));
  assert.ok(sql.includes("lower(right(new.cv_path,4)) <> '.pdf'"));
 });
 
-test('interview writes use revision compare-and-swap and account-bound UI state',()=>{
+test('Ghi lịch phỏng vấn dùng revision compare-and-swap và trạng thái giao diện gắn với tài khoản',()=>{
  assert.ok(app.includes(".eq('revision',previous.revision)"));
  assert.ok(app.includes(".eq('revision',row.revision)"));
  assert.ok(app.includes('const current=()=>user?.id===owner'));
