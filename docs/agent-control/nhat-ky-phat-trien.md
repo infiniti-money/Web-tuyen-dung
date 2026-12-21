@@ -14,3 +14,9 @@
 - Rủi ro/chưa kiểm thử: chưa kiểm tra truy vấn thứ hai (saved_jobs), nhánh upsert bookmark ngoại tuyến, điều hướng chồng lấn, vai trò employer/admin và lỗi mạng. Guard giao diện không thể hủy RPC đã gửi.
 - Rollback: revert commit `cfa49dab00b2561408b453ac5731dbcc02807382` trên nhánh PR #51; không cần migration.
 - Việc tiếp theo: chờ CI đúng SHA; sửa test nếu CI phát hiện lỗi; mở rộng fixture đổi user A→B và logout giữa hai truy vấn; tiếp tục PR #46/#49 và các mục P1–P8 độc lập.
+
+
+## 21/12/2026 18:06 GMT+7 — Xác minh và hiệu chỉnh cây Git
+- Trong quá trình tạo commit qua Git Data API, cây đầu tiên được tạo thiếu base tree. Đã phát hiện ngay khi kiểm tra tree, không để PR giữ trạng thái thiếu tệp; tạo commit sửa nối tiếp trên head hiện tại, dùng tree gốc của SHA `611954e0394f58bf9fd7958e9ebc65d1f2caa87c` làm base và giữ toàn bộ tệp hiện hữu.
+- SHA cuối hiện tại: `94aaf970a39d5e1b57c2df67620ddabf501a7670`; tree `4ffd18aa3f96779152e1714055faf597eb921517`, kiểm tra recursive: 137 mục, có `src/app.js`, test mới và hai tài liệu. Không force push; cập nhật ref fast-forward có expected SHA.
+- Các commit trung gian vẫn nằm trong lịch sử nhánh; commit hiệu chỉnh khôi phục nội dung đầy đủ. CI chưa có run cho SHA cuối. Không merge/deploy.
