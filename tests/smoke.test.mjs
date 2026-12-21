@@ -616,3 +616,20 @@ test('P3: RLS và quyền hồ sơ được giới hạn ở cơ sở dữ liệ
  assert.ok(sql.includes('grant update(full_name,phone) on public.profiles to authenticated'));
  assert.ok(sql.includes('guard_profile_role'));
 });
+
+
+test('P2: tìm kiếm loại bỏ bộ lọc ngoài danh sách và giới hạn chuỗi đầu vào',async()=>{
+ const {searchJobsOnServer}=await import('../src/marketplace.js');
+ let args;
+ const db={rpc(name,value){assert.equal(name,'search_public_jobs_v2');args=value;return {total:0,publicTotal:0,items:[],locations:[],industries:[]}}};
+ await searchJobsOnServer(db,async value=>value,{
+  keyword:'  '+ 'k'.repeat(120),location:'l'.repeat(120),industry:'i'.repeat(120),salary:'__proto__',sort:'delete all'
+ },'3.8',{id:'not-a-uuid'});
+ assert.equal(args.p_keyword.length,90);
+ assert.equal(args.p_location.length,80);
+ assert.equal(args.p_industry.length,80);
+ assert.equal(args.p_salary,'');
+ assert.equal(args.p_sort,'newest');
+ assert.equal(args.p_page,3);
+ assert.equal(args.p_company,null);
+});
