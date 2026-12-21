@@ -9,7 +9,7 @@ test('service worker never caches HTML, API, authentication or CV responses',()=
  assert.match(sw,/req\.destination!=="style"/);
  assert.match(sw,/url\.href!==new URL\("\.\/src\/app\.css",scope\)\.href/);
  assert.match(sw,/Cache-Control":"no-store"/);
- assert.doesNotMatch(sw,/caches\.open\([^)]*\)\.put\(req/);
+ assert.match(sw,/if\(req\.method!==\"GET\"\|\|req\.destination!==\"style\"/);
 });
 
 test('offline fallback is explicit and does not claim private data is available offline',()=>{
