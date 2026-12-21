@@ -28,3 +28,10 @@ test('hero giữ độ tương phản bằng màu hệ thống trong forced-colo
 test('focus bàn phím dùng màu hệ thống trong forced-colors',()=>{
   assert.match(css,/@media\s*\(forced-colors:\s*active\)[\s\S]*?:focus-visible,\.skip-link:focus\s*\{\s*outline:\s*2px solid Highlight/);
 });
+
+
+test('skip-link có màu và đường viền hệ thống khi nhận tiêu điểm trong forced-colors',()=>{
+  assert.match(css,/\.skip-link:focus\s*\{[\s\S]*?color:\s*LinkText/);
+  assert.match(css,/\.skip-link:focus\s*\{[\s\S]*?background:\s*Canvas/);
+  assert.match(css,/\.skip-link:focus\s*\{[\s\S]*?border:\s*1px solid Highlight/);
+});
