@@ -24,3 +24,7 @@ test('hero giữ độ tương phản bằng màu hệ thống trong forced-colo
   assert.match(css,/\.company-profile-hero[\s\S]*?background:\s*Canvas/);
   assert.match(css,/\.hero-count\s+b[\s\S]*?border-color:\s*CanvasText/);
 });
+
+test('focus bàn phím dùng màu hệ thống trong forced-colors',()=>{
+  assert.match(css,/@media\s*\(forced-colors:\s*active\)[\s\S]*?:focus-visible,\.skip-link:focus\s*\{\s*outline:\s*2px solid Highlight/);
+});
