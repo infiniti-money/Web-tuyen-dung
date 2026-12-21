@@ -61,3 +61,8 @@ Ba workflow lỗi: kiểm tra tĩnh nhận diện từ khóa trong chú thích, 
 - Nhánh `feat/p1-forced-colors-accessibility-20261221` bổ sung stylesheet dùng system colors trong `@media (forced-colors: active)`, bảo toàn focus bàn phím và các thành phần tương tác.
 - Có test riêng và thêm vào workflow validate; chưa công nhận đạt cho đến khi CI đúng SHA thành công. Chưa xác minh thiết bị Windows High Contrast/NVDA/VoiceOver; không thay đổi production.
 - Rollback bằng revert PR hoặc gỡ stylesheet và mục đóng gói tương ứng.
+
+## 21/12/2026 — P1 forced-colors: cập nhật smoke test
+- Cập nhật kỳ vọng danh sách `dist/src` trong `tests/smoke.test.mjs` để bao gồm `accessibility-forced-colors.css`; tránh regression giả do danh sách build chính xác chưa được cập nhật.
+- SHA mới trên nhánh PR #55: `7aa5b7e199d1ff6f505e192b369769f5449f9a42`. Workflow runs và combined status chưa trả kết quả; chưa xác nhận CI.
+- Tiếp theo: kiểm tra CI đúng SHA, trình duyệt forced-colors và mergeability; chưa merge/production.
