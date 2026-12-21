@@ -14,3 +14,6 @@ test('các điều khiển biểu mẫu giữ nhận diện trong forced-colors'
 test('chuyển động của vùng nội dung chính được tắt khi người dùng giảm chuyển động',()=>{
   assert.match(css,/@media\s*\(prefers-reduced-motion:\s*reduce\)[\s\S]*?#root\s*\{\s*animation:\s*none/);
 });
+
+test('liên kết giữ màu hệ thống trong chế độ tương phản cưỡng bức',()=>{assert.match(css,/a\s*\{\s*color:\s*LinkText\s*;/);});
+test('nút dùng màu nền hệ thống trong chế độ tương phản cưỡng bức',()=>{assert.match(css,/button,\s*\.button\s*\{\s*color:\s*ButtonText\s*;\s*background:\s*ButtonFace\s*;/);});
