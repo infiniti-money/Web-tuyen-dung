@@ -77,3 +77,24 @@ test('manifest sao lưu bị thay bằng liên kết tượng trưng bị từ c
     await rm(f.root, { recursive: true, force: true });
   }
 });
+
+test('từ chối manifest có đường dẫn thoát thư mục hoặc mục trùng lặp', async () => {
+  const f = await fixture();
+  try {
+    await backupDirectory(f.source, f.backup);
+    const manifestPath = join(f.backup, 'manifest.json');
+    const metadata = JSON.parse(await readFile(manifestPath, 'utf8'));
+    metadata.files[0].path = '../ngoai-thu-muc/cv.pdf';
+    await writeFile(manifestPath, JSON.stringify(metadata));
+    await assert.rejects(verifyBackup(f.backup), /Mục manifest sao lưu không hợp lệ/);
+    await assert.rejects(restoreDirectory(f.backup, f.restored), /Mục manifest sao lưu không hợp lệ/);
+    assert.equal(await import('node:fs/promises').then(fs => fs.stat(f.restored).then(() => true).catch(() => false)), false);
+
+    metadata.files[0].path = 'candidate-a/cv.pdf';
+    metadata.files.push({ ...metadata.files[0] });
+    await writeFile(manifestPath, JSON.stringify(metadata));
+    await assert.rejects(verifyBackup(f.backup), /Mục manifest sao lưu không hợp lệ/);
+  } finally {
+    await rm(f.root, { recursive: true, force: true });
+  }
+});
