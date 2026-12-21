@@ -55,3 +55,14 @@ PR #44 đã merge tại 66eacaa846a82c249e574d75300b63d5b2cb3f91 sau 4 workflow 
 
 ## 03/12/2026 — Sửa CI PR #45
 Ba workflow lỗi: kiểm tra tĩnh nhận diện từ khóa trong chú thích, kiểm thử in CV không hiển thị do selector ẩn wrapper. Sửa chú thích và selector in, giữ nguyên kiểm thử bảo mật và trình duyệt. Chờ CI trên SHA mới; không đổi production.
+
+
+## 21/12/2026 — 22:57 GMT+7 — Đối chiếu main và bàn giao
+
+- Main hiện tại: `27677045c2a8775a867c25b7fce7e1a135dee02f`; đã chứa các thay đổi P3 bảo vệ hồ sơ/CV và P4 lịch phỏng vấn/xung đột revision qua các PR gần nhất.
+- CI đúng SHA main: Validate recruitment website run `50840005838` success; Validate and deploy Hưng Yên Jobs to GitHub Pages run `50840006047` success. Không suy diễn đây là nghiệm thu toàn bộ P0–P8 hoặc thiết bị thật.
+- PR #46: Draft, base cũ, API báo không mergeable; ưu tiên xử lý xung đột và cập nhật base trước khi xét.
+- PR #49, #52, #56: còn mở Draft; base của #49 và #56 đang cũ so với main. #52 cần xác minh CI đúng head và kiểm thử PWA trên trình duyệt.
+- PR #51 đã merge vào `integration/p0-p8-20261221`, không phải main; không tính là đã tích hợp production.
+- Chưa có bằng chứng nghiệm thu Supabase Storage staging/RPO/RTO, benchmark EXPLAIN ANALYZE/P50/P95, screen reader/thiết bị thật và toàn bộ required checks.
+- Nhật ký chi tiết được nối tại `docs/agent-control/nhat-ky-phat-trien.md`. Nhánh tài liệu riêng để tránh push main kích hoạt Pages; chưa merge hoặc phát hành.
