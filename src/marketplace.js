@@ -228,7 +228,15 @@ export function createMarketplace({db,root,request,e,heading,onApply,onMessage=(
     root.querySelector('#detailApply').onclick=()=>onApply(job.id);
     bindApply();
   }
-  function safeWebsite(value){try{const url=new URL(value);return url.protocol==='https:'&&url.hostname.includes('.')?url.href:null}catch{return null}}
+  function safeWebsite(value){
+    if(typeof value!=='string'||!value.trim()||value.length>2048)return null;
+    try{
+      const url=new URL(value.trim());
+      if(url.protocol!=='https:'||!url.hostname.includes('.')||url.username||url.password)return null;
+      if(!/^[a-z0-9.-]+$/i.test(url.hostname)||url.hostname.startsWith('.')||url.hostname.endsWith('.')||url.hostname.includes('..'))return null;
+      return url.href;
+    }catch{return null}
+  }
   async function companyProfile(id){
     if(!uuid.test(id)){root.innerHTML=empty('Đường dẫn doanh nghiệp không hợp lệ');return}
     const company=await request(db.from('companies').select('id,name,description,location,status,industry,company_size,founded_year,website,benefits')
