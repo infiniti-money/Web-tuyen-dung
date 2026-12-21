@@ -33,6 +33,7 @@ jobs:
           node --test tests/cloudflare-keepalive.test.mjs
           node --test tests/notification-security.test.mjs
           node --test tests/query-indexes.test.mjs
+          node --test tests/security-regression.test.mjs
           node scripts/build-pages.mjs
           test -f dist/index.html
           test -f dist/app.html
