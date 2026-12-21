@@ -231,3 +231,12 @@
 - Rủi ro: assertion tĩnh xác nhận token CSS, không thay thế kiểm thử trình duyệt/trợ năng thực tế.
 - Rollback: revert commit kiểm thử và commit tài liệu trên nhánh PR #65; không cần migration.
 - Việc tiếp theo: xác minh head SHA và workflow runs mới; nếu CI lỗi, đọc log job và sửa assertion; tiếp tục P0 backup/restore Supabase Storage staging, P2/P3/P4 và các gate P5–P8.
+
+
+## 22/12/2026 04:02 GMT+7 — Xác minh sau commit P1
+
+- PR #65 head SHA sau ba commit nội dung/tài liệu: f4947a009215a3cf5fed4c7ca04523d68847e3a6; workflow_runs truy vấn theo event pull_request trả về danh sách rỗng, do đó CI của SHA này chưa có bằng chứng.
+- PR #65 metadata hiện báo mergeable=false, draft=true, open. Chưa xác định nguyên nhân conflict từ metadata; không merge, không rebase/force-push và không thay base.
+- Main hiện hành được xác định qua base SHA của PR #66: 27677045c2a8775a867c25b7fce7e1a135dee02f. PR #65 vẫn khai báo base_sha b22710116ab8875b82ea11f90e8b1d2bdc4d80f7. Compare cho thấy main có hai commit mới so với base PR cũ; cần đồng bộ an toàn sau khi đọc diff/conflict cụ thể.
+- SHA 14f2b138fa6595614cea6715504a8ec7d743d92e có 5 workflow pull_request completed/success; không áp dụng kết quả này cho head mới f4947a00.
+- Rollback các thay đổi P1: revert commit kiểm thử, roadmap và nhật ký trên nhánh PR #65; không cần migration.
