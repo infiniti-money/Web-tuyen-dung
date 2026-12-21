@@ -29,7 +29,7 @@ test('production artifact excludes source, database and workflow files',()=>{
  execFileSync('node',['scripts/build-pages.mjs'],{stdio:'pipe'});
  const top=readdirSync('dist').sort();
  assert.deepEqual(top,['.nojekyll','app.html','config.google.js','config.notifications.js','config.public.js','config.turnstile.js','index.html','manifest.webmanifest','src','sw.js']);
- assert.deepEqual(readdirSync('dist/src'),['account-features.js','app.css','app.js','bookmarks.js','google-auth.js','marketplace.js','pdf-safety.js','privacy-rights.js','profile-contact.js','push-notifications.js','theme.js','turnstile-auth.js']);
+ assert.deepEqual(readdirSync('dist/src'),['accessibility-forced-colors.css','account-features.js','app.css','app.js','bookmarks.js','google-auth.js','marketplace.js','pdf-safety.js','privacy-rights.js','profile-contact.js','push-notifications.js','theme.js','turnstile-auth.js']);
  assert.ok(!existsSync('dist/supabase/schema.sql'));
 });
 
@@ -556,4 +556,18 @@ test('new abuse controls are staging-only and do not publish signals',()=>{
 test('review center requires admin and explicit feature flag',()=>{
  const a=read('src/app.js').split('async function adminReview()')[1].split('async function admin()')[0];
  assert.match(a,/profile\?\.role!=='admin'/);assert.match(a,/cfg\.reviewSignals!==true/);assert.match(a,/rpc\('admin_job_review_signals'/);assert.doesNotMatch(a,/\.insert\(|\.update\(|\.delete\(/);
+});
+
+test('forced-colors stylesheet is loaded, packaged and keeps keyboard focus visible',()=>{
+ const shell=read('app.html'),build=read('scripts/build-pages.mjs');
+ const css=read('src/accessibility-forced-colors.css');
+ assert.match(shell,/\.\/src\/accessibility-forced-colors\.css/);
+ assert.match(build,/'src\/accessibility-forced-colors\.css'/);
+ assert.match(css,/@media\s*\(forced-colors:\s*active\)/);
+ for(const token of ['Canvas','CanvasText','LinkText','ButtonFace','ButtonText','Field','FieldText','Highlight'])
+  assert.ok(css.includes(token),'Thiếu màu hệ thống '+token);
+ assert.match(css,/:focus-visible/);
+ assert.match(css,/outline-offset:\s*3px/);
+ assert.match(css,/box-shadow:\s*none/);
+ assert.doesNotMatch(css,/#[0-9a-f]{3,8}\b/i);
 });
