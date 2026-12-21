@@ -144,3 +144,12 @@ Head khi đó `94aaf970a39d5e1b57c2df67620ddabf501a7670`; đã xác minh cây Gi
 - Giới hạn: chưa chạy Windows High Contrast, trình đọc màn hình hoặc thiết bị thật; không ghi dữ liệu production.
 - Rollback: revert commit `c0c3c494a25974e849f57c45de5a0990e9912b3f` trên nhánh PR #65.
 - Việc tiếp theo: kiểm tra workflow đúng SHA; nếu có lỗi, đọc log job và sửa test/selector tương ứng; tiếp tục kiểm tra iOS/WebKit và P0 CV.
+
+
+## 22/12/2026 04:02 GMT+7 — P1 bổ sung hồi quy forced-colors
+
+- Bổ sung hai kiểm thử xác nhận liên kết dùng LinkText và nút dùng ButtonText/ButtonFace khi hệ điều hành bật chế độ tương phản cưỡng bức.
+- Thay đổi chỉ mở rộng kiểm thử CSS hiện hữu, không thay đổi giao diện runtime, API hoặc dữ liệu.
+- CI trước lượt: 5 workflow completed/success trên SHA 14f2b138fa6595614cea6715504a8ec7d743d92e; kết quả này không áp dụng cho commit mới.
+- Chưa chạy Node cục bộ, chưa có CI đúng SHA mới và chưa kiểm thử Windows High Contrast/NVDA/VoiceOver thật.
+- Rollback: revert commit kiểm thử; không cần migration.
