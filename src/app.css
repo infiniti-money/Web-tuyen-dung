@@ -647,3 +647,34 @@ html[data-theme="dark"]{--glass-elevation:0 12px 32px #0005;--glass-focus:#8ed6f
     transition-duration: .01ms !important;
   }
 }
+
+
+/* P1 — Tôn trọng thiết lập trợ năng của hệ điều hành. */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media (forced-colors: active) {
+  :focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 3px;
+  }
+  .site-header, .panel, .job, .stat-card, .workspace-hero,
+  button, .button, .nav-link, .badge {
+    forced-color-adjust: auto;
+    border: 1px solid CanvasText;
+  }
+  a { color: LinkText; }
+  button, .button {
+    color: ButtonText;
+    background: ButtonFace;
+    box-shadow: none;
+  }
+  button:disabled { color: GrayText; }
+}
