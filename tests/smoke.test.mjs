@@ -696,3 +696,27 @@ test('Phiên cũ không ghi đè hồ sơ khi truy vấn trả về đảo thứ
  assert.deepEqual(harness.state(),{user:{id:'new'},profile:{id:'new'}});
  assert.equal(syncs,1);
 });
+
+
+test('đồng bộ lại tài khoản A khi chuyển A sang B rồi quay lại A',async()=>{
+ const source=read('src/app.js');
+ const start=source.indexOf('let syncedAccount=null;');
+ const end=source.indexOf('function note(',start);
+ assert.ok(start>=0&&end>start);
+ let resolveB,startedB;
+ const pendingB=new Promise(resolve=>{resolveB=resolve});
+ const started=new Promise(resolve=>{startedB=resolve});
+ const reads=[],views=[];
+ const db={from(table){assert.equal(table,'saved_jobs');return {
+  select(){return this},eq(key,id){assert.equal(key,'user_id');this.owner=id;return this},
+  order(){return this},limit(){reads.push(this.owner);if(this.owner==='B'){startedB();return pendingB}return Promise.resolve([{job_id:'job-A'}])}
+ }}};
+ const marketplace={setCloudSaved(owner,ids){views.push([owner,ids])},bookmarks:{all:()=>[],clear(){}}};
+ const h=new Function('db','request','marketplace','let user={id:"A"};'+source.slice(start,end)+';return {run:syncSavedAccount,switchTo(id){user={id}}};')(db,p=>p,marketplace);
+ await h.run();
+ h.switchTo('B');const old=h.run();await started;
+ h.switchTo('A');await h.run();
+ resolveB([{job_id:'job-B'}]);await old;
+ assert.deepEqual(reads,['A','B','A']);
+ assert.deepEqual(views.at(-1),['A',['job-A']]);
+});
