@@ -557,3 +557,13 @@ test('review center requires admin and explicit feature flag',()=>{
  const a=read('src/app.js').split('async function adminReview()')[1].split('async function admin()')[0];
  assert.match(a,/profile\?\.role!=='admin'/);assert.match(a,/cfg\.reviewSignals!==true/);assert.match(a,/rpc\('admin_job_review_signals'/);assert.doesNotMatch(a,/\.insert\(|\.update\(|\.delete\(/);
 });
+
+test('giao diện tôn trọng forced-colors và giảm chuyển động toàn cục',()=>{
+ const css=read('src/app.css');
+ assert.match(css,/@media\s*\(forced-colors:\s*active\)/);
+ assert.match(css,/CanvasText/);
+ assert.match(css,/Highlight/);
+ assert.match(css,/@media\s*\(prefers-reduced-motion:\s*reduce\)/);
+ assert.match(css,/animation-duration:\s*\.01ms\s*!important/);
+ assert.match(css,/transition-duration:\s*\.01ms\s*!important/);
+});
