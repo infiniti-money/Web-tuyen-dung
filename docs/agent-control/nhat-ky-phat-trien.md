@@ -101,3 +101,29 @@
 - **Rủi ro/chưa kiểm thử:** chưa tích hợp tổ hợp P1–P8; chưa benchmark P50/P95/EXPLAIN ANALYZE trên staging; chưa diễn tập Supabase Storage restore; chưa kiểm thử Safari/iOS thực; chưa kiểm tra thông báo thật; chưa nghiệm thu production hoặc rollback production.
 - **Rollback:** revert commit tích hợp trên nhánh `integration/p0-p8-20261221`; không cần migration. Main và production không bị thay đổi.
 - **Việc tiếp theo:** xác minh CI đúng SHA #65; tích hợp tuần tự các nhánh P1–P8 vào nhánh tích hợp, xử lý xung đột theo từng tệp và chạy lại toàn bộ CI trên cùng SHA; hoàn thiện backup/restore Storage staging và benchmark trước khi xem xét release.
+
+
+## 21/12/2026 23:00 GMT+7 — Tích hợp P0–P8 và nghiệm thu CI trên SHA thống nhất
+
+- **Vai trò logic thực sự tham gia:** A01 điều phối; A02 roadmap; A03 kiến trúc; A07 giao diện; A11 CV; A12 phiên/tài khoản; A13 dữ liệu; A14 bảo mật; A16 lịch phỏng vấn; A17 quyền riêng tư; A19 kiểm thử; A20 browser QA; A21 CI/CD; A22 GitHub/tích hợp; A24 tài liệu. Đây là phân vai logic của một lượt làm việc, không phải 24 tiến trình độc lập.
+- **Mục tiêu:** tích hợp mã P0–P8 trên nhánh không kích hoạt production, xử lý lỗi từ CI, kiểm thử trên PostgreSQL dùng dữ liệu tổng hợp và giữ lịch sử nối tiếp.
+- **Main:** SHA ban đầu `2072ce5fc0a9fed815c2d3a711a1176e665cd936`; main hiện tại `27677045c2a8775a867c25b7fce7e1a135dee02f`. Main tiến lên qua các PR #59, #60, #61 trong lúc triển khai; lượt này không ghi trực tiếp vào main. Các commit main mới được nối vào nhánh tích hợp bằng merge commit không force push.
+- **Nhánh tích hợp:** `integration/p0-p8-20261221`; SHA mã trước ghi nhật ký `2be7ff675a6fdf61acf6cb240189dbad7c7cc078`. PR #65 Draft, base main SHA `27677045c2a8775a867c25b7fce7e1a135dee02f`, head SHA mã nêu trên. PR có 27 tệp thay đổi, 1.124 dòng thêm và 129 dòng xóa tại thời điểm đọc.
+- **Tích hợp P0:** PR #51 được squash-merge vào nhánh tích hợp tại `2c3b81f0bbc008a79382453b81e95376dbae718d`; giữ cơ chế generation/session chống kết quả bất đồng bộ cũ. Bổ sung công cụ backup, manifest SHA-256, verify và restore cho thư mục CV đã xuất/cô lập.
+- **P1:** áp dụng Liquid Glass, tương phản hệ thống, reduced-motion và focus-visible; thêm kiểm thử CSS.
+- **P2:** migration chỉ mục tìm kiếm/dashboard/lịch; staging chạy 100.000 hồ sơ tổng hợp, 4 client/12 request, A/B baseline/candidate và kiểm tra dữ liệu kết quả.
+- **P3:** migration RLS giới hạn SELECT hồ sơ trực tiếp cho ứng viên/quản trị; nhà tuyển dụng dùng RPC thu hẹp dữ liệu; mở CV theo danh sách hồ sơ được phép và signed URL ngắn hạn. Sửa fixture để kiểm tra chính sách sau migration.
+- **P4:** module xác thực lịch, giới hạn thời lượng, revision compare-and-swap, xử lý xung đột; helper SECURITY DEFINER trong SQL staging cho phép xác minh quan hệ nhà tuyển dụng mà không mở SELECT trực tiếp bảng ứng tuyển.
+- **P5:** tăng cường xác thực PDF và kiểm thử hồi quy.
+- **P6:** xuất CSV có quote/escape và trung hòa tiền tố công thức bảng tính.
+- **P7:** cô lập đăng ký Web Push theo chủ sở hữu endpoint; kiểm tra Service Worker không cache HTML/API/xác thực/CV riêng tư.
+- **P8:** release manifest, allowlist artifact Pages; staging PostgreSQL backup/restore, fingerprint dữ liệu và kiểm tra quyền sau phục hồi.
+- **Các tệp trọng tâm:** `.github/workflows/validate.yml`, `.github/workflows/staging-sql-qa.yml`, `docs/CV-BACKUP-RESTORE.md`, `docs/sql/application-interviews-staging.sql`, `scripts/build-pages.mjs`, `scripts/cv-storage-backup.mjs`, `scripts/cv-storage-manifest.mjs`, `scripts/verify-pages-artifact.mjs`, `src/app.css`, `src/app.js`, `src/pdf-safety.js`, `src/push-notifications.js`, `src/report-export.js`, `supabase/schema.sql`, hai migration P2/P3 và các test P0–P8/staging.
+- **CI đúng SHA mã `2be7ff675a6fdf61acf6cb240189dbad7c7cc078`: 5/5 workflow hoàn tất success.** Validate recruitment run `50840377664`; PostgreSQL staging run `50840376903`; Browser QA run `50840376828`; Agent configuration run `50840376806`; Pages validation run `50840376780`. Check `test`, `validate`, `postgres`, `agent-config`, Playwright mobile QA đều success. Job deploy và Supabase Preview bị skipped theo cấu hình PR; không xem là deploy production.
+- **Kết quả staging:** migration P2/P3 và các ca RLS lịch phỏng vấn chạy qua; backup/restore cơ sở dữ liệu tổng hợp, fingerprint và quyền sau restore PASS; benchmark 100.000 bản ghi PASS; tải đồng thời PASS; A/B search PASS; kiểm soát lạm dụng/spam PASS. Artifact benchmark được cấu hình lưu 7 ngày. Không ghi dữ liệu thật.
+- **Browser QA:** Playwright mobile branch preview với moderation giả lập PASS; không gửi email, Web Push hoặc thông báo thật.
+- **Lỗi đã sửa từ log gốc:** regex URL trong build Pages bị escape thừa; smoke test CV còn khớp selector cũ; test lịch yêu cầu sai biểu thức current(); fixture PostgreSQL thiếu created_at; helper employer SECURITY DEFINER ban đầu được khai báo sau policy nên không tồn tại tại thời điểm tạo policy. Tất cả được sửa và chạy lại trên SHA thống nhất nêu trên.
+- **Giới hạn:** backup CV hiện chỉ làm việc với thư mục đã xuất/cô lập, chưa backup trực tiếp Supabase Storage và chưa có lịch tự động; staging dùng PostgreSQL disposable, không phải Supabase production; chưa diễn tập rollback production; chưa kiểm thử iPhone/iOS Safari thực và VoiceOver; chưa bật thông báo thật; chưa release.
+- **Quyết định:** giữ PR #65 Draft dù 5/5 workflow thành công; không merge main vì main tự triển khai production. Không chạy migration production, không ghi PII, không thay secrets, không bật dịch vụ trả phí.
+- **Rollback:** revert các commit trên nhánh `integration/p0-p8-20261221`; không cần thay đổi dữ liệu production. Không rollback bằng cách mở rộng lại quyền SELECT hồ sơ.
+- **Việc tiếp theo:** nghiệm thu thủ công iOS/Safari/VoiceOver; diễn tập backup/restore CV trên Supabase staging có dữ liệu giả; xác minh RPO/RTO; review thay đổi PR #65; chỉ xem xét phát hành khi có bằng chứng đầy đủ và kế hoạch rollback được duyệt.

@@ -89,3 +89,22 @@ Head khi đó `94aaf970a39d5e1b57c2df67620ddabf501a7670`; đã xác minh cây Gi
 - [ ] P6 dashboard: PR #63 có bảo vệ CSV Formula Injection; cần kiểm thử số liệu, bộ lọc và phân quyền báo cáo.
 - [ ] P7/P8: PR #64 có cô lập Web Push và kiểm định artifact; cần xác minh PWA trên iOS và diễn tập rollback.
 - PR #65 là nhánh tích hợp an toàn; CI tại SHA `925d97936dce9d86527cc6e2261cf146e879214e` đang chờ, không phát hành.
+
+
+## 21/12/2026 23:00 GMT+7 — Cập nhật bằng chứng tích hợp P0–P8
+
+- [x] P0: đồng bộ phiên có kiểm soát generation; test đổi tài khoản A→B→A và truy vấn cũ. Backup/verify/restore CV thư mục đã xuất có manifest SHA-256.
+- [ ] P0: backup trực tiếp Supabase Storage, lịch tự động và RPO/RTO còn mở.
+- [x] P1: Liquid Glass, forced-colors, reduced-motion, focus-visible; Browser QA mobile PASS.
+- [x] P2: migration chỉ mục; PostgreSQL staging 100.000 bản ghi, tải 4 client/12 request và A/B baseline/candidate PASS.
+- [ ] P2: cần đối chiếu benchmark với dữ liệu staging đại diện production và lưu ngưỡng P95 mục tiêu.
+- [x] P3: RLS hồ sơ, RPC thu hẹp dữ liệu, signed URL CV; PostgreSQL staging policy và abuse controls PASS.
+- [ ] P3: chưa chạy migration trên production; giữ nguyên quyền bảo vệ cho tới khi nghiệm thu vận hành.
+- [x] P4: lịch phỏng vấn, revision compare-and-swap, xử lý xung đột; SQL staging kiểm tra quyền nhà tuyển dụng sau khi hạn chế SELECT trực tiếp PASS.
+- [x] P5: xác thực PDF và test; chức năng preview/restore cần nghiệm thu thao tác trên thiết bị thật.
+- [x] P6: CSV escape và chống Formula Injection; kiểm thử PASS.
+- [x] P7: quyền sở hữu Web Push, giới hạn cache Service Worker; test bảo mật và browser QA PASS.
+- [x] P8: release manifest và kiểm định allowlist; PostgreSQL fixture backup/restore, fingerprint và quyền sau restore PASS.
+- [ ] P8: chưa diễn tập rollback production; chưa triển khai production.
+- **Bằng chứng tổng hợp:** PR #65 Draft, SHA `2be7ff675a6fdf61acf6cb240189dbad7c7cc078`; 5/5 workflow áp dụng hoàn tất success. Job deploy và Supabase Preview skipped có chủ đích. Xem nhật ký phát triển để biết run ID và giới hạn.
+- **Bước tiếp theo:** kiểm thử iOS Safari/VoiceOver, backup/restore Supabase Storage staging, RPO/RTO và rà soát thủ công trước khi chuyển PR khỏi Draft.
