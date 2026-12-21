@@ -19,5 +19,5 @@ if(readFileSync('app.html','utf8').includes('src="./config.js"'))throw Error('ap
 if(!readFileSync('app.html','utf8').includes('src="./config.public.js"'))throw Error('app.html must load public config');
 if(!readFileSync('app.html','utf8').includes('href="./src/app.css"'))throw Error('app.html must load responsive stylesheet');
 writeFileSync(target+'/.nojekyll','');
-writeFileSync(target+'/release-manifest.json',JSON.stringify({commit:process.env.GITHUB_SHA||null,builtAt:new Date().toISOString(),assets:publicAssets},null,2)+'\\n');
+writeFileSync(target+'/release-manifest.json',JSON.stringify({commit:process.env.GITHUB_SHA||null,builtAt:new Date().toISOString(),assets:publicAssets},null,2));
 console.log('Built GitHub Pages site with only allowlisted public assets. No database migrations or private files published.');
