@@ -14,7 +14,7 @@ test('RLS remains enabled for every private recruitment table',()=>{
  assert.ok(sql.includes('where c.owner_id=auth.uid() and app_private.is_employer()'));
  assert.ok(sql.includes('returns table(id uuid, job_id uuid, full_name text, cover_letter text'));
  assert.ok(sql.includes('revoke all on function public.employer_applications() from public,anon'));
- assert.ok(migration.includes('drop policy if exists \\"candidate employer admin view applications\\"'));
+ assert.ok(migration.includes('drop policy if exists "candidate employer admin view applications"'));
  assert.ok(migration.includes('candidate_id=auth.uid() or app_private.is_admin()'));
 });
 
