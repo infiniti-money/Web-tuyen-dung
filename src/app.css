@@ -621,3 +621,32 @@ html[data-theme="dark"]{--glass-elevation:0 12px 32px #0005;--glass-focus:#8ed6f
 @media screen{.cv-preview-collapsed{display:none!important}}
 @media(max-width:700px){.cv-preview-pane #cvPreviewToggle{width:100%}}
 @media print{body.printing-cv #cvPreviewToggle{display:none!important}body.printing-cv .cv-preview-pane{display:block!important}body.printing-cv #cvPreview{display:block!important}}
+
+
+/* P1 — Hoàn thiện bề mặt Liquid Glass, trạng thái tương tác và bố cục thiết bị nhỏ. */
+:root{--glass-blur:16px;--glass-stroke:rgba(159,184,204,.42);--glass-shadow:0 18px 48px rgba(15,49,79,.09)}
+.site-header{background:rgba(250,253,255,.82);border-bottom-color:var(--glass-stroke);box-shadow:0 8px 28px rgba(15,49,79,.06)}
+@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+ .site-header{backdrop-filter:blur(var(--glass-blur)) saturate(1.25);-webkit-backdrop-filter:blur(var(--glass-blur)) saturate(1.25)}
+ .advanced-search,.panel.soft{background:rgba(255,255,255,.84);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+}
+.panel,.job,.stat-card{box-shadow:var(--glass-shadow);border-color:var(--glass-stroke)}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--glass-focus,#167aa5);outline-offset:3px}
+button,[role="button"],.button{min-height:44px}
+#alert{border:1px solid rgba(255,255,255,.24);box-shadow:0 18px 42px rgba(4,28,46,.28)}
+html[data-theme="dark"] .site-header{background:rgba(15,29,43,.86);border-color:var(--line)}
+html[data-theme="dark"] .panel.soft,html[data-theme="dark"] .advanced-search{background:rgba(24,45,64,.88)}
+html[data-theme="dark"] :is(.job-title a,.table-title,label,th){color:var(--heading)}
+html[data-theme="dark"] :is(.muted,.page-heading p,.job-description,.job-company,.small-note){color:#b7cbdc}
+@media(max-width:700px){
+ .header-inner{gap:8px}.primary-nav{padding-bottom:2px;scroll-snap-type:x proximity}
+ .nav-link{min-height:44px;flex:0 0 auto;scroll-snap-align:start}
+ .job-actions,.inline-actions{min-width:0}.inline-actions>*{min-height:44px}
+ .panel{padding:clamp(15px,4vw,20px)}
+}
+@media(prefers-reduced-motion:reduce){.site-header,.panel,.job,.stat-card{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}}
+@media(prefers-contrast:more){
+ :root{--glass-stroke:#526b7d;--glass-shadow:none}
+ .site-header,.panel,.job,.stat-card,.advanced-search{border:2px solid var(--glass-stroke)}
+ a,button{ text-decoration-thickness:2px }
+}
