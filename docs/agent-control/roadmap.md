@@ -89,3 +89,10 @@ Ba workflow lỗi: kiểm tra tĩnh nhận diện từ khóa trong chú thích, 
 - PR #46/#49/#51 vẫn mở dạng Draft. #46 có base SHA cũ `ad1b1a3181a8f5f67607c9e807c8a49da900e196`; cần đánh giá cập nhật base trước tích hợp. #49 và #51 đang dựa trên main SHA hiện tại.
 - Chưa đọc được branch protection qua GitHub App (403 Resource not accessible by integration); do đó chưa kết luận đầy đủ required checks. Không merge/phát hành.
 - Còn thiếu benchmark EXPLAIN ANALYZE/P50/P95 trên staging, kiểm toán RLS theo vai trò thực, backup/restore CV thật và RPO/RTO. Tiếp tục P0 #46/#51 và hoàn thiện P4–P8.
+
+
+## 21/12/2026 — 14:57 GMT+7 — Trạng thái xác minh mới nhất
+- PR #56 head `c6525a28dfbee36ed1a3a600fe059418c424bad6`, base main `2072ce5fc0a9fed815c2d3a711a1176e665cd936`; 5/5 workflow đúng SHA thành công (Browser QA, PostgreSQL staging QA, Validate, workflow Pages với job deploy bị skipped, Agent configuration).
+- PR #46/#49/#51/#56 vẫn mở dạng Draft; #46 còn base SHA cũ nên chưa tích hợp.
+- Main chưa thay đổi. Không có triển khai Pages từ PR #56 vì job deploy bị skipped. Không merge/phát hành trong lượt.
+- Còn chặn nghiệm thu: benchmark EXPLAIN ANALYZE/P50/P95, kiểm toán RLS theo vai trò staging, backup/restore CV và RPO/RTO, thiết bị thật và kiểm thử bảo mật độc lập. Tiếp tục P0 #46/#51 và P4–P8.
