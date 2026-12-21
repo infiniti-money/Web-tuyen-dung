@@ -64,3 +64,10 @@ Ba workflow lỗi: kiểm tra tĩnh nhận diện từ khóa trong chú thích, 
 - Workflow Pages: validate PASS, deploy SKIPPED do chạy trong PR; không tuyên bố đã phát hành.
 - PR #57 còn Draft; main không đổi. Chưa xác minh required checks từ branch protection.
 - Việc còn lại: kiểm thử Storage staging, snapshot/restore thật có phê duyệt, RPO/RTO; tiếp tục P0/P1–P8.
+
+
+## 21/12/2026 16:58 GMT+7 — Đối chiếu CI và PR
+- PR #57: SHA `1603a4584019c47a6d6ae4adbc15dc4d2f10e39c`; 4 workflow áp dụng đều PASS: Validate website, PostgreSQL staging fixture, agent configuration, Pages validation. Deploy Pages không chạy do sự kiện PR; không có phát hành.
+- PR #50: head `d18a231d73a580e0383884ca7a4c6f8db2a4c622`; 5 workflow PASS, gồm Browser QA và PostgreSQL staging. Lỗi trước đó ở SHA cũ `48ce517...` do kiểm thử mới tìm sai điểm neo hàm `note()`; không được quy kết lỗi đó cho head hiện tại.
+- PR #55: head `31caeb2513095b4a7c67dc3114fc6493cc82340b`; 5 workflow PASS, gồm Browser QA và PostgreSQL staging. Chưa kiểm thử Windows High Contrast/NVDA/VoiceOver trên thiết bị thật.
+- Tiếp tục P0–P8; chưa merge hoặc phát hành. Cần đối chiếu required checks với branch protection trước tích hợp.
