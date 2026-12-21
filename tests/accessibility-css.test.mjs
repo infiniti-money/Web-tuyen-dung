@@ -5,3 +5,12 @@ const css=readFileSync('src/app.css','utf8');
 test('giao diện hỗ trợ forced-colors',()=>{assert.match(css,/@media\s*\(forced-colors:\s*active\)/);assert.match(css,/forced-color-adjust:\s*auto/);assert.match(css,/CanvasText/);assert.match(css,/Highlight/);});
 test('giao diện tôn trọng giảm chuyển động',()=>{assert.match(css,/@media\s*\(prefers-reduced-motion:\s*reduce\)/);assert.match(css,/animation-duration:\s*\.01ms\s*!important/);assert.match(css,/transition-duration:\s*\.01ms\s*!important/);assert.match(css,/scroll-behavior:\s*auto\s*!important/);});
 test('điều hướng và nhập liệu có focus rõ ràng',()=>{assert.match(css,/:focus-visible/);assert.match(css,/outline-offset:\s*3px/);});
+test('các điều khiển biểu mẫu giữ nhận diện trong forced-colors',()=>{
+  const block=css.match(/@media\s*\(forced-colors:\s*active\)\s*\{([\s\S]*?)\n\}/g)?.join('\n') ?? '';
+  assert.match(block,/:is\(button,\.button,\.nav-link,input,select,textarea/);
+  assert.match(block,/ButtonText/);
+  assert.match(block,/CanvasText/);
+});
+test('chuyển động của vùng nội dung chính được tắt khi người dùng giảm chuyển động',()=>{
+  assert.match(css,/@media\s*\(prefers-reduced-motion:\s*reduce\)[\s\S]*?#root\s*\{\s*animation:\s*none/);
+});
