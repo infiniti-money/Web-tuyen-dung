@@ -67,3 +67,11 @@ Head khi đó `94aaf970a39d5e1b57c2df67620ddabf501a7670`; đã xác minh cây Gi
 - PR #46: base SHA cũ hơn main 2 commit nhưng compare cho thấy behind 0, GitHub trả mergeable true; không cần rebase/retarget chỉ vì base SHA cũ.
 - PR #57: GitHub hiện trả mergeable true; trạng thái false trước đó không còn tái hiện.
 - Chưa merge hoặc phát hành; không tác động production.
+
+
+## 21/12/2026 21:58 GMT+7 — Trạng thái P0–P8 sau đối chiếu
+
+- PR #51 tại SHA `cb530759351fd035cbb94d94064f5bffc792933a` có 5/5 workflow completed/success (Agent configuration, Pages validation, Validate, Browser QA, PostgreSQL staging); run ID được ghi trong `nhat-ky-phat-trien.md`. Kết quả chỉ xác nhận SHA này.
+- Nhật ký phát triển được nối tiếp trên nhánh PR #51. Commit cập nhật nhật ký: `d1feee333025bf4cfd28674eae29241b361584e1`; CI cho SHA nhật ký chưa có kết quả tại thời điểm ghi.
+- Giữ PR #51 Draft; không merge chỉ dựa trên CI xanh. PR #46 và #49 vẫn mở Draft; PR #46 có base SHA cũ, cần đối chiếu gate và CI trước tích hợp.
+- P1–P8 vẫn là backlog mở; chưa có bằng chứng mới để đánh dấu hoàn thành. Các gate dữ liệu thật, backup/restore Storage, RPO/RTO, kiểm thử thiết bị thật, CAPTCHA server-side và phát hành vẫn chưa đạt nghiệm thu.
