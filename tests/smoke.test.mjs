@@ -557,3 +557,19 @@ test('review center requires admin and explicit feature flag',()=>{
  const a=read('src/app.js').split('async function adminReview()')[1].split('async function admin()')[0];
  assert.match(a,/profile\?\.role!=='admin'/);assert.match(a,/cfg\.reviewSignals!==true/);assert.match(a,/rpc\('admin_job_review_signals'/);assert.doesNotMatch(a,/\.insert\(|\.update\(|\.delete\(/);
 });
+
+
+test('phân trang tìm kiếm máy chủ luôn nằm trong giới hạn và chuẩn hóa đầu vào',async()=>{
+ const {searchJobsOnServer}=await import('../src/marketplace.js');
+ const pages=[];
+ const db={rpc(name,args){assert.equal(name,'search_public_jobs_v2');pages.push(args);return {total:0,publicTotal:0,items:[],locations:[],industries:[]}}};
+ const filters={keyword:'x'.repeat(120),location:'Hưng Yên',industry:'Kế toán',salary:'10to15',sort:'newest'};
+ await searchJobsOnServer(db,async value=>value,filters,10001,'');
+ await searchJobsOnServer(db,async value=>value,filters,2.9,'');
+ await searchJobsOnServer(db,async value=>value,filters,Number.NaN,'');
+ assert.deepEqual(pages.map(value=>value.p_page),[10000,2,1]);
+ assert.ok(pages.every(value=>value.p_size===12));
+ assert.ok(pages.every(value=>value.p_keyword.length===90));
+ assert.ok(pages.every(value=>value.p_location==='Hưng Yên'&&value.p_industry==='Kế toán'));
+ assert.ok(pages.every(value=>value.p_salary==='10to15'&&value.p_sort==='newest'));
+});
