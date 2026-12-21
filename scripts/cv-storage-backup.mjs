@@ -139,7 +139,7 @@ function usage() {
     '  node scripts/cv-storage-backup.mjs verify <thu-muc-ban-sao>',
     '  node scripts/cv-storage-backup.mjs restore <thu-muc-ban-sao> <thu-muc-dich>',
     'Lệnh chỉ xử lý thư mục đã xuất/cô lập; không tự kết nối hoặc thay đổi Supabase Storage.'
-  ].join('\\n');
+  ].join(String.fromCharCode(10));
 }
 
 async function main(args) {
@@ -152,9 +152,9 @@ async function main(args) {
 
 if (process.argv[1] && resolve(process.argv[1]) === resolve(fileURLToPath(import.meta.url))) {
   main(process.argv.slice(2)).then(result => {
-    process.stdout.write(JSON.stringify(result, null, 2) + '\\n');
+    process.stdout.write(JSON.stringify(result, null, 2) + String.fromCharCode(10));
   }).catch(error => {
-    process.stderr.write(String(error.message || error) + '\\n');
+    process.stderr.write(String(error.message || error) + String.fromCharCode(10));
     process.exitCode = 1;
   });
 }
