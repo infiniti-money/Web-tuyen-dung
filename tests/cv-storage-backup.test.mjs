@@ -71,7 +71,7 @@ test('manifest sao lưu bị thay bằng liên kết tượng trưng bị từ c
   try {
     await backupDirectory(f.source, f.backup);
     await rm(join(f.backup, 'manifest.json'));
-    await symlink(join(f.source, 'candidate-a', 'cv.pdf'), join(f.backup, 'manifest.json'));
+    await symlink(process.platform === 'win32' ? f.source : join(f.source, 'candidate-a', 'cv.pdf'), join(f.backup, 'manifest.json'), process.platform === 'win32' ? 'junction' : 'file');
     await assert.rejects(verifyBackup(f.backup), /manifest không an toàn/);
   } finally {
     await rm(f.root, { recursive: true, force: true });
