@@ -197,3 +197,20 @@
 - **Rủi ro:** một số thành phần có màu/ảnh nền có thể cần hiệu chỉnh khi kiểm thử forced-colors thực tế.
 - **Rollback:** revert commit CSS `b6a3d5180dbf351ca99d6bddda9c349a18aff699`; chỉ hoàn nguyên CSS, không có migration.
 - **Việc tiếp theo:** xác minh CI đúng SHA mới; chạy Browser QA với reduced-motion/forced-colors; tiếp tục P0 backup/restore CV và P2/P3/P4 theo roadmap.
+
+
+## 22/12/2026 — 02:58 GMT+7 — P1 kiểm thử hồi quy CSS trợ năng
+
+- **Vai trò logic thực sự tham gia:** A01 điều phối; A03 kiến trúc; A07 frontend; A17 bảo mật và quyền riêng tư; A19 kiểm thử đơn vị; A20 accessibility; A21 CI/CD; A22 review; A24 tài liệu. Đây là phân vai trong lượt, không phải 24 tiến trình độc lập.
+- **Mục tiêu:** tăng kiểm thử hồi quy cho forced-colors và prefers-reduced-motion; đối chiếu trạng thái main, AGENTS.md, roadmap, PR và CI trước khi thay đổi.
+- **Main/base SHA:** `b22710116ab8875b82ea11f90e8b1d2bdc4d80f7`, không thay đổi.
+- **Nhánh/PR:** `integration/p0-p8-20261221`, PR #65 Draft. PR #46 và #49 còn mở Draft; PR #51 đã merge.
+- **Tệp thay đổi:** `tests/accessibility-css.test.mjs` — bổ sung kiểm tra forced-colors áp dụng cho input/select/textarea và nút, cùng kiểm tra animation của #root bị tắt khi giảm chuyển động. `docs/agent-control/roadmap.md` — nối tiếp nhật ký P1 và ghi rõ giới hạn kiểm thử.
+- **SHA trước lượt:** `72b9338ffc4369a18ad37b51c6cf1f7bb5367c08`. **Commit kiểm thử:** `c0c3c494a25974e849f57c45de5a0990e9912b3f`. **Commit roadmap:** `abf9ac2a06ece8025f27a88812e48277fa90ffcf`. **SHA cuối lượt:** `abf9ac2a06ece8025f27a88812e48277fa90ffcf`.
+- **Lỗi/nguyên nhân:** ProductOS không có dự án được cấp quyền trong workspace hiện tại; vì vậy không thể dùng sandbox để chạy Node cục bộ. Truy vấn workflow ngay sau commit test trả về danh sách rỗng; chưa có bằng chứng CI cho SHA mới.
+- **Quyết định:** tận dụng test file và lệnh CI hiện hữu, không thêm workflow trùng, không sửa runtime CSS trong lượt này, không chạm production hoặc secrets.
+- **Kiểm thử/CI:** đã xác minh workflow `.github/workflows/validate.yml` gọi `node --test tests/accessibility-css.test.mjs`; 5 workflow success đã tồn tại trên SHA trước `72b9338ffc4369a18ad37b51c6cf1f7bb5367c08`, nhưng không kế thừa cho SHA mới. Chưa xác minh test mới chạy thành công.
+- **Chưa kiểm thử:** Node test/build cục bộ; Windows High Contrast; Chromium/WebKit forced-colors; NVDA/VoiceOver/iOS; kiểm thử P0 CV Storage staging và RPO/RTO.
+- **Rủi ro:** kiểm tra regex tĩnh không thay thế kiểm thử giao diện với hệ điều hành/trình đọc màn hình; CI mới có thể phát hiện selector assertion cần hiệu chỉnh.
+- **Rollback:** revert commit `c0c3c494a25974e849f57c45de5a0990e9912b3f` và commit roadmap trên nhánh PR #65; không có migration hay dữ liệu production bị tác động.
+- **Việc tiếp theo:** xác minh workflow đúng SHA `abf9ac2a06ece8025f27a88812e48277fa90ffcf`; đọc log nếu test thất bại; tiếp tục P0 CV và P2–P8 theo roadmap.
