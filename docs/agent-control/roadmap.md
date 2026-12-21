@@ -41,8 +41,14 @@
 - [ ] Xác minh deploy đúng SHA trước khi công bố.
 
 ## 21/12/2026 18:04 GMT+7 — Cập nhật P0
-PR #51 bổ sung `tests/account-sync-race.test.mjs` với hai ca hồi quy cho kết quả truy vấn lỗi thời và đăng xuất. Commit mã `cfa49dab00b2561408b453ac5731dbcc02807382`. Chưa có kết quả CI đúng SHA và chưa chạy cục bộ; giữ Draft, không merge hoặc deploy.
-
+PR #51 bổ sung `tests/account-sync-race.test.mjs` với hai ca hồi quy cho kết quả truy vấn lỗi thời và đăng xuất. Chưa có kết quả CI đúng SHA tại thời điểm ghi; giữ Draft, không merge hoặc deploy.
 
 ## 21/12/2026 18:06 GMT+7 — Hiệu chỉnh cây Git PR #51
-Head hiện tại `94aaf970a39d5e1b57c2df67620ddabf501a7670`; đã xác minh cây Git có 137 mục và giữ `src/app.js`, kiểm thử mới cùng tài liệu. CI SHA này đang chờ; chưa nghiệm thu.
+Head khi đó `94aaf970a39d5e1b57c2df67620ddabf501a7670`; đã xác minh cây Git có 137 mục và giữ `src/app.js`, kiểm thử mới cùng tài liệu.
+
+## 21/12/2026 19:00 GMT+7 — Đưa kiểm thử race vào CI
+- PR #51: mở rộng `tests/account-sync-race.test.mjs` thành ba ca gồm đổi tài khoản A→B, đăng xuất khi truy vấn còn chờ và phiên đã đăng xuất.
+- `.github/workflows/validate.yml`: thêm lệnh `node --test tests/account-sync-race.test.mjs`; trước đó workflow chính chưa chạy file kiểm thử này.
+- Commit test: `9a18c55f38d35dee196ac956017428d0cec0eab6`; commit workflow: `b22b3eec0b4746a1ac0dac099c73662138538bd8`.
+- Chưa chạy cục bộ; CI đúng SHA mới đang chờ. Các workflow 5/5 trên SHA cũ không được xem là bằng chứng cho test mới.
+- Bước tiếp theo: xác minh CI head mới, mở rộng đường đi bookmark có upsert và lỗi truy vấn; tiếp tục P0–P8.
