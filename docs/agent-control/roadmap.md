@@ -75,3 +75,17 @@ Head khi đó `94aaf970a39d5e1b57c2df67620ddabf501a7670`; đã xác minh cây Gi
 - Nhật ký phát triển được nối tiếp trên nhánh PR #51. Commit cập nhật nhật ký: `d1feee333025bf4cfd28674eae29241b361584e1`; CI cho SHA nhật ký chưa có kết quả tại thời điểm ghi.
 - Giữ PR #51 Draft; không merge chỉ dựa trên CI xanh. PR #46 và #49 vẫn mở Draft; PR #46 có base SHA cũ, cần đối chiếu gate và CI trước tích hợp.
 - P1–P8 vẫn là backlog mở; chưa có bằng chứng mới để đánh dấu hoàn thành. Các gate dữ liệu thật, backup/restore Storage, RPO/RTO, kiểm thử thiết bị thật, CAPTCHA server-side và phát hành vẫn chưa đạt nghiệm thu.
+
+
+## 21/12/2026 22:38 GMT+7 — Bàn giao trạng thái triển khai
+
+- [x] P0 đồng bộ phiên: PR #51 đã tích hợp vào nhánh an toàn; chờ nghiệm thu tổ hợp trên PR #65.
+- [x] P0 backup CV ngoại tuyến: công cụ manifest SHA-256, backup, verify, restore đã được đưa vào nhánh tích hợp; chưa thay thế snapshot Supabase Storage.
+- [ ] P1 Liquid Glass: PR #58 có thay đổi forced-colors/reduced-motion; chưa tích hợp và chưa nghiệm thu thiết bị thật.
+- [ ] P2 truy vấn/RLS/benchmark: PR #59 có migration chỉ mục; chưa có EXPLAIN ANALYZE và P50/P95 staging đủ bằng chứng.
+- [ ] P3 bảo mật: PR #60 có thay đổi quyền ứng tuyển/CV; cần kiểm tra RLS đa vai trò và quyền cột trên staging.
+- [ ] P4 phỏng vấn: PR #61 có lịch và xử lý revision; cần kiểm thử xung đột hai phía trên staging.
+- [ ] P5 CV: PR #62 có kiểm tra PDF; cần kiểm thử upload/download/restore thực tế.
+- [ ] P6 dashboard: PR #63 có bảo vệ CSV Formula Injection; cần kiểm thử số liệu, bộ lọc và phân quyền báo cáo.
+- [ ] P7/P8: PR #64 có cô lập Web Push và kiểm định artifact; cần xác minh PWA trên iOS và diễn tập rollback.
+- PR #65 là nhánh tích hợp an toàn; CI tại SHA `925d97936dce9d86527cc6e2261cf146e879214e` đang chờ, không phát hành.

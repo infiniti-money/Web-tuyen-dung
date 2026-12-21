@@ -84,3 +84,20 @@
 - **Chưa kiểm thử/rủi ro:** backup/restore thật cho PostgreSQL và bucket CV; RPO/RTO; retention và quy trình xóa được phê duyệt; quét mã độc PDF phía máy chủ; CAPTCHA server-side; leaked-password protection; đăng nhập và luồng người dùng trên iOS/Android; email/push thật; benchmark P95. Các gate v2.1–v2.5 tiếp tục mở theo roadmap.
 - **Rollback:** revert commit chỉ cập nhật nhật ký trên nhánh PR #51; không cần migration hoặc thay đổi production. Không revert main.
 - **Việc tiếp theo:** kiểm tra CI theo SHA mới sau cập nhật nhật ký; tiếp tục review PR #51; đánh giá base/CI PR #46; hoàn thiện tài liệu và ảnh còn thiếu PR #49; phát triển tiếp P1–P8 trên nhánh an toàn và cập nhật roadmap khi có bằng chứng.
+
+
+## 21/12/2026 22:38 GMT+7 — Tích hợp P0 trên nhánh an toàn và mở CI P0–P8
+
+- **Vai trò logic thực sự tham gia:** A01 điều phối; A02 roadmap; A03 kiến trúc; A11 CV; A12 phiên/tài khoản; A19 kiểm thử; A21 CI; A22 GitHub/tích hợp; A24 tài liệu. Đây là phân vai trong một lượt, không phải 24 tiến trình độc lập.
+- **Mục tiêu:** tiếp tục P0 đồng bộ phiên và bảo toàn CV; tạo nhánh tích hợp không kích hoạt Pages production; ghi nhận các nhánh P1–P8 đã có.
+- **Main trước/sau:** `2072ce5fc0a9fed815c2d3a711a1176e665cd936`; main không thay đổi. Nhánh tích hợp: `integration/p0-p8-20261221`.
+- **SHA tích hợp:** PR #51 được squash-merge vào nhánh tích hợp tại `2c3b81f0bbc008a79382453b81e95376dbae718d`. Sau đó thêm các tệp backup CV và cập nhật workflow; SHA nhánh tích hợp hiện tại `925d97936dce9d86527cc6e2261cf146e879214e`.
+- **Tệp mã được thêm:** `scripts/cv-storage-manifest.mjs`, `scripts/cv-storage-backup.mjs`, `tests/cv-storage-backup.test.mjs`, `docs/CV-BACKUP-RESTORE.md`; cập nhật `.github/workflows/validate.yml` để kiểm tra cú pháp và chạy test backup CV cùng test đồng bộ tài khoản. Các thay đổi P0 phiên/tài khoản và test `tests/account-sync-race.test.mjs` được giữ trong cây tích hợp.
+- **PR:** #51 đã merge vào nhánh tích hợp, không merge main. PR #65 Draft mở từ nhánh tích hợp sang main để chạy CI trên tổ hợp mã; tại lần kiểm tra cuối, các job validate/test/agent-config/postgres còn queued. PR #57 vẫn mở Draft trên main; phần mã backup độc lập đã được đưa vào nhánh tích hợp, còn tài liệu nhật ký/roadmap của PR cần đối chiếu tiếp. PR #46 và #49 vẫn mở; chưa đóng.
+- **P1–P8 hiện hữu:** PR #58 P1, #59 P2, #60 P3, #61 P4, #62 P5, #63 P6, #64 P7/P8 có các workflow áp dụng hoàn tất success trên SHA riêng của từng PR. Đây chưa phải kiểm thử tổ hợp trên SHA #65 và không chứng minh đã merge.
+- **Lỗi và quyết định:** lần tạo cây đầu tiên dùng nhầm tree gốc main nên thiếu một số tệp PR #51; đã phát hiện bằng cách kiểm tra cây Git và sửa bằng commit tiếp nối dựa trên tree của commit PR #51. Cây hiện tại đã xác minh có `src/app.js`, `tests/account-sync-race.test.mjs`, nhật ký, roadmap và toàn bộ tệp backup CV. Không force push; không thay đổi main.
+- **Giới hạn backup:** công cụ hiện sao lưu/verify/restore thư mục CV đã được xuất/cô lập, tạo manifest SHA-256, từ chối symlink và không ghi đè đích. Chưa phải snapshot trực tiếp Supabase Storage, chưa tự động hóa lịch, chưa xác minh RPO/RTO hoặc restore staging.
+- **Kiểm thử/CI:** các PR #51 và #57–#64 có workflow success trên SHA riêng đã đối chiếu; #65 SHA `925d97936dce9d86527cc6e2261cf146e879214e` đang queued tại lần đọc cuối. Không chạy Node/Playwright cục bộ trong lượt này. Không tuyên bố CI #65 đạt.
+- **Rủi ro/chưa kiểm thử:** chưa tích hợp tổ hợp P1–P8; chưa benchmark P50/P95/EXPLAIN ANALYZE trên staging; chưa diễn tập Supabase Storage restore; chưa kiểm thử Safari/iOS thực; chưa kiểm tra thông báo thật; chưa nghiệm thu production hoặc rollback production.
+- **Rollback:** revert commit tích hợp trên nhánh `integration/p0-p8-20261221`; không cần migration. Main và production không bị thay đổi.
+- **Việc tiếp theo:** xác minh CI đúng SHA #65; tích hợp tuần tự các nhánh P1–P8 vào nhánh tích hợp, xử lý xung đột theo từng tệp và chạy lại toàn bộ CI trên cùng SHA; hoàn thiện backup/restore Storage staging và benchmark trước khi xem xét release.
