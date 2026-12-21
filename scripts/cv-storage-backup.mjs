@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
-import { cp, lstat, mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
+import { cp, lstat, mkdir, open, rename, rm, writeFile } from 'node:fs/promises';
+import { constants } from 'node:fs';
 import { basename, dirname, join, resolve, sep } from 'node:path';
 import { manifest } from './cv-storage-manifest.mjs';
 
@@ -65,7 +66,14 @@ export async function verifyBackup(backupPath) {
   const backup = resolve(backupPath);
   const info = await lstat(backup);
   if (!info.isDirectory()) throw new Error('Bản sao lưu không phải thư mục thông thường');
-  const metadata = JSON.parse(await readFile(join(backup, 'manifest.json'), 'utf8'));
+  const metadataPath = join(backup, 'manifest.json');
+  const metadataInfo = await lstat(metadataPath);
+  if (!metadataInfo.isFile()) throw new Error('Tệp manifest không an toàn');
+  const metadataHandle = await open(metadataPath, constants.O_RDONLY | (constants.O_NOFOLLOW ?? 0));
+  let metadataText;
+  try { metadataText = await metadataHandle.readFile('utf8'); }
+  finally { await metadataHandle.close(); }
+  const metadata = JSON.parse(metadataText);
   if (metadata?.format !== 'hyjobs-cv-backup' || metadata.version !== 1 || !Array.isArray(metadata.files)) {
     throw new Error('Định dạng manifest sao lưu không hợp lệ');
   }
