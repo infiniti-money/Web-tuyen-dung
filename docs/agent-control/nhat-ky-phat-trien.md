@@ -13,7 +13,7 @@
   - #52 còn mở Draft, tiếp tục là kiểm thử PWA offline; cần xác minh CI đúng head và kiểm thử trình duyệt.
   - #56 còn mở Draft, head `e8b2eae99071f5a4b330521ab53c1eb140756bfd`, base SHA cũ `2072ce5fc0a9fed815c2d3a711a1176e665cd936`; cần cập nhật base, xác minh CI đúng SHA và đánh giá migration/index trước khi tích hợp.
 - CI main đúng SHA `27677045c2a8775a867c25b7fce7e1a135dee02f`: workflow `Validate recruitment website` run `50840005838` kết luận success; workflow `Validate and deploy Hưng Yên Jobs to GitHub Pages` run `50840006047` kết luận success. Combined commit status không có status context riêng. Đây là kết quả workflow theo đúng SHA; chưa suy ra kiểm thử thiết bị thật, staging đầy đủ hoặc nghiệm thu phát hành P0–P8.
-- Tệp tạo mới trong lượt: `docs/agent-control/nhat-ky-phat-trien.md`. Tệp dự kiến cập nhật: `docs/agent-control/roadmap.md`.
+- Tệp tạo mới trong lượt: `docs/agent-control/nhat-ky-phat-trien.md`. Tệp cập nhật: `docs/agent-control/roadmap.md`.
 - Lỗi/chặn: tìm `docs/agent-control/SESSION-HANDOFF.md` trả 404; chưa tìm thấy tệp bàn giao ở đường dẫn này. Tệp nhật ký cũng chưa tồn tại tại đường dẫn chuẩn nên tạo mới. Không có lỗi ghi nhánh ở bước tạo nhánh.
 - Quyết định kỹ thuật: không merge các PR cũ khi base SHA lệch; không ghi trực tiếp main vì push main kích hoạt workflow Pages. Ghi nhật ký trên nhánh riêng và mở Draft PR để không kích hoạt production. Không chạy migration, không thay secrets, không gửi thông báo thật, không truy cập dữ liệu production.
 - Kiểm thử thực hiện: xác minh metadata repository và quyền push; đọc AGENTS.md, registry A01–A24, roadmap; đọc trạng thái PR #46/#49/#51/#56/#61; truy vấn workflow runs và combined status của main đúng SHA. Chưa chạy Node/Playwright/SQL cục bộ trong lượt này.
