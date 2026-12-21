@@ -108,3 +108,12 @@ Head khi đó `94aaf970a39d5e1b57c2df67620ddabf501a7670`; đã xác minh cây Gi
 - [ ] P8: chưa diễn tập rollback production; chưa triển khai production.
 - **Bằng chứng tổng hợp:** PR #65 Draft, SHA `2be7ff675a6fdf61acf6cb240189dbad7c7cc078`; 5/5 workflow áp dụng hoàn tất success. Job deploy và Supabase Preview skipped có chủ đích. Xem nhật ký phát triển để biết run ID và giới hạn.
 - **Bước tiếp theo:** kiểm thử iOS Safari/VoiceOver, backup/restore Supabase Storage staging, RPO/RTO và rà soát thủ công trước khi chuyển PR khỏi Draft.
+
+
+## 21/12/2026 23:06 GMT+7 — P2 bổ sung EXPLAIN ANALYZE
+- [x] Đã đọc artifact benchmark PostgreSQL staging: fixture 100.000 bản ghi, 4 máy khách. A/B baseline P50 2.134,05 ms, P95 2.244,75 ms; candidate P50 1.976,26 ms, P95 2.039,56 ms. Đây là số đo gồm thời gian khởi tạo tiến trình `psql`, không phải độ trễ thuần của truy vấn và không phải SLA production.
+- [x] Thêm `tests/sql/staging-explain.sql` để đo hai mẫu truy vấn bằng `EXPLAIN (ANALYZE, BUFFERS, SETTINGS, SUMMARY, FORMAT TEXT)` trên fixture tổng hợp; lưu kế hoạch browse và lọc địa điểm/ngành nghề thành artifact.
+- [x] Cập nhật `.github/workflows/staging-sql-qa.yml` để thực thi EXPLAIN sau khi nạp 100.000 bản ghi và tải artifact kết quả.
+- [ ] Chờ CI đúng SHA `dc493aca35000b7d92c69e50a78d4fa543f86b1d`; chưa có kế hoạch thực thi mới tại thời điểm ghi.
+- [ ] Chưa benchmark trên dữ liệu staging đại diện production; chưa có ngưỡng P95 mục tiêu hoặc RPO/RTO được phê duyệt.
+- Không chạy migration production, không dùng PII/CV thật, không thay secrets, không deploy. Rollback bằng revert hai commit P2 trên nhánh PR #65; không cần migration.
