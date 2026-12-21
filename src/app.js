@@ -32,6 +32,8 @@ async function syncSavedAccount(){
   const current=()=>generation===syncGeneration&&user?.id===owner;
   if(!owner){marketplace.setCloudSaved(null,[]);syncedAccount=null;return}
   if(owner===syncedAccount)return;
+  // Vô hiệu dấu đồng bộ trước khi chuyển tài khoản, kể cả khi truy vấn mới thất bại.
+  syncedAccount=null;
   marketplace.setCloudSaved(owner,[]);
   const pending=marketplace.bookmarks.all();
   if(pending.length){
