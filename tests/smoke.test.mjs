@@ -28,8 +28,8 @@ test('RLS, scoped employer access and private storage configured',()=>{
 test('production artifact excludes source, database and workflow files',()=>{
  execFileSync('node',['scripts/build-pages.mjs'],{stdio:'pipe'});
  const top=readdirSync('dist').sort();
- assert.deepEqual(top,['.nojekyll','app.html','release-manifest.json','config.google.js','config.notifications.js','config.public.js','config.turnstile.js','index.html','manifest.webmanifest','src','sw.js']);
- assert.deepEqual(readdirSync('dist/src'),['account-features.js','app.css','app.js','bookmarks.js','google-auth.js','interview-workflow.js','marketplace.js','pdf-safety.js','privacy-rights.js','profile-contact.js','push-notifications.js','theme.js','turnstile-auth.js']);
+ assert.deepEqual(top,['.nojekyll','app.html','config.google.js','config.notifications.js','config.public.js','config.turnstile.js','index.html','manifest.webmanifest','release-manifest.json','src','sw.js']);
+ assert.deepEqual(readdirSync('dist/src'),['account-features.js','app.css','app.js','bookmarks.js','google-auth.js','marketplace.js','pdf-safety.js','privacy-rights.js','profile-contact.js','push-notifications.js','theme.js','turnstile-auth.js']);
  assert.ok(!existsSync('dist/supabase/schema.sql'));
 });
 
