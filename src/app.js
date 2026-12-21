@@ -114,7 +114,7 @@ async function interviewInbox(){
   list.innerHTML=visible.length?'<ul>'+visible.map(ev=>'<li><div><strong>'+e(labels[ev.kind]||'Cập nhật lịch')+'</strong><span>'+e(new Date(ev.created_at).toLocaleString('vi-VN'))+'</span></div>'+(ev.read_at?'<span>Đã đọc</span>':'<button type="button" class="secondary" data-read-event="'+e(ev.id)+'">Đánh dấu đã đọc</button>')+'</li>').join('')+'</ul>':'<p>Không có thông báo phù hợp.</p>';
   list.querySelectorAll('[data-read-event]').forEach(btn=>btn.onclick=async()=>{
    if(!current()||btn.disabled)return;btn.disabled=true;
-   try{const ok=await request(db.rpc('mark_interview_event_read',{p_event:btn.dataset.readEvent}));if(!current())return;if(ok!==true){note('Thông báo đã thay đổi. Hãy tải lại trang.');return}const ev=events.find(x=>x.id===btn.dataset.readEvent);if(ev)ev.read_at=new Date().toISOString();draw();note('Đã đánh dấu đọc')}catch(err){if(current())fail(err)}finally{btn.disabled=false}
+   try{const ok=await request(db.rpc('mark_interview_event_read',{p_event:btn.dataset.readEvent}));if(!current())return;if(ok!==true){note('Thông báo đã thay đổi. Hãy tải lại trang.');return}const ev=events.find(x=>x.id===btn.dataset.readEvent);if(ev)ev.read_at=new Date().toISOString();draw();note('Đã đánh dấu đọc')}catch(err){if(current()){if(isInterviewRevisionConflict(err)){note('Lịch vừa thay đổi. Đang tải lại dữ liệu mới nhất.');await navigate('dashboard')}else fail(err)}}finally{btn.disabled=false}
   });
  }
  filter.onchange=draw;q('#refreshInterviewInbox').onclick=()=>{if(current())navigate('interviews')};draw();
