@@ -46,6 +46,8 @@ jobs:
       - name: Đo hiệu năng 100.000 việc làm tổng hợp sau khi phục hồi fixture
         run: psql -h 127.0.0.1 -U postgres -d hyjobs_test -v ON_ERROR_STOP=1 -f tests/sql/staging-scale.sql
 
+      - name: Đo kế hoạch truy vấn bằng EXPLAIN ANALYZE trên fixture
+        run: psql -h 127.0.0.1 -U postgres -d hyjobs_test -v ON_ERROR_STOP=1 -f tests/sql/staging-explain.sql
       - name: Kiểm thử tìm kiếm đồng thời (4 máy khách, 12 yêu cầu)
         run: python3 tests/sql/staging-load.py
       - name: Đo A/B tìm kiếm trên cùng fixture và runner
@@ -60,4 +62,6 @@ jobs:
           path: |
             qa-postgres-load.json
             qa-postgres-ab.json
+            qa-postgres-explain-browse.txt
+            qa-postgres-explain-location.txt
           retention-days: 7
