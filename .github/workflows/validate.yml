@@ -39,6 +39,7 @@ jobs:
           node --test tests/account-sync-race.test.mjs
           node --test tests/cv-storage-backup.test.mjs
           node --test tests/accessibility-css.test.mjs
+          node --test tests/query-indexes.test.mjs
           node --test tests/cv-storage-backup.test.mjs
           node scripts/build-pages.mjs
           test -f dist/index.html
