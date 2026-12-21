@@ -117,3 +117,13 @@ Head khi đó `94aaf970a39d5e1b57c2df67620ddabf501a7670`; đã xác minh cây Gi
 - [ ] Chờ CI đúng SHA `dc493aca35000b7d92c69e50a78d4fa543f86b1d`; chưa có kế hoạch thực thi mới tại thời điểm ghi.
 - [ ] Chưa benchmark trên dữ liệu staging đại diện production; chưa có ngưỡng P95 mục tiêu hoặc RPO/RTO được phê duyệt.
 - Không chạy migration production, không dùng PII/CV thật, không thay secrets, không deploy. Rollback bằng revert hai commit P2 trên nhánh PR #65; không cần migration.
+
+
+## 22/12/2026 00:04 GMT+7 — P0 tăng cường an toàn manifest CV
+
+- [x] Công cụ backup/verify/restore ngoại tuyến kiểm tra manifest theo SHA-256 và không ghi đè đích đã tồn tại.
+- [x] Đọc manifest bằng descriptor ổn định; đối chiếu inode/device/kích thước/mtime/ctime và đường dẫn trước-sau khi đọc.
+- [x] Từ chối đường dẫn manifest tuyệt đối, traversal, segment không hợp lệ, mục trùng và thứ tự không chuẩn; bổ sung hồi quy tương ứng.
+- [ ] Chạy lại toàn bộ CI trên head mới của PR #65; 5/5 ở SHA cũ không được kế thừa.
+- [ ] Backup/restore Supabase Storage staging, snapshot, RPO/RTO và diễn tập phục hồi vẫn chưa đạt; công cụ hiện tại chỉ xử lý thư mục đã xuất/cô lập.
+- Không chạy production, không dùng CV/PII thật, không thay secrets, không phát hành. Rollback bằng revert các commit P0 trên nhánh PR #65.
