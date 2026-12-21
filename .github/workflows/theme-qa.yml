@@ -1,0 +1,31 @@
+name: Kiểm giao diện sáng tối
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'src/theme.js'
+      - 'tests/theme.test.mjs'
+      - 'tests/theme_browser.py'
+      - '.github/workflows/theme-qa.yml'
+permissions:
+  contents: read
+jobs:
+  theme:
+    name: Kiểm chế độ giao diện
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/theme.test.mjs
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Cài Playwright và Chromium
+        run: |
+          python -m pip install --disable-pip-version-check playwright==1.56.0
+          python -m playwright install --with-deps chromium
+      - name: Kiểm giao diện sáng tối trên Chromium 390px
+        run: python tests/theme_browser.py
