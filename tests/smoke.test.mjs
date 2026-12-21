@@ -557,3 +557,17 @@ test('review center requires admin and explicit feature flag',()=>{
  const a=read('src/app.js').split('async function adminReview()')[1].split('async function admin()')[0];
  assert.match(a,/profile\?\.role!=='admin'/);assert.match(a,/cfg\.reviewSignals!==true/);assert.match(a,/rpc\('admin_job_review_signals'/);assert.doesNotMatch(a,/\.insert\(|\.update\(|\.delete\(/);
 });
+
+test('forced-colors stylesheet is loaded, packaged and keeps keyboard focus visible',()=>{
+ const shell=read('app.html'),build=read('scripts/build-pages.mjs');
+ const css=read('src/accessibility-forced-colors.css');
+ assert.match(shell,/\.\/src\/accessibility-forced-colors\.css/);
+ assert.match(build,/'src\/accessibility-forced-colors\.css'/);
+ assert.match(css,/@media\s*\(forced-colors:\s*active\)/);
+ for(const token of ['Canvas','CanvasText','LinkText','ButtonFace','ButtonText','Field','FieldText','Highlight'])
+  assert.ok(css.includes(token),'Thiếu màu hệ thống '+token);
+ assert.match(css,/:focus-visible/);
+ assert.match(css,/outline-offset:\s*3px/);
+ assert.match(css,/box-shadow:\s*none/);
+ assert.doesNotMatch(css,/#[0-9a-f]{3,8}\b/i);
+});
