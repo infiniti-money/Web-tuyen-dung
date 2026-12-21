@@ -1,57 +1,23 @@
-name: Validate recruitment website
-on:
-  pull_request:
-    branches: [main]
-  push:
-    branches: [main, feature/fullstack-recruitment-v2]
-permissions:
-  contents: read
-jobs:
-  test:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-      - run: |
-          set -euo pipefail
-          node --check src/app.js
-          node --check src/marketplace.js
-          node --check src/bookmarks.js
-          node --check src/account-features.js
-          node --check src/push-notifications.js
-          node --check src/pdf-safety.js
-          node --check src/privacy-rights.js
-          node --check src/turnstile-auth.js
-          node --check src/google-auth.js
-          node --check src/profile-contact.js
-          node --check sw.js
-          node --check scripts/build-pages.mjs
-          node --check scripts/cv-storage-manifest.mjs
-          node --check scripts/cv-storage-backup.mjs
-          node --check scripts/cv-storage-manifest.mjs
-          node --check scripts/cv-storage-backup.mjs
-          node --check cloudflare/supabase-keepalive/src/index.mjs
-          node --test tests/smoke.test.mjs
-          node --test tests/cloudflare-keepalive.test.mjs
-          node --test tests/notification-security.test.mjs
-          node --test tests/account-sync-race.test.mjs
-          node --test tests/cv-storage-backup.test.mjs
-          node --test tests/accessibility-css.test.mjs
-          node --test tests/query-indexes.test.mjs
-          node --test tests/security-regression.test.mjs
-          node --test tests/cv-storage-backup.test.mjs
-          node scripts/build-pages.mjs
-          test -f dist/index.html
-          test -f dist/app.html
-          test -f dist/sw.js
-          test ! -e dist/supabase
-          test ! -e dist/.github
-      - name: Validate cron Worker bundle without deploying or accessing secrets
-        working-directory: cloudflare/supabase-keepalive
-        env:
-          WRANGLER_SEND_METRICS: 'false'
-        run: |
-          npm ci
-          npm run dry-run
+import {cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
+import {dirname} from 'node:path';
+
+const target='dist';
+const publicAssets=['index.html','app.html','src/app.js','src/marketplace.js','src/bookmarks.js','src/account-features.js','src/push-notifications.js','src/pdf-safety.js','src/privacy-rights.js','src/turnstile-auth.js','src/google-auth.js','src/profile-contact.js','src/interview-workflow.js','src/report-export.js','src/theme.js','src/app.css','config.public.js','config.notifications.js','config.turnstile.js','config.google.js','manifest.webmanifest','sw.js'];
+rmSync(target,{recursive:true,force:true});
+for(const file of publicAssets){
+  if(!existsSync(file)) throw Error('Missing production asset: '+file);
+  mkdirSync(dirname(target+'/'+file),{recursive:true});
+  cpSync(file,target+'/'+file);
+}
+const config=readFileSync('config.public.js','utf8');
+const match=config.match(/window\\.HYJOBS_CONFIG\\s*=\\s*(\\{[\\s\\S]*?\\});/);
+if(!match)throw Error('Invalid config.public.js');
+const data=JSON.parse(match[1]);
+if(!/^https:\\/\\/[a-z0-9-]+\\.supabase\\.co$/i.test(data.url||''))throw Error('Invalid public Supabase URL');
+if(!String(data.anonKey||'').startsWith('sb_publishable_'))throw Error('Must use Supabase publishable key');
+if(readFileSync('app.html','utf8').includes('src="./config.js"'))throw Error('app.html uses obsolete config.js path');
+if(!readFileSync('app.html','utf8').includes('src="./config.public.js"'))throw Error('app.html must load public config');
+if(!readFileSync('app.html','utf8').includes('href="./src/app.css"'))throw Error('app.html must load responsive stylesheet');
+writeFileSync(target+'/.nojekyll','');
+writeFileSync(target+'/release-manifest.json',JSON.stringify({commit:process.env.GITHUB_SHA||null,builtAt:new Date().toISOString(),assets:publicAssets},null,2));
+console.log('Built GitHub Pages site with only allowlisted public assets. No database migrations or private files published.');
