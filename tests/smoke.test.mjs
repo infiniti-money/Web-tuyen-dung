@@ -573,3 +573,21 @@ test('phân trang tìm kiếm máy chủ luôn nằm trong giới hạn và chu�
  assert.ok(pages.every(value=>value.p_location==='Hưng Yên'&&value.p_industry==='Kế toán'));
  assert.ok(pages.every(value=>value.p_salary==='10to15'&&value.p_sort==='newest'));
 });
+
+
+test('giao diện tôn trọng giảm chuyển động, tương phản cao và tiêu điểm bàn phím',()=>{
+ const css=read('src/app.css');
+ assert.match(css,/@media\s*\(prefers-reduced-motion:\s*reduce\)/);
+ assert.match(css,/@media\s*\(prefers-contrast:\s*more\)/);
+ assert.match(css,/:focus-visible\s*\{[^}]*outline:\s*3px solid/s);
+});
+
+test('liên kết website doanh nghiệp chỉ chấp nhận HTTPS hợp lệ',()=>{
+ const source=read('src/marketplace.js');
+ const start=source.indexOf('function safeWebsite(value){');
+ const end=source.indexOf('\n  async function companyProfile',start);
+ assert.ok(start>=0&&end>start);
+ const safeWebsite=new Function(source.slice(start,end)+';return safeWebsite;')();
+ assert.equal(safeWebsite('https://example.com/jobs'),'https://example.com/jobs');
+ for(const value of ['javascript:alert(1)','http://example.com','data:text/html,hello','//example.com','not a URL'])assert.equal(safeWebsite(value),null,value);
+});
