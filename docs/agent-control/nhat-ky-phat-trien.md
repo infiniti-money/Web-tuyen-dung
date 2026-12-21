@@ -147,3 +147,21 @@
 - Rủi ro/chưa kiểm thử: chưa biết planner chọn index nào cho hai truy vấn đến khi đọc artifact; chưa benchmark dữ liệu production-like; P0 chưa backup trực tiếp Supabase Storage; P1 chưa kiểm tra VoiceOver/Windows High Contrast trên thiết bị thật; P3 chưa pentest đa tài khoản thật; P4 chưa kiểm thử lịch trên hai tài khoản thật; P8 chưa diễn tập rollback production.
 - Rollback: revert commit `0f1e0d7e7dd4cea633aa1a7931bf3f2de137535d` và `dc493aca35000b7d92c69e50a78d4fa543f86b1d` trên nhánh PR #65; xóa hai artifact chỉ ảnh hưởng QA; không cần migration hoặc dữ liệu production.
 - Việc tiếp theo: xác minh CI trên head mới, đọc artifact EXPLAIN, tính P50/P95 thuần query nếu pipeline cho phép tách startup, cập nhật ngưỡng; tiếp tục các gate CV Storage/RPO-RTO, RLS nhiều tài khoản, PWA iOS và rollback staging.
+
+
+## 22/12/2026 00:04 GMT+7 — P0: siết kiểm tra manifest và phục hồi CV ngoại tuyến
+
+- **Vai trò logic thực sự tham gia:** A01 điều phối; A03 kiến trúc; A11 CV; A17 bảo mật và quyền riêng tư; A19 kiểm thử; A21 CI/CD; A22 review GitHub; A24 tài liệu. Đây là phân vai trong lượt, không phải 24 tiến trình độc lập.
+- **Mục tiêu:** tiếp tục nhánh tích hợp P0–P8, rà soát công cụ backup CV và đóng thêm lỗ hổng xác thực manifest trước khi cho phép phục hồi.
+- **Main trước/sau:** `b22710116ab8875b82ea11f90e8b1d2bdc4d80f7`, không thay đổi. Đã đọc `AGENTS.md`, registry A01–A24, roadmap main và nhật ký trên nhánh tích hợp.
+- **Nhánh/PR:** `integration/p0-p8-20261221`, PR [#65](https://github.com/infiniti-money/Web-tuyen-dung/pull/65), Draft, base SHA khớp main. Head trước lượt: `10f8149752275b2e4a0afcc2ae73c574ea640249`; head sau phần mã/kiểm thử: `35af31909d67e74cc578c9e392f3e7d95305a7b7`. Các commit mã lần lượt: `685d0e6e936e71285e3e8a4766ab82f8c3e42cd7`, `8ed47838129390b11ab7d65d208805a76c4cc03a`, `7a71db62c8c4c57c096208bb597ea0db122a7bac`, `b6161a5f32e7b8c4495bd836ee09b855a174274a`, `35af31909d67e74cc578c9e392f3e7d95305a7b7`.
+- **Tệp thay đổi:**
+  - `scripts/cv-storage-backup.mjs`: đọc manifest qua descriptor có `O_NOFOLLOW`/non-blocking; so sánh inode, device, kích thước, mtime/ctime trước-sau và đối chiếu đường dẫn sau khi đọc; từ chối manifest có đường dẫn tuyệt đối, ký tự phân tách Windows, segment `.`/`..`, mục trùng hoặc không sắp xếp chuẩn; chuẩn hóa ký tự xuống dòng đầu ra CLI.
+  - `tests/cv-storage-backup.test.mjs`: thêm hồi quy path traversal, mục manifest trùng lặp và bảo đảm lệnh restore không tạo đích khi manifest không hợp lệ.
+  - `docs/agent-control/nhat-ky-phat-trien.md`, `docs/agent-control/roadmap.md`: nối tiếp lịch sử và cập nhật gate P0.
+- **Kiểm thử/CI:** không có sandbox dự án được cấp. ProductOS báo không có project trong workspace và GitHub chưa kết nối với ProductOS; vì vậy chưa chạy Node/build/Playwright cục bộ. PR #65 head cũ `10f8149752275b2e4a0afcc2ae73c574ea640249` có 5/5 workflow success (Validate, PostgreSQL staging, Browser QA, agent configuration, Pages validation); kết quả này **không áp dụng** cho SHA mới `35af319...`. Chưa xác minh CI mới.
+- **Lỗi/nguyên nhân:** không có lỗi ghi GitHub. Thiếu sandbox do quyền ProductOS/GitHub connector, không phải lỗi mã đã được xác định.
+- **Quyết định/rủi ro:** tiếp tục chỉ xử lý thư mục CV đã xuất/cô lập; không kết nối Supabase Storage, không snapshot production, không chạy migration, không dùng CV/PII thật, không thay secrets, không phát hành. Cơ chế ổn định manifest giảm rủi ro thay thế/tác động trong lúc đọc nhưng không biến quy trình thành snapshot nguyên tử.
+- **Rollback:** revert các commit trên nhánh PR #65; thay đổi chỉ nằm trong công cụ ngoại tuyến và kiểm thử fixture, không cần migration hay thao tác dữ liệu production.
+- **Chưa kiểm thử:** Node test, build Pages, PostgreSQL staging, Browser QA trên head mới; backup/restore Supabase Storage staging; RPO/RTO; iOS Safari/VoiceOver; diễn tập rollback production.
+- **Việc tiếp theo:** xác minh đủ 5 workflow đúng head SHA mới; sửa theo log nếu có lỗi; đọc artifact EXPLAIN mới; tiếp tục kiểm tra CV Storage staging và các gate thiết bị thật trước khi chuyển PR khỏi Draft.
