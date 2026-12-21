@@ -29,9 +29,15 @@ export async function loadSavedPublicJobs(db,request,ids){
 }
 // Chỉ bật bằng cấu hình staging do người vận hành quản lý.
 export async function searchJobsOnServer(db,request,filters,page,company){
+ const bounded=(value,max)=>String(value??'').trim().slice(0,max);
+ const salaryOptions=new Set(['','negotiable','lt10','10to15','15to25','ge25']);
+ const sortOptions=new Set(['newest','oldest','salarydesc','salaryasc']);
+ const salary=bounded(filters.salary,24),sort=bounded(filters.sort,24);
  const data=await request(db.rpc('search_public_jobs_v2',{
- p_keyword:String(filters.keyword||'').slice(0,90),p_location:filters.location||'',p_industry:filters.industry||'',
- p_company:uuid.test(company||'')?company:null,p_page:Math.max(1,Math.min(10000,Math.trunc(page)||1)),p_size:pageSize,p_salary:filters.salary||'',p_sort:filters.sort||'newest'
+ p_keyword:bounded(filters.keyword,90),p_location:bounded(filters.location,80),p_industry:bounded(filters.industry,80),
+ p_company:typeof company==='string'&&uuid.test(company)?company:null,
+ p_page:Math.max(1,Math.min(10000,Math.trunc(Number(page))||1)),p_size:pageSize,
+ p_salary:salaryOptions.has(salary)?salary:'',p_sort:sortOptions.has(sort)?sort:'newest'
  }));
  if(!data||!Number.isSafeInteger(data.total)||data.total<0||!Number.isSafeInteger(data.publicTotal)||data.publicTotal<0||!Array.isArray(data.items)||!Array.isArray(data.locations)||!Array.isArray(data.industries)||data.items.length>pageSize||data.total>data.publicTotal||data.items.length>data.total||[...data.locations,...data.industries].some(v=>typeof v!=='string')||data.items.some(j=>!j||!uuid.test(j.id)||j.companies?.status!=='approved'))throw Error('Kết quả tìm kiếm không hợp lệ');
  return data;
@@ -228,7 +234,15 @@ export function createMarketplace({db,root,request,e,heading,onApply,onMessage=(
     root.querySelector('#detailApply').onclick=()=>onApply(job.id);
     bindApply();
   }
-  function safeWebsite(value){try{const url=new URL(value);return url.protocol==='https:'&&url.hostname.includes('.')?url.href:null}catch{return null}}
+  function safeWebsite(value){
+    if(typeof value!=='string'||!value.trim()||value.length>2048)return null;
+    try{
+      const url=new URL(value.trim());
+      if(url.protocol!=='https:'||!url.hostname.includes('.')||url.username||url.password)return null;
+      if(!/^[a-z0-9.-]+$/i.test(url.hostname)||url.hostname.startsWith('.')||url.hostname.endsWith('.')||url.hostname.includes('..'))return null;
+      return url.href;
+    }catch{return null}
+  }
   async function companyProfile(id){
     if(!uuid.test(id)){root.innerHTML=empty('Đường dẫn doanh nghiệp không hợp lệ');return}
     const company=await request(db.from('companies').select('id,name,description,location,status,industry,company_size,founded_year,website,benefits')

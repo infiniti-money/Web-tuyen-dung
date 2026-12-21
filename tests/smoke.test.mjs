@@ -557,3 +557,79 @@ test('review center requires admin and explicit feature flag',()=>{
  const a=read('src/app.js').split('async function adminReview()')[1].split('async function admin()')[0];
  assert.match(a,/profile\?\.role!=='admin'/);assert.match(a,/cfg\.reviewSignals!==true/);assert.match(a,/rpc\('admin_job_review_signals'/);assert.doesNotMatch(a,/\.insert\(|\.update\(|\.delete\(/);
 });
+
+
+test('phân trang tìm kiếm máy chủ luôn nằm trong giới hạn và chuẩn hóa đầu vào',async()=>{
+ const {searchJobsOnServer}=await import('../src/marketplace.js');
+ const pages=[];
+ const db={rpc(name,args){assert.equal(name,'search_public_jobs_v2');pages.push(args);return {total:0,publicTotal:0,items:[],locations:[],industries:[]}}};
+ const filters={keyword:'x'.repeat(120),location:'Hưng Yên',industry:'Kế toán',salary:'10to15',sort:'newest'};
+ await searchJobsOnServer(db,async value=>value,filters,10001,'');
+ await searchJobsOnServer(db,async value=>value,filters,2.9,'');
+ await searchJobsOnServer(db,async value=>value,filters,Number.NaN,'');
+ assert.deepEqual(pages.map(value=>value.p_page),[10000,2,1]);
+ assert.ok(pages.every(value=>value.p_size===12));
+ assert.ok(pages.every(value=>value.p_keyword.length===90));
+ assert.ok(pages.every(value=>value.p_location==='Hưng Yên'&&value.p_industry==='Kế toán'));
+ assert.ok(pages.every(value=>value.p_salary==='10to15'&&value.p_sort==='newest'));
+});
+
+
+test('giao diện tôn trọng giảm chuyển động, tương phản cao và tiêu điểm bàn phím',()=>{
+ const css=read('src/app.css');
+ assert.match(css,/@media\s*\(prefers-reduced-motion:\s*reduce\)/);
+ assert.match(css,/@media\s*\(prefers-contrast:\s*more\)/);
+ assert.match(css,/:focus-visible\s*\{[^}]*outline:\s*3px solid/s);
+});
+
+test('liên kết website doanh nghiệp chỉ chấp nhận HTTPS hợp lệ',()=>{
+ const source=read('src/marketplace.js');
+ const start=source.indexOf('function safeWebsite(value){');
+ const end=source.indexOf('\n  async function companyProfile',start);
+ assert.ok(start>=0&&end>start);
+ const safeWebsite=new Function(source.slice(start,end)+';return safeWebsite;')();
+ assert.equal(safeWebsite('https://example.com/jobs'),'https://example.com/jobs');
+ for(const value of ['javascript:alert(1)','http://example.com','data:text/html,hello','//example.com','not a URL'])assert.equal(safeWebsite(value),null,value);
+});
+
+
+
+test('P2: chỉ mục tìm kiếm dùng đúng các bộ lọc công khai và tránh chỉ mục trùng khóa chính',()=>{
+ const sql=read('supabase/migrations/20261221130000_p2_public_search_indexes.sql');
+ assert.ok(sql.includes('on public.jobs (created_at desc, id asc)'));
+ assert.ok(sql.includes('on public.jobs (location, created_at desc, id asc)'));
+ assert.ok(sql.includes('on public.jobs (industry, created_at desc, id asc)'));
+ assert.ok(sql.includes("where status = 'published'"));
+ assert.equal(sql.includes('on public.companies (id)'),false);
+});
+
+test('P3: giới hạn tần suất được thực thi ở PostgreSQL và tuần tự hóa yêu cầu đồng thời',()=>{
+ const sql=read('supabase/migrations/20261102002025_v21_application_and_job_rate_limits.sql');
+ for(const value of ['pg_advisory_xact_lock',"interval '30 minutes'",'recent>=15',"interval '24 hours'",'recent>=50','enforce_candidate_apply_rate','enforce_employer_job_rate'])assert.ok(sql.includes(value),value);
+});
+
+test('P3: RLS và quyền hồ sơ được giới hạn ở cơ sở dữ liệu',()=>{
+ const sql=read('supabase/schema.sql');
+ for(const table of ['profiles','companies','jobs','applications'])assert.ok(sql.includes('alter table public.'+table+' enable row level security'),table);
+ assert.ok(sql.includes('create policy "own or admin profile read"'));
+ assert.ok(sql.includes('create policy "candidate employer admin view applications"'));
+ assert.ok(sql.includes('grant update(full_name,phone) on public.profiles to authenticated'));
+ assert.ok(sql.includes('guard_profile_role'));
+});
+
+
+test('P2: tìm kiếm loại bỏ bộ lọc ngoài danh sách và giới hạn chuỗi đầu vào',async()=>{
+ const {searchJobsOnServer}=await import('../src/marketplace.js');
+ let args;
+ const db={rpc(name,value){assert.equal(name,'search_public_jobs_v2');args=value;return {total:0,publicTotal:0,items:[],locations:[],industries:[]}}};
+ await searchJobsOnServer(db,async value=>value,{
+  keyword:'  '+ 'k'.repeat(120),location:'l'.repeat(120),industry:'i'.repeat(120),salary:'__proto__',sort:'delete all'
+ },'3.8',{id:'not-a-uuid'});
+ assert.equal(args.p_keyword.length,90);
+ assert.equal(args.p_location.length,80);
+ assert.equal(args.p_industry.length,80);
+ assert.equal(args.p_salary,'');
+ assert.equal(args.p_sort,'newest');
+ assert.equal(args.p_page,3);
+ assert.equal(args.p_company,null);
+});
