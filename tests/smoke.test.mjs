@@ -557,3 +557,25 @@ test('review center requires admin and explicit feature flag',()=>{
  const a=read('src/app.js').split('async function adminReview()')[1].split('async function admin()')[0];
  assert.match(a,/profile\?\.role!=='admin'/);assert.match(a,/cfg\.reviewSignals!==true/);assert.match(a,/rpc\('admin_job_review_signals'/);assert.doesNotMatch(a,/\.insert\(|\.update\(|\.delete\(/);
 });
+
+
+test('thông báo mới thay thế bộ hẹn giờ cũ và không lỗi khi thiếu vùng thông báo',()=>{
+ const app=read('src/app.js'),start=app.indexOf('function note('),end=app.indexOf('\\nfunction fail(',start);
+ assert.ok(start>=0&&end>start);
+ const timers=new Map(),cleared=[],classes=new Set();
+ let next=0,alert={textContent:'',classList:{add:x=>classes.add(x),remove:x=>classes.delete(x)}};
+ const note=new Function('q','clearTimeout','setTimeout','let noteTimer;'+app.slice(start,end)+';return note;')(
+  selector=>selector==='#alert'?alert:null,
+  id=>cleared.push(id),
+  callback=>{const id=++next;timers.set(id,callback);return id}
+ );
+ note('Thông báo cũ');note('Thông báo mới');
+ assert.equal(alert.textContent,'Thông báo mới');
+ assert.deepEqual(cleared,[1]);
+ assert.equal(classes.has('show'),true);
+ timers.get(2)();
+ assert.equal(classes.has('show'),false);
+ alert=null;
+ assert.doesNotThrow(()=>note('Không có vùng thông báo'));
+ assert.equal(next,2);
+});
