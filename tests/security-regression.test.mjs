@@ -4,6 +4,7 @@ import {readFileSync} from 'node:fs';
 
 const sql=readFileSync('supabase/schema.sql','utf8');
 const app=readFileSync('src/app.js','utf8');
+const migration=readFileSync('supabase/migrations/20261221000200_p3_private_employer_applications.sql','utf8');
 
 test('RLS remains enabled for every private recruitment table',()=>{
  for(const table of ['profiles','companies','jobs','applications'])
@@ -13,6 +14,8 @@ test('RLS remains enabled for every private recruitment table',()=>{
  assert.ok(sql.includes('where c.owner_id=auth.uid() and app_private.is_employer()'));
  assert.ok(sql.includes('returns table(id uuid, job_id uuid, full_name text, cover_letter text'));
  assert.ok(sql.includes('revoke all on function public.employer_applications() from public,anon'));
+ assert.ok(migration.includes('drop policy if exists \\"candidate employer admin view applications\\"'));
+ assert.ok(migration.includes('candidate_id=auth.uid() or app_private.is_admin()'));
 });
 
 test('employer applicant data is returned only by the scoped private function',()=>{
