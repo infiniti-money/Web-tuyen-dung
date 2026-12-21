@@ -10,6 +10,19 @@ create table public.application_interviews (
 );
 alter table public.application_interviews enable row level security;
 revoke all on public.application_interviews from public,anon,authenticated;
+create schema if not exists app_private;
+create or replace function app_private.employer_can_access_application(p_application uuid,p_require_shortlisted boolean default false)
+returns boolean language sql stable security definer set search_path='' as $helper$
+ select exists(
+  select 1 from public.applications a
+  join public.jobs j on j.id=a.job_id
+  join public.companies c on c.id=j.company_id
+  where a.id=p_application and c.owner_id=auth.uid() and c.status='approved'
+    and (not p_require_shortlisted or a.status='shortlisted')
+ )
+$helper$;
+revoke all on function app_private.employer_can_access_application(uuid,boolean) from public,anon;
+grant execute on function app_private.employer_can_access_application(uuid,boolean) to authenticated;
 grant select on public.application_interviews to authenticated;
 grant insert(application_id,starts_at,duration_minutes,status),
  update(starts_at,duration_minutes,status) on public.application_interviews to authenticated;
@@ -54,19 +67,6 @@ with check (exists(select 1 from public.application_interviews i join public.app
  where i.application_id=interview_responses.application_id and i.revision=interview_responses.revision and i.status='scheduled' and i.starts_at>now() and a.candidate_id=(select auth.uid())));
 -- Staging: ràng buộc chống chồng lịch tại DB, kể cả giao dịch đồng thời.
 create extension if not exists btree_gist;
-create schema if not exists app_private;
-create or replace function app_private.employer_can_access_application(p_application uuid,p_require_shortlisted boolean default false)
-returns boolean language sql stable security definer set search_path='' as $helper$
- select exists(
-  select 1 from public.applications a
-  join public.jobs j on j.id=a.job_id
-  join public.companies c on c.id=j.company_id
-  where a.id=p_application and c.owner_id=auth.uid() and c.status='approved'
-    and (not p_require_shortlisted or a.status='shortlisted')
- )
-$helper$;
-revoke all on function app_private.employer_can_access_application(uuid,boolean) from public,anon;
-grant execute on function app_private.employer_can_access_application(uuid,boolean) to authenticated;
 create table app_private.interview_slot_reservations(
  application_id uuid primary key references public.application_interviews(application_id) on delete cascade,
  candidate_id uuid not null, employer_id uuid not null, slot tstzrange not null,
