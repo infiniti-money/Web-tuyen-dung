@@ -180,3 +180,20 @@
 - **Kiểm thử chưa thực hiện trong lượt:** không chạy lại Node/build/Playwright cục bộ; không backup/restore Supabase Storage staging, không kiểm thử iOS Safari/VoiceOver, không kiểm thử RPO/RTO hoặc diễn tập rollback production. Các kết quả CI nêu trên là bằng chứng của head SHA đã chạy, không phải kiểm thử thủ công mới.
 - **Rủi ro và rollback:** rủi ro chính còn lại là khoảng cách giữa backup thư mục xuất và phục hồi Storage/DB thực tế, cùng các gate thiết bị và vận hành. Nếu PR #65 phát sinh hồi quy, revert commit gây lỗi trên nhánh tích hợp; không cần migration production cho thay đổi ngoại tuyến hiện tại.
 - **Việc tiếp theo:** lấy artifact PostgreSQL/EXPLAIN của head hiện tại; bổ sung kiểm tra restore Storage trên staging cô lập, RPO/RTO và xác minh iOS; xử lý PR #46/#49 theo trạng thái CI/độ trễ so với main; chỉ chuyển PR #65 khỏi Draft khi bằng chứng nghiệm thu còn thiếu được bổ sung.
+
+
+## 22/12/2026 — 02:03 GMT+7 — P1 trợ năng giao diện
+
+- **Mục tiêu:** bổ sung hỗ trợ thiết lập giảm chuyển động và chế độ tương phản cưỡng bức mà không thay đổi luồng nghiệp vụ.
+- **Vai trò logic tham gia:** A01 điều phối; A02 roadmap; A03 kiến trúc; A05 UX; A06 UI; A07 frontend; A17 bảo mật/trợ năng; A19 kiểm thử; A20 kiểm thử trình duyệt; A21 CI; A22 rà soát; A24 tài liệu. Đây là vai trò logic trong một lượt thực thi, không phải các tiến trình độc lập.
+- **SHA trước:** `8840ef009ef5546356fc534b8106db656260ab3d`.
+- **SHA mã:** `b6a3d5180dbf351ca99d6bddda9c349a18aff699`. **SHA tài liệu roadmap:** `cac458e7f110da6884754dac22f6638c9153c1b2`.
+- **Nhánh:** `integration/p0-p8-20261221`; **PR:** #65 (Draft, đang mở).
+- **Tệp:** `src/app.css` — thêm `prefers-reduced-motion: reduce` để tắt chuyển động/scroll mượt không thiết yếu; thêm `forced-colors: active` để giữ focus rõ ràng, đường viền và màu hệ thống cho thành phần giao diện. `docs/agent-control/roadmap.md` — ghi tiến độ P1 và rollback.
+- **Lỗi/nguyên nhân:** chưa có lỗi runtime được xác minh; phát hiện khoảng trống hỗ trợ hai chế độ trợ năng ở lớp CSS.
+- **Quyết định:** bổ sung CSS tăng cường lũy tiến, không thay đổi JavaScript, API, dữ liệu hay cấu hình production.
+- **Kiểm thử:** 5 workflow thành công đã được truy vấn trên SHA trước `8840ef009ef5546356fc534b8106db656260ab3d` (Validate website, Browser QA, agent configuration, PostgreSQL staging, Pages validation). Chưa có kết quả cho các SHA mới; không kế thừa CI cũ.
+- **Chưa kiểm thử:** Chromium/WebKit với Windows High Contrast/forced-colors, VoiceOver, NVDA và iOS; chưa chạy build/test cục bộ trong lượt này.
+- **Rủi ro:** một số thành phần có màu/ảnh nền có thể cần hiệu chỉnh khi kiểm thử forced-colors thực tế.
+- **Rollback:** revert commit CSS `b6a3d5180dbf351ca99d6bddda9c349a18aff699`; chỉ hoàn nguyên CSS, không có migration.
+- **Việc tiếp theo:** xác minh CI đúng SHA mới; chạy Browser QA với reduced-motion/forced-colors; tiếp tục P0 backup/restore CV và P2/P3/P4 theo roadmap.
