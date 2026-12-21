@@ -72,3 +72,12 @@ Ba workflow lỗi: kiểm tra tĩnh nhận diện từ khóa trong chú thích, 
 - P0: PR #51 giữ bản vá đồng bộ phiên/tài khoản; PR #46 giữ kiểm thử toàn vẹn CV. Hai PR vẫn chờ merge gate và kiểm tra base SHA.
 - Kiểm thử tự động sẽ chạy qua CI của PR #56 trên SHA cập nhật; chưa xác minh trình đọc màn hình, tải thực tế, RLS bằng vai trò staging, backup/restore Supabase thật hoặc migration production.
 - Rollback: revert commit CSS/JS và migration trên nhánh; migration chỉ tạo index nên nếu đã áp dụng staging có thể gỡ index theo tên trong migration sau khi xác minh truy vấn.
+
+
+## 21/12/2026 — Cập nhật P1–P3: mã chạy và hồi quy trên nhánh PR #56
+- P1: `src/app.css` có Liquid Glass kèm fallback, trạng thái focus 3px, vùng chạm 44px, điều hướng mobile và chế độ giảm chuyển động/tương phản cao.
+- P2: `src/marketplace.js` giới hạn/chuẩn hóa tham số RPC và kiểm tra cấu trúc kết quả; migration `20261221130000_p2_public_search_indexes.sql` tạo index partial cho truy vấn công khai theo thời gian, địa điểm, ngành nghề. Đã bỏ index trùng khóa chính `companies(id)`.
+- P3: `safeWebsite()` chỉ nhận HTTPS, từ chối userinfo/hostname sai định dạng/URL dài; nội dung hiển thị vẫn qua HTML escaping. Cơ chế chống spam PostgreSQL đã có trong migration `20261102002025_v21_application_and_job_rate_limits.sql` với advisory transaction lock và ngưỡng ứng tuyển/đăng tin; RLS và bảo vệ vai trò đã có trong `supabase/schema.sql`.
+- Hồi quy mới trong `tests/smoke.test.mjs` kiểm tra index P2, giới hạn spam, RLS và quyền hồ sơ. Commit mã P2: `e839aa2086416aca09182142356295a989b8688d`; commit kiểm thử P2/P3: `18b754d6b68b1d26e094a2d15853bc27f9fe2ff6`.
+- P0 vẫn nằm ở PR #51 (đồng bộ phiên/tài khoản) và PR #46 (manifest SHA-256 CV fixture). Chưa có xác nhận phục hồi Supabase Storage thực, RPO/RTO, snapshot nguyên tử hoặc kiểm thử quyền bằng tài khoản staging thực.
+- CI của SHA mới cần đợi GitHub ghi nhận; không merge/deploy production trong lượt này. Rollback: revert các commit trên nhánh PR #56; nếu migration đã chạy trên staging, chỉ gỡ các index mới sau khi kiểm tra kế hoạch truy vấn.
