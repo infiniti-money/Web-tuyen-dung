@@ -1,0 +1,83 @@
+/* Hỗ trợ chế độ tương phản bắt buộc của Windows, macOS và trình duyệt. */
+@media (forced-colors: active) {
+  :root { color-scheme: light dark; }
+  body { background: Canvas; color: CanvasText; }
+  .site-header,
+  .panel,
+  .job,
+  .stat-card,
+  .advanced-search,
+  .interview-card,
+  .empty-state,
+  .shortcut-card,
+  .rights-item,
+  .privacy-article,
+  .panel.soft {
+    background: Canvas;
+    color: CanvasText;
+    border: 1px solid CanvasText;
+    box-shadow: none;
+    backdrop-filter: none;
+  }
+  h1, h2, h3, h4,
+  .brand, .brand-name, .table-title,
+  .stat-card strong, .company-mini strong {
+    color: CanvasText;
+  }
+  a, .text-link, .company-text-link,
+  .account-quick-links a, .footer-links a {
+    color: LinkText;
+  }
+  button, .button,
+  button.secondary, button.ghost,
+  .button.secondary {
+    background: ButtonFace;
+    color: ButtonText;
+    border: 1px solid ButtonText;
+    box-shadow: none;
+  }
+  button:disabled { color: GrayText; border-color: GrayText; }
+  :focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 3px;
+  }
+  .badge, .pill, .quick-filter, .saved-counter,
+  .nav-link.active, .nav-link:hover {
+    background: Canvas;
+    color: CanvasText;
+    border: 1px solid CanvasText;
+  }
+  .workspace-hero, .company-profile-hero {
+    background: Canvas;
+    color: CanvasText;
+    border: 2px solid CanvasText;
+    box-shadow: none;
+  }
+  .workspace-hero :is(h1, p, .eyebrow, .hero-count),
+  .company-profile-hero :is(h1, p, .eyebrow) {
+    color: CanvasText;
+  }
+  .site-footer {
+    background: Canvas;
+    color: CanvasText;
+    border-top: 1px solid CanvasText;
+  }
+  .site-footer strong, .site-footer small { color: CanvasText; }
+  input, select, textarea {
+    background: Field;
+    color: FieldText;
+    border: 1px solid FieldText;
+  }
+  .job-logo, .company-profile-logo, .account-avatar,
+  .auth-icon, .google-mark {
+    background: Canvas;
+    color: CanvasText;
+    border: 1px solid CanvasText;
+  }
+  #alert {
+    background: Canvas;
+    color: CanvasText;
+    border: 2px solid CanvasText;
+    box-shadow: none;
+  }
+}
