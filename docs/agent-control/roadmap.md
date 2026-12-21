@@ -55,3 +55,9 @@ PR #44 đã merge tại 66eacaa846a82c249e574d75300b63d5b2cb3f91 sau 4 workflow 
 
 ## 03/12/2026 — Sửa CI PR #45
 Ba workflow lỗi: kiểm tra tĩnh nhận diện từ khóa trong chú thích, kiểm thử in CV không hiển thị do selector ẩn wrapper. Sửa chú thích và selector in, giữ nguyên kiểm thử bảo mật và trình duyệt. Chờ CI trên SHA mới; không đổi production.
+
+## 21/12/2026 — P1 trợ năng hệ thống
+- [x] Bổ sung CSS `forced-colors: active` cho bề mặt, điều khiển, badge và focus.
+- [x] Mở rộng `prefers-reduced-motion: reduce` để giảm animation/transition toàn cục.
+- [x] Thêm kiểm thử smoke xác nhận các quy tắc CSS bắt buộc.
+- [ ] Chờ CI trên head SHA mới; chưa kiểm thử NVDA/VoiceOver hoặc Windows High Contrast trên thiết bị thật.
