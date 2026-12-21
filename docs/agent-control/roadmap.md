@@ -55,3 +55,21 @@ PR #44 đã merge tại 66eacaa846a82c249e574d75300b63d5b2cb3f91 sau 4 workflow 
 
 ## 03/12/2026 — Sửa CI PR #45
 Ba workflow lỗi: kiểm tra tĩnh nhận diện từ khóa trong chú thích, kiểm thử in CV không hiển thị do selector ẩn wrapper. Sửa chú thích và selector in, giữ nguyên kiểm thử bảo mật và trình duyệt. Chờ CI trên SHA mới; không đổi production.
+
+## 13/12/2026 — P1 vòng đời thông báo
+- Base 2072ce5; commit mã bb066633b7119dc03c764cf27a5d6033e5dd1a74. Nhánh dev/notification-lifecycle-20261213.
+- src/app.js: hủy timer thông báo trước khi hiển thị thông báo mới; xử lý thiếu phần tử alert.
+- Chưa chạy smoke, build Pages, Playwright hoặc nghiệm thu toàn diện. PR #46 và #49 còn draft; không gộp main trước nghiệm thu phát hành.
+- Tiếp theo: kiểm thử timer chồng lấn, kiểm tra CI đúng SHA, xử lý điều hướng bất đồng bộ. Rollback: revert commit mã trên nhánh phát triển.
+
+
+## 21/12/2026 — P1 vòng đời thông báo
+Bổ sung kiểm thử hồi quy thực thi hàm thông báo với bộ hẹn giờ giả: thông báo mới hủy bộ hẹn giờ cũ, nội dung mới được giữ đủ thời gian, callback mới ẩn thông báo và thiếu vùng thông báo không làm phát sinh lỗi. Chỉ kiểm thử cục bộ trong Node; CI của PR #50 cần xác nhận trên SHA mới. Không thay đổi backend, dữ liệu, cấu hình production hoặc gửi thông báo thật. Quay lui bằng revert commit kiểm thử.
+
+
+## 21/12/2026 — P1: sửa CI kiểm thử vòng đời thông báo, PR #50
+- SHA ban đầu `48ce5170ba7c4c1f878dcd608db28b0d757ccedf`: Validate website và Pages validation thất bại; Agent config, PostgreSQL staging và Browser QA đạt.
+- Đọc log xác định hai lỗi trong kiểm thử mới: điểm neo tìm `\\nfunction fail(` sai kiểu newline; sau khi sửa, fake timer ghi nhận `clearTimeout(undefined)` trước lần `setTimeout` đầu tiên.
+- Commit sửa điểm neo `45608246ec012f28e84cd7d9230657a41f38d0f6`; commit sửa fake timer `0e0e622c29d6cf0f892ce14e32f6fd11b279aa2b`; commit nhật ký `c691617914773510a8a9ced50981ebefb235b93e`.
+- Chỉ thay `tests/smoke.test.mjs` và tài liệu. SHA mới nhất cần xác minh CI sau cập nhật nhật ký/roadmap; không thay logic production, không merge/deploy.
+- Tiếp theo: xác nhận CI đúng SHA mới; đồng thời tiếp tục P0/P3 PR #51 và P0 PR #46 theo từng phần.
