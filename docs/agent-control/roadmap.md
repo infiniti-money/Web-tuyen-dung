@@ -61,3 +61,7 @@ Ba workflow lỗi: kiểm tra tĩnh nhận diện từ khóa trong chú thích, 
 - src/app.js: hủy timer thông báo trước khi hiển thị thông báo mới; xử lý thiếu phần tử alert.
 - Chưa chạy smoke, build Pages, Playwright hoặc nghiệm thu toàn diện. PR #46 và #49 còn draft; không gộp main trước nghiệm thu phát hành.
 - Tiếp theo: kiểm thử timer chồng lấn, kiểm tra CI đúng SHA, xử lý điều hướng bất đồng bộ. Rollback: revert commit mã trên nhánh phát triển.
+
+
+## 21/12/2026 — P1 vòng đời thông báo
+Bổ sung kiểm thử hồi quy thực thi hàm thông báo với bộ hẹn giờ giả: thông báo mới hủy bộ hẹn giờ cũ, nội dung mới được giữ đủ thời gian, callback mới ẩn thông báo và thiếu vùng thông báo không làm phát sinh lỗi. Chỉ kiểm thử cục bộ trong Node; CI của PR #50 cần xác nhận trên SHA mới. Không thay đổi backend, dữ liệu, cấu hình production hoặc gửi thông báo thật. Quay lui bằng revert commit kiểm thử.
