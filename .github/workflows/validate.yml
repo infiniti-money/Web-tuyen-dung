@@ -28,13 +28,17 @@ jobs:
           node --check src/profile-contact.js
           node --check sw.js
           node --check scripts/build-pages.mjs
+          node --check scripts/verify-pages-artifact.mjs
           node --check cloudflare/supabase-keepalive/src/index.mjs
           node --test tests/smoke.test.mjs
           node --test tests/cloudflare-keepalive.test.mjs
           node --test tests/notification-security.test.mjs
           node --test tests/query-indexes.test.mjs
           node --test tests/security-regression.test.mjs
+          node --test tests/service-worker-security.test.mjs tests/push-subscription-ownership.test.mjs
           node scripts/build-pages.mjs
+          node scripts/verify-pages-artifact.mjs
+          test -f dist/release-manifest.json
           test -f dist/index.html
           test -f dist/app.html
           test -f dist/sw.js
