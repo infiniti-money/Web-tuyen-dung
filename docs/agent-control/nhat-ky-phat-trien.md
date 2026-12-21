@@ -257,3 +257,18 @@
 - Rủi ro: màu hệ thống có thể làm giảm sắc thái thương hiệu trong chế độ tương phản cao; đây là hành vi có chủ đích để ưu tiên khả năng đọc.
 - Rollback: revert hai commit CSS và test trên nhánh tích hợp; không cần migration và không tác động production.
 - Việc tiếp theo: xác minh workflow đúng head SHA, sửa lỗi theo log; tiếp tục P0 backup/restore CV staging và các gate P2–P8.
+
+
+## 22/12/2026 05:56 GMT+7 — P1 cải thiện focus bàn phím
+
+- Vai trò logic thực sự tham gia: A01 điều phối; A03 kiến trúc; A07 frontend; A17 trợ năng; A19 kiểm thử; A20 trình duyệt; A21 CI; A22 rà soát; A24 tài liệu. Đây là phân vai công việc, không phải 24 tiến trình độc lập.
+- Mục tiêu: tăng độ nhận diện focus bàn phím và skip-link trong Windows forced-colors.
+- Main SHA đối chiếu: `27677045c2a8775a867c25b7fce7e1a135dee02f`; không sửa main. Nhánh: `integration/p0-p8-20261221`; PR: #65 Draft.
+- Tệp thay đổi: `src/app.css` thêm viền focus `Highlight` trong forced-colors; `tests/accessibility-css.test.mjs` thêm kiểm thử tĩnh; roadmap và nhật ký được nối tiếp.
+- Lỗi/nguyên nhân: focus outline hiện dùng màu cố định; trong forced-colors cần chỉ định system color để tăng tương phản nhất quán.
+- Quyết định: chỉ bổ sung quy tắc CSS trong media query forced-colors, không ảnh hưởng giao diện thường, API, dữ liệu hay production.
+- Kiểm thử: đã thêm assertion node:test; chưa chạy Node/build cục bộ. Head trước lượt `ffaf81be47322bde54c8dda5bd524ca4a92cf4b4` có 5 workflow completed/success (Validate, Pages, Browser QA, Agent configuration, PostgreSQL staging); không áp dụng kết quả này cho SHA mới.
+- Chưa kiểm thử: CI đúng SHA mới, Windows High Contrast, bàn phím thực tế, NVDA/VoiceOver, iOS Safari.
+- Rủi ro: kiểm thử regex tĩnh không thay thế kiểm tra trình duyệt; cần rà soát CSS cascade thực tế.
+- Rollback: revert commit CSS, test và tài liệu trên nhánh PR #65; không cần migration.
+- Việc tiếp theo: xác minh CI đúng head SHA; xử lý xung đột/base PR #65 sau khi kiểm tra compare và diff; tiếp tục P0 Storage staging và các gate P2–P8.
