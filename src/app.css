@@ -704,3 +704,15 @@ html[data-theme="dark"]{--glass-elevation:0 12px 32px #0005;--glass-focus:#8ed6f
 @media(forced-colors:active){
   :focus-visible,.skip-link:focus{outline:2px solid Highlight;outline-offset:3px}
 }
+
+
+/* P1 — Làm rõ skip-link khi nhận tiêu điểm trong chế độ màu cưỡng bức. */
+@media (forced-colors: active) {
+  .skip-link:focus {
+    color: LinkText;
+    background: Canvas;
+    border: 1px solid Highlight;
+    outline: 2px solid Highlight;
+    outline-offset: 3px;
+  }
+}
