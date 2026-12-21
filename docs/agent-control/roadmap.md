@@ -52,3 +52,9 @@ Head khi đó `94aaf970a39d5e1b57c2df67620ddabf501a7670`; đã xác minh cây Gi
 - Commit test: `9a18c55f38d35dee196ac956017428d0cec0eab6`; commit workflow: `b22b3eec0b4746a1ac0dac099c73662138538bd8`.
 - Chưa chạy cục bộ; CI đúng SHA mới đang chờ. Các workflow 5/5 trên SHA cũ không được xem là bằng chứng cho test mới.
 - Bước tiếp theo: xác minh CI head mới, mở rộng đường đi bookmark có upsert và lỗi truy vấn; tiếp tục P0–P8.
+
+
+## 21/12/2026 19:59 GMT+7 — Đối chiếu CI P0
+- PR #51 head 8fd03a4eab44b666afccccac5c3286527494ec26: 5 workflow pull_request hoàn tất success (Validate, Browser QA, PostgreSQL staging, Agent configuration, Pages validation). Xem nhật ký để biết run ID.
+- PR #51 vẫn Draft; chưa merge/phát hành. Chưa xác minh branch protection/required checks; không lấy CI SHA này làm bằng chứng cho các PR khác.
+- PR #46/#49/#56/#57 vẫn mở Draft theo metadata đã đọc. P0 tiếp tục ưu tiên đồng bộ phiên và phục hồi CV; backup Supabase Storage/RPO/RTO còn thiếu.
