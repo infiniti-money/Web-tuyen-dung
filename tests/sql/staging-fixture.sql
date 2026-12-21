@@ -10,7 +10,7 @@ grant execute on function app_private.is_admin() to authenticated;
 grant usage on schema auth to anon,authenticated;
 create table public.companies(id uuid primary key,owner_id uuid,name text,status text);
 create table public.jobs(id uuid primary key,company_id uuid references public.companies,title text,description text,requirements text,location text,industry text,salary_min integer,salary_max integer,status text,created_at timestamptz);
-create table public.applications(id uuid primary key,job_id uuid references public.jobs,candidate_id uuid,status text);
+create table public.applications(id uuid primary key,job_id uuid references public.jobs,candidate_id uuid,status text,created_at timestamptz not null default now());
 alter table public.companies enable row level security;
 alter table public.jobs enable row level security;
 alter table public.applications enable row level security;
