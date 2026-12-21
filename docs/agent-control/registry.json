@@ -1,0 +1,101 @@
+{
+  "repository": "infiniti-money/Web-tuyen-dung",
+  "roles": [
+    {
+      "id": "A01",
+      "name": "Điều phối"
+    },
+    {
+      "id": "A02",
+      "name": "Quản lý roadmap"
+    },
+    {
+      "id": "A03",
+      "name": "Kiến trúc"
+    },
+    {
+      "id": "A04",
+      "name": "Nghiên cứu sản phẩm"
+    },
+    {
+      "id": "A05",
+      "name": "UX"
+    },
+    {
+      "id": "A06",
+      "name": "UI"
+    },
+    {
+      "id": "A07",
+      "name": "Frontend"
+    },
+    {
+      "id": "A08",
+      "name": "Backend"
+    },
+    {
+      "id": "A09",
+      "name": "Dữ liệu"
+    },
+    {
+      "id": "A10",
+      "name": "Tìm kiếm việc làm"
+    },
+    {
+      "id": "A11",
+      "name": "Hồ sơ ứng viên/CV"
+    },
+    {
+      "id": "A12",
+      "name": "Nhà tuyển dụng"
+    },
+    {
+      "id": "A13",
+      "name": "Quản lý tin"
+    },
+    {
+      "id": "A14",
+      "name": "Ứng tuyển"
+    },
+    {
+      "id": "A15",
+      "name": "Thông báo"
+    },
+    {
+      "id": "A16",
+      "name": "Quản trị"
+    },
+    {
+      "id": "A17",
+      "name": "Bảo mật và quyền riêng tư"
+    },
+    {
+      "id": "A18",
+      "name": "Hiệu năng/SEO"
+    },
+    {
+      "id": "A19",
+      "name": "Kiểm thử đơn vị"
+    },
+    {
+      "id": "A20",
+      "name": "E2E/accessibility"
+    },
+    {
+      "id": "A21",
+      "name": "CI/CD"
+    },
+    {
+      "id": "A22",
+      "name": "Review"
+    },
+    {
+      "id": "A23",
+      "name": "Phát hành/rollback"
+    },
+    {
+      "id": "A24",
+      "name": "Tài liệu"
+    }
+  ]
+}

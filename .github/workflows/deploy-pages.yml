@@ -1,0 +1,70 @@
+name: Validate and deploy Hưng Yên Jobs to GitHub Pages
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check JavaScript syntax
+        run: |
+          node --input-type=module --check < src/app.js
+          node --check src/marketplace.js
+          node --check src/bookmarks.js
+          node --check src/account-features.js
+          node --check src/push-notifications.js
+          node --check src/pdf-safety.js
+          node --check src/privacy-rights.js
+          node --check src/turnstile-auth.js
+          node --check src/google-auth.js
+          node --check src/profile-contact.js
+          node --check sw.js
+      - name: Automated smoke tests and privacy checks
+        run: |
+          node --test tests/smoke.test.mjs
+  deploy:
+    if: github.event_name != 'pull_request'
+    needs: validate
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+      actions: read
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build safe production artifact
+        run: node scripts/build-pages.mjs
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+          name: github-pages-${{ github.run_attempt }}
+      - name: Wait for Pages artifact metadata
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT_NAME: github-pages-${{ github.run_attempt }}
+        run: |
+          for attempt in $(seq 1 15); do
+            count=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?per_page=100" --jq '.artifacts[] | select(.expired == false) | .name' | grep -Fxc "$ARTIFACT_NAME" || true)
+            if [ "$count" = 1 ]; then exit 0; fi
+            sleep 4
+          done
+          echo "::error::Pages artifact metadata unavailable or ambiguous"
+          exit 1
+      - id: deployment
+        uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}

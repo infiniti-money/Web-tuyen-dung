@@ -1,0 +1,26 @@
+# 24 vai trò logic
+
+- A01: Điều phối
+- A02: Quản lý roadmap
+- A03: Kiến trúc
+- A04: Nghiên cứu sản phẩm
+- A05: UX
+- A06: UI
+- A07: Frontend
+- A08: Backend
+- A09: Dữ liệu
+- A10: Tìm kiếm việc làm
+- A11: Hồ sơ ứng viên/CV
+- A12: Nhà tuyển dụng
+- A13: Quản lý tin
+- A14: Ứng tuyển
+- A15: Thông báo
+- A16: Quản trị
+- A17: Bảo mật và quyền riêng tư
+- A18: Hiệu năng/SEO
+- A19: Kiểm thử đơn vị
+- A20: E2E/accessibility
+- A21: CI/CD
+- A22: Review
+- A23: Phát hành/rollback
+- A24: Tài liệu
