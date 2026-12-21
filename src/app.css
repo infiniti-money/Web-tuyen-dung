@@ -678,3 +678,24 @@ html[data-theme="dark"]{--glass-elevation:0 12px 32px #0005;--glass-focus:#8ed6f
   }
   button:disabled { color: GrayText; }
 }
+
+
+/* P1 — Bảo đảm các hero có chữ trắng vẫn đọc được trong forced-colors. */
+@media (forced-colors: active) {
+  :is(.workspace-hero,.company-profile-hero) {
+    forced-color-adjust: auto;
+    color: CanvasText;
+    background: Canvas;
+    border: 1px solid CanvasText;
+    box-shadow: none;
+  }
+  :is(.workspace-hero,.company-profile-hero) :is(h1,h2,h3,p,.eyebrow,.hero-count) {
+    color: CanvasText;
+  }
+  .hero-count b,
+  .company-profile-logo {
+    color: CanvasText;
+    background: Canvas;
+    border-color: CanvasText;
+  }
+}
