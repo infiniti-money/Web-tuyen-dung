@@ -15,7 +15,7 @@ test('accepts valid PDF header with permitted leading bytes',async()=>{
 });
 
 test('rejects a PDF signature outside the permitted header window',async()=>{
- const prefix=new Uint8Array(HEADER_SCAN_BYTES+1).fill(0);
+ const prefix=new Uint8Array(1025).fill(0);
  const bytes=Buffer.concat([prefix,Buffer.from('%PDF-1.7')]);
  await assert.rejects(()=>validateCvPdf(new File([bytes],'cv.pdf',{type:'application/pdf'})),/chữ ký PDF hợp lệ/);
 });
