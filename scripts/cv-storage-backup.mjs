@@ -53,7 +53,7 @@ export async function backupDirectory(sourcePath, backupPath) {
       version: 1,
       createdAt: new Date().toISOString(),
       files: expected
-    }, null, 2) + '\n', { flag: 'wx', mode: 0o600 });
+    }, null, 2), { flag: 'wx', mode: 0o600 });
     await rename(temporary, destination);
     return { destination, files: expected.length, manifest: expected };
   } catch (error) {
