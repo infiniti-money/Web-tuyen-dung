@@ -166,3 +166,9 @@ Head khi đó `94aaf970a39d5e1b57c2df67620ddabf501a7670`; đã xác minh cây Gi
 - Đây là cải thiện lớp trình bày, không thay đổi JavaScript, API, dữ liệu hoặc cấu hình triển khai.
 - Chưa chạy Node/build cục bộ hoặc kiểm thử Windows High Contrast thật; cần CI đúng SHA mới và kiểm thử bàn phím thực tế.
 - Rollback: revert hai commit CSS và test; không cần migration.
+
+
+## 22/12/2026 — P1 skip-link trong forced-colors
+- Bổ sung màu chữ LinkText, nền Canvas, viền và focus indicator Highlight cho skip-link khi nhận tiêu điểm trong forced-colors.
+- Có kiểm thử hồi quy tĩnh trong `tests/accessibility-css.test.mjs`; chờ CI đúng SHA và kiểm tra trình duyệt thực tế.
+- Không thay đổi runtime, dữ liệu hoặc production; rollback bằng revert CSS/test.
