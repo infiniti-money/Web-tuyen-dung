@@ -240,3 +240,20 @@
 - Main hiện hành được xác định qua base SHA của PR #66: 27677045c2a8775a867c25b7fce7e1a135dee02f. PR #65 vẫn khai báo base_sha b22710116ab8875b82ea11f90e8b1d2bdc4d80f7. Compare cho thấy main có hai commit mới so với base PR cũ; cần đồng bộ an toàn sau khi đọc diff/conflict cụ thể.
 - SHA 14f2b138fa6595614cea6715504a8ec7d743d92e có 5 workflow pull_request completed/success; không áp dụng kết quả này cho head mới f4947a00.
 - Rollback các thay đổi P1: revert commit kiểm thử, roadmap và nhật ký trên nhánh PR #65; không cần migration.
+
+
+## 22/12/2026 04:58 GMT+7 — P1: tương phản cho khu vực hero
+
+- Vai trò logic thực sự tham gia: A01 điều phối; A03 kiến trúc; A05 UX; A06 UI; A07 frontend; A17 trợ năng; A19 kiểm thử; A20 trình duyệt; A21 CI/CD; A22 GitHub; A24 tài liệu. Đây là phân vai công việc, không phải 24 tiến trình độc lập.
+- Mục tiêu: khắc phục vùng hero có chữ trắng/nền gradient khó đọc khi hệ điều hành bật forced-colors.
+- Main/base SHA đối chiếu: b22710116ab8875b82ea11f90e8b1d2bdc4d80f7; main không bị thay đổi. Nhánh tích hợp đang ahead 51 commit, behind 0 so với main tại thời điểm đối chiếu.
+- Nhánh: integration/p0-p8-20261221; tiếp tục PR #65 Draft theo nhật ký nhánh hiện có.
+- Tệp: src/app.css — thêm quy tắc forced-colors cho .workspace-hero và .company-profile-hero, thay nền/viền/chữ bằng màu hệ thống, bảo toàn nhận diện cho tiêu đề, mô tả, hero-count và logo. tests/accessibility-css.test.mjs — thêm hồi quy xác nhận hero sử dụng Canvas/CanvasText trong forced-colors.
+- Commit CSS: 365f55fc9e3df2a40dfbd384e471dbe230211cda. Commit kiểm thử: 15a56005edf1810a2d2397f3fea6f6b8c44bccab.
+- Lỗi/nguyên nhân: các vùng hero dùng màu chữ trắng và gradient riêng; bộ forced-colors trước đó chưa bao phủ đầy đủ hero, nên nội dung có nguy cơ giảm độ tương phản khi hệ điều hành ép bảng màu.
+- Quyết định: dùng màu hệ thống Canvas/CanvasText và giữ forced-color-adjust:auto; không thay đổi JavaScript, API, dữ liệu hoặc cấu hình triển khai.
+- Kiểm thử: đã bổ sung kiểm thử tĩnh vào node:test; chưa chạy test cục bộ do ProductOS không có dự án được cấp quyền. Chưa có kết quả CI cho commit mới tại thời điểm ghi.
+- Chưa kiểm thử: Windows High Contrast thực tế, Chromium/WebKit forced-colors, NVDA/VoiceOver, iOS Safari và build Pages đúng SHA mới.
+- Rủi ro: màu hệ thống có thể làm giảm sắc thái thương hiệu trong chế độ tương phản cao; đây là hành vi có chủ đích để ưu tiên khả năng đọc.
+- Rollback: revert hai commit CSS và test trên nhánh tích hợp; không cần migration và không tác động production.
+- Việc tiếp theo: xác minh workflow đúng head SHA, sửa lỗi theo log; tiếp tục P0 backup/restore CV staging và các gate P2–P8.
