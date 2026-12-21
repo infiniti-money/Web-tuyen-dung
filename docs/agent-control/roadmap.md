@@ -4,6 +4,8 @@
 - Kiểm tra PR và SHA
 - CI đầy đủ
 - Benchmark A/B
+- [x] Có công cụ backup/verify/restore ngoại tuyến cho thư mục CV đã xuất (PR #57, SHA mã f936e6abe6b34b11e6ccee7e8aa5bd3ca60da439; CI PR: validate, PostgreSQL staging fixture, agent config đều PASS).
+- [ ] Tích hợp quy trình xuất/nhập Supabase Storage trên staging đã phê duyệt; diễn tập phục hồi và xác định RPO/RTO. Không coi công cụ ngoại tuyến là backup Storage production.
 
 ## P1 — Liquid Glass
 - Hệ thống thiết kế
@@ -55,3 +57,10 @@ PR #44 đã merge tại 66eacaa846a82c249e574d75300b63d5b2cb3f91 sau 4 workflow 
 
 ## 03/12/2026 — Sửa CI PR #45
 Ba workflow lỗi: kiểm tra tĩnh nhận diện từ khóa trong chú thích, kiểm thử in CV không hiển thị do selector ẩn wrapper. Sửa chú thích và selector in, giữ nguyên kiểm thử bảo mật và trình duyệt. Chờ CI trên SHA mới; không đổi production.
+
+## 21/12/2026 — Xác minh PR #57
+- Mã CV ngoại tuyến được kiểm tra trên SHA `f936e6abe6b34b11e6ccee7e8aa5bd3ca60da439`.
+- Validate website, PostgreSQL staging fixture và agent configuration: PASS.
+- Workflow Pages: validate PASS, deploy SKIPPED do chạy trong PR; không tuyên bố đã phát hành.
+- PR #57 còn Draft; main không đổi. Chưa xác minh required checks từ branch protection.
+- Việc còn lại: kiểm thử Storage staging, snapshot/restore thật có phê duyệt, RPO/RTO; tiếp tục P0/P1–P8.
