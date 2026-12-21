@@ -88,7 +88,7 @@ test('từ chối manifest có đường dẫn thoát thư mục hoặc mục tr
     await writeFile(manifestPath, JSON.stringify(metadata));
     await assert.rejects(verifyBackup(f.backup), /Mục manifest sao lưu không hợp lệ/);
     await assert.rejects(restoreDirectory(f.backup, f.restored), /Mục manifest sao lưu không hợp lệ/);
-    assert.equal(await import('node:fs/promises').then(fs => fs.stat(f.restored).then(() => true).catch(() => false)), false);
+    await assert.rejects(readFile(join(f.restored, 'candidate-a', 'cv.pdf')), { code: 'ENOENT' });
 
     metadata.files[0].path = 'candidate-a/cv.pdf';
     metadata.files.push({ ...metadata.files[0] });
