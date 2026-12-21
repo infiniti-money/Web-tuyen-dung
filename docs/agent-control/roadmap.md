@@ -133,3 +133,14 @@ Head khi đó `94aaf970a39d5e1b57c2df67620ddabf501a7670`; đã xác minh cây Gi
 - Đã bổ sung CSS cho `prefers-reduced-motion` và `forced-colors` trên nhánh PR #65, commit `b6a3d5180dbf351ca99d6bddda9c349a18aff699`.
 - Chờ CI trên SHA mới và kiểm thử trình duyệt có chế độ tương phản cưỡng bức; không xem kết quả CI SHA trước là bằng chứng cho commit mới.
 - Rollback bằng revert commit CSS; không thay đổi dữ liệu hoặc production.
+
+
+## 22/12/2026 02:58 GMT+7 — P1 kiểm thử hồi quy CSS trợ năng
+- Vai trò logic thực sự tham gia: A01 điều phối; A03 kiến trúc; A07 frontend; A17 bảo mật và quyền riêng tư; A19 kiểm thử đơn vị; A20 accessibility; A21 CI/CD; A22 review; A24 tài liệu. Đây là phân vai trong lượt, không phải 24 tiến trình độc lập.
+- Nhánh: `integration/p0-p8-20261221`; PR #65; SHA trước `72b9338ffc4369a18ad37b51c6cf1f7bb5367c08`; commit mã mới `c0c3c494a25974e849f57c45de5a0990e9912b3f`.
+- Tệp thay đổi: `tests/accessibility-css.test.mjs`; mở rộng kiểm tra forced-colors cho điều khiển biểu mẫu và kiểm tra tắt animation của #root khi prefers-reduced-motion.
+- Quyết định: bổ sung vào test hiện có vì workflow validate đã gọi file này; không thêm workflow trùng, không thay đổi runtime CSS trong lượt này.
+- Kiểm thử: đã xác minh nội dung test và workflow gọi `node --test tests/accessibility-css.test.mjs`. Chưa có workflow run trả về cho SHA mới tại thời điểm kiểm tra; chưa tuyên bố test/CI PASS.
+- Giới hạn: chưa chạy Windows High Contrast, trình đọc màn hình hoặc thiết bị thật; không ghi dữ liệu production.
+- Rollback: revert commit `c0c3c494a25974e849f57c45de5a0990e9912b3f` trên nhánh PR #65.
+- Việc tiếp theo: kiểm tra workflow đúng SHA; nếu có lỗi, đọc log job và sửa test/selector tương ứng; tiếp tục kiểm tra iOS/WebKit và P0 CV.
