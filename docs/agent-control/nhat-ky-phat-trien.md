@@ -214,3 +214,20 @@
 - **Rủi ro:** kiểm tra regex tĩnh không thay thế kiểm thử giao diện với hệ điều hành/trình đọc màn hình; CI mới có thể phát hiện selector assertion cần hiệu chỉnh.
 - **Rollback:** revert commit `c0c3c494a25974e849f57c45de5a0990e9912b3f` và commit roadmap trên nhánh PR #65; không có migration hay dữ liệu production bị tác động.
 - **Việc tiếp theo:** xác minh workflow đúng SHA `abf9ac2a06ece8025f27a88812e48277fa90ffcf`; đọc log nếu test thất bại; tiếp tục P0 CV và P2–P8 theo roadmap.
+
+
+## 22/12/2026 04:02 GMT+7 — Bổ sung kiểm thử màu hệ thống P1
+
+- Vai trò logic thực sự tham gia: A01 điều phối; A03 kiến trúc; A07 frontend; A17 trợ năng/bảo mật; A19 kiểm thử; A20 trình duyệt; A21 CI; A22 GitHub; A24 tài liệu. Đây là phân vai trong một lượt, không phải các tiến trình độc lập.
+- Mục tiêu: tiếp tục PR #65 bằng kiểm thử hồi quy bổ sung cho chế độ forced-colors; đối chiếu main, AGENTS.md, roadmap, PR và CI.
+- Main hiện hành theo base SHA của PR #66: 27677045c2a8775a867c25b7fce7e1a135dee02f; PR #65 vẫn dựa trên base cũ b22710116ab8875b82ea11f90e8b1d2bdc4d80f7. Không thay đổi main.
+- Nhánh/PR: integration/p0-p8-20261221, PR #65 Draft. PR #46, #49 còn mở Draft; PR #51 đã merge; PR #66 là PR tài liệu độc lập đang mở.
+- SHA trước lượt: 14f2b138fa6595614cea6715504a8ec7d743d92e. Commit kiểm thử: 1b3c0e27711150b365a5266e5517a5e94b92ba23. Commit roadmap: eb0b24ebb32950a973095d103758a65f735c8c4b.
+- Tệp: tests/accessibility-css.test.mjs — thêm assertion màu liên kết LinkText và màu nút ButtonText/ButtonFace trong forced-colors. docs/agent-control/roadmap.md — nối tiếp mục P1 và giới hạn xác minh.
+- Bằng chứng CI trước thay đổi: 5 workflow pull_request completed/success trên SHA 14f2b138fa6595614cea6715504a8ec7d743d92e: Validate website, PostgreSQL staging, Browser QA, Agent configuration, Pages validation. Đây không phải kết quả cho SHA mới.
+- Lỗi/chặn: chưa có sandbox ProductOS được cấp để chạy Node/build cục bộ. Chưa có lỗi mã được xác minh.
+- Quyết định: chỉ thêm test hồi quy, không thay CSS runtime; không merge, không deploy production, không dùng dữ liệu thật hoặc secrets.
+- Chưa kiểm thử: Node test cục bộ, CI đúng SHA mới, Windows High Contrast, NVDA/VoiceOver và iOS Safari.
+- Rủi ro: assertion tĩnh xác nhận token CSS, không thay thế kiểm thử trình duyệt/trợ năng thực tế.
+- Rollback: revert commit kiểm thử và commit tài liệu trên nhánh PR #65; không cần migration.
+- Việc tiếp theo: xác minh head SHA và workflow runs mới; nếu CI lỗi, đọc log job và sửa assertion; tiếp tục P0 backup/restore Supabase Storage staging, P2/P3/P4 và các gate P5–P8.
