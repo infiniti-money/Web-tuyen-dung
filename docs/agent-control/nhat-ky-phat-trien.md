@@ -272,3 +272,21 @@
 - Rủi ro: kiểm thử regex tĩnh không thay thế kiểm tra trình duyệt; cần rà soát CSS cascade thực tế.
 - Rollback: revert commit CSS, test và tài liệu trên nhánh PR #65; không cần migration.
 - Việc tiếp theo: xác minh CI đúng head SHA; xử lý xung đột/base PR #65 sau khi kiểm tra compare và diff; tiếp tục P0 Storage staging và các gate P2–P8.
+
+
+## 22/12/2026 06:57 GMT+7 — P1 hoàn thiện skip-link trong forced-colors
+
+- Vai trò logic thực sự tham gia: A01 điều phối; A03 kiến trúc; A07 frontend; A17 bảo mật/trợ năng; A19 kiểm thử; A20 accessibility; A21 CI; A22 rà soát; A24 tài liệu. Đây là phân vai công việc, không phải 24 tiến trình độc lập.
+- Mục tiêu: bảo đảm liên kết bỏ qua nội dung có màu chữ, nền, viền và focus indicator theo system colors khi người dùng bật forced-colors.
+- Main: repository mặc định là `main`; AGENTS.md blob `378da4129d4ca18d23092f4d297b9ceb90b50373`. Roadmap main đã đọc; main không bị sửa.
+- Nhánh: `integration/p0-p8-20261221`; PR #65 Draft, API báo mergeable=true trước thay đổi. Head trước lượt đối chiếu từ commit `f45f747161e3234bc8f0bf4fb7c5a4e9129d24b3`.
+- Tệp thay đổi: `src/app.css` thêm style cho `.skip-link:focus` trong forced-colors; `tests/accessibility-css.test.mjs` thêm kiểm thử màu chữ LinkText, nền Canvas và viền/focus Highlight; roadmap và nhật ký cập nhật nối tiếp.
+- Commit mã: `6bbb8d1508e864442be8f50f511b2432e0e41223`; commit test: `d459c967662270413aeaf344b0edaf9268750231`.
+- CI trước thay đổi: SHA `f45f747161e3234bc8f0bf4fb7c5a4e9129d24b3` có 5/5 workflow pull_request completed/success: Validate, Pages, Agent configuration, Browser QA và PostgreSQL staging. Không áp dụng kết quả cũ cho SHA mới.
+- Lỗi/nguyên nhân: skip-link có vị trí hiển thị khi focus nhưng thiếu quy tắc riêng cho màu chữ/nền/viền system colors; quy tắc focus tổng quát không đảm bảo viền hộp và độ tương phản của chính skip-link.
+- Quyết định: bổ sung CSS cục bộ, không đổi runtime JS, API, dữ liệu, migration hoặc production; giữ nguyên style thông thường.
+- Kiểm thử: đã thêm node:test tĩnh; chưa chạy cục bộ do không có sandbox repository được cấp quyền. Chờ workflow đúng SHA mới.
+- Chưa kiểm thử: Windows High Contrast thực tế, bàn phím, NVDA/VoiceOver, Chromium/WebKit/iOS và ảnh chụp trình duyệt.
+- Rủi ro: regex test xác nhận quy tắc tồn tại, không thay thế kiểm tra cascade/độ tương phản trong trình duyệt.
+- Rollback: revert hai commit CSS/test trên nhánh PR; không cần migration, không ảnh hưởng dữ liệu.
+- Việc tiếp theo: xác minh workflow theo head SHA mới; tiếp tục P0 CV Storage staging và P2–P8 theo roadmap.
