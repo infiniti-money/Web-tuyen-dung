@@ -24,3 +24,18 @@
 - **Rollback:** Revert PR/commit của nhánh này; hoặc bỏ link stylesheet khỏi `app.html` và mục đóng gói trong `scripts/build-pages.mjs`. Không cần migration hay thao tác dữ liệu.
 - **Bàn giao sau tạo PR:** Draft PR #55 đã mở, 7 tệp thay đổi, 7 commit trên nhánh. PR API ban đầu trả `mergeable: false`; chưa kết luận xung đột, cần kiểm tra lại sau khi GitHub tính toán trạng thái.
 - **Việc tiếp theo:** Chờ workflow đúng SHA, đọc log test và kiểm tra mergeability; nếu đạt thì tiếp tục review. Không merge vào main trong lượt này vì main có workflow GitHub Pages tự triển khai.
+
+## 21/12/2026 — Bổ sung kiểm thử đóng gói P1
+
+- **Mục tiêu:** Đồng bộ kiểm thử smoke với tài nguyên CSS trợ năng mới để tránh kiểm thử build thất bại do danh sách allowlist cũ.
+- **SHA trước:** `52e23b00651c955406f671a80f445a622a7e7a97`.
+- **SHA sau:** `7aa5b7e199d1ff6f505e192b369769f5449f9a42`.
+- **Nhánh/PR:** `feat/p1-forced-colors-accessibility-20261221`, PR #55 (Draft).
+- **Vai trò logic tham gia:** A01 Điều phối; A03 Kiến trúc; A07 Frontend; A19 Kiểm thử; A20 Accessibility; A21 CI/CD; A22 Review; A24 Tài liệu.
+- **Tệp:** `tests/smoke.test.mjs` — cập nhật danh sách tệp trong `dist/src` để bao gồm `accessibility-forced-colors.css`.
+- **Nguyên nhân:** Smoke test kiểm tra danh sách thư mục build theo phép so sánh chính xác; thêm stylesheet vào allowlist mà không cập nhật kỳ vọng sẽ làm test hiện hữu báo sai.
+- **Kiểm thử:** Đã đối chiếu nội dung test, build allowlist và danh sách tệp thực tế được khai báo. Chưa chạy Node/build cục bộ trong lượt này.
+- **CI đúng SHA:** Truy vấn workflow runs theo event `pull_request` và combined status cho SHA mới chưa trả run/status; chưa có bằng chứng CI đạt.
+- **Trạng thái PR:** PR #55 vẫn mở Draft; GitHub snapshot trả `mergeable: false` tại lần đọc mới nhất. Chưa kết luận có xung đột; cần chờ GitHub tính toán và kiểm tra lại.
+- **Rollback:** Revert commit `7aa5b7e` nếu thay đổi kỳ vọng smoke không phù hợp; giữ nguyên các thay đổi trợ năng trước đó.
+- **Tiếp theo:** Cần workflow run đúng SHA, Node test + build, xác minh trình duyệt forced-colors và cập nhật trạng thái PR. Không merge hoặc phát hành khi thiếu bằng chứng.
