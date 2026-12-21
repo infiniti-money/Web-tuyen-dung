@@ -64,3 +64,23 @@
 - Việc tiếp theo: xác minh CI đúng SHA mới; nếu fail sửa trên cùng nhánh. Sau đó phát triển nhánh độc lập P1 Liquid Glass và P2/P3 hiệu năng/RLS/bảo mật, tiếp tục P4–P8 theo roadmap.
 
 - Bổ sung xác minh CI sau khi commit mã: workflow Validate recruitment website run 50818870190 PASS; log xác nhận chạy `node --test tests/account-sync-race.test.mjs`, cả hai ca mới PASS, bộ test của workflow báo `# pass 63`, `# fail 0`. Agent configuration run 50818870300 PASS; Pages validation run 50818870288 PASS; Browser QA run 50818870280 và PostgreSQL staging run 50818870297 còn chạy tại lần truy vấn cuối. Không tuyên bố 5/5 hoàn tất.
+
+
+## 21/12/2026 21:58 GMT+7 — Đối chiếu main, PR và CI; bàn giao tiếp nối
+
+- **Vai trò logic thực sự tham gia:** A01 Điều phối; A02 Quản lý roadmap; A03 Kiến trúc; A07 Frontend; A17 Bảo mật và quyền riêng tư; A19 Kiểm thử đơn vị; A20 E2E/accessibility; A21 CI/CD; A22 Review; A24 Tài liệu. Đây là các vai trò logic phối hợp trong một lượt, không phải các tiến trình độc lập.
+- **Main trước/sau:** `2072ce5fc0a9fed815c2d3a711a1176e665cd936`; main không thay đổi trong lượt.
+- **Đã đọc:** `AGENTS.md`, `README.md`, `docs/agent-control/registry.json`, `docs/agent-control/roadmap.md`, `docs/ROADMAP-V2-2026.md`, `src/app.js`, `tests/smoke.test.mjs`, danh sách workflow hiện hành và metadata PR #46/#49/#51.
+- **Nhánh:** `dev/account-sync-20261213`; PR #51 tiếp tục là nhánh công việc P0 ưu tiên. Bản ghi này bổ sung vào nhật ký đang tồn tại trên nhánh, không ghi đè lịch sử cũ.
+- **PR #51:** đang mở Draft, base SHA `2072ce5fc0a9fed815c2d3a711a1176e665cd936`, head SHA trước lượt ghi nhật ký `cb530759351fd035cbb94d94064f5bffc792933a`. Nội dung PR có các bảo vệ phiên/định danh trong đồng bộ dấu trang, luồng ứng tuyển, hồ sơ và dashboard; có kiểm thử race A→B→A, đăng xuất, lỗi RPC và lọc hồ sơ.
+- **CI đúng SHA #51 trước commit nhật ký:** 5/5 workflow completed/success: Agent configuration QA run `50819112942`; Pages validation/deploy workflow run `50819113082`; Validate recruitment website run `50819113003`; Browser QA run `50819112929`; Isolated PostgreSQL staging QA run `50819113168`. Các kết quả này chỉ áp dụng cho SHA `cb530759...`, không áp dụng cho commit nhật ký phát sinh sau đó.
+- **PR #46:** mở Draft, head `8f1f26f5e9273fa87caa30911d8ace480975c457`, base SHA ghi trong PR `ad1b1a3181a8f5f67607c9e807c8a49da900e196`. Cần đánh giá lại base và CI hiện hành trước khi tích hợp; chưa merge.
+- **PR #49:** mở Draft, head `9c1be8ca79230452954bc939743b002cb2253d6b`, base `main`; tài liệu/ảnh README, chưa merge.
+- **Thay đổi trong lượt:** không sửa mã runtime. Ghi nhận kết quả GitHub, đọc luồng mã và cập nhật nhật ký này. Tệp thay đổi: `docs/agent-control/nhat-ky-phat-trien.md`.
+- **Main status:** API combined status trả danh sách statuses rỗng; không coi đây là bằng chứng mọi required checks đạt. Branch API tại thời điểm đọc báo protection chưa bật; vẫn tuân thủ nguyên tắc không force push, không bypass và chỉ tích hợp khi đủ gate.
+- **Lỗi/chặn:** đường dẫn nhật ký trên main chưa có (404) nhưng tồn tại trên nhánh PR #51; vì vậy cập nhật trực tiếp file đã có trên nhánh. Không có lỗi CI được báo cho SHA PR #51 nêu trên.
+- **Quyết định kỹ thuật:** giữ PR #51 Draft dù CI 5/5 xanh; CI không thay thế review và nghiệm thu production. Không sửa dữ liệu Supabase, Storage, secrets, không kích hoạt email/Web Push và không phát hành.
+- **Kiểm thử lượt này:** chỉ truy vấn GitHub API và đọc nội dung mã/CI; không chạy Node, build Pages hoặc Playwright cục bộ. Không tuyên bố các lệnh cục bộ đã chạy.
+- **Chưa kiểm thử/rủi ro:** backup/restore thật cho PostgreSQL và bucket CV; RPO/RTO; retention và quy trình xóa được phê duyệt; quét mã độc PDF phía máy chủ; CAPTCHA server-side; leaked-password protection; đăng nhập và luồng người dùng trên iOS/Android; email/push thật; benchmark P95. Các gate v2.1–v2.5 tiếp tục mở theo roadmap.
+- **Rollback:** revert commit chỉ cập nhật nhật ký trên nhánh PR #51; không cần migration hoặc thay đổi production. Không revert main.
+- **Việc tiếp theo:** kiểm tra CI theo SHA mới sau cập nhật nhật ký; tiếp tục review PR #51; đánh giá base/CI PR #46; hoàn thiện tài liệu và ảnh còn thiếu PR #49; phát triển tiếp P1–P8 trên nhánh an toàn và cập nhật roadmap khi có bằng chứng.
