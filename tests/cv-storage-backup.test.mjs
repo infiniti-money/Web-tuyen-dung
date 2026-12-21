@@ -4,6 +4,7 @@ import { mkdtemp, mkdir, writeFile, readFile, rm, symlink } from 'node:fs/promis
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { backupDirectory, verifyBackup, restoreDirectory } from '../scripts/cv-storage-backup.mjs';
+import { manifest } from '../scripts/cv-storage-manifest.mjs';
 
 async function fixture() {
   const root = await mkdtemp(join(tmpdir(), 'hyjobs-cv-backup-'));
@@ -22,7 +23,7 @@ test('sao lưu, xác minh và phục hồi CV fixture theo SHA-256', async () =>
     assert.equal(checked.files, 1);
     const restored = await restoreDirectory(f.backup, f.restored);
     assert.equal(restored.files, 1);
-    assert.deepEqual(await verifyBackup(f.backup).then(x => x.manifest), await verifyBackup(f.restored).catch(() => null) ?? checked.manifest);
+    assert.deepEqual(await manifest(f.restored), checked.manifest);
     assert.equal(await readFile(join(f.restored, 'candidate-a', 'cv.pdf'), 'utf8'), '%PDF-1.7\\nsynthetic fixture\\n%%EOF');
   } finally {
     await rm(f.root, { recursive: true, force: true });
