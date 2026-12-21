@@ -3,7 +3,7 @@ import {dirname} from 'node:path';
 
 const target='dist';
 rmSync(target,{recursive:true,force:true});
-for(const file of ['index.html','app.html','src/app.js','src/marketplace.js','src/bookmarks.js','src/account-features.js','src/push-notifications.js','src/pdf-safety.js','src/privacy-rights.js','src/turnstile-auth.js','src/google-auth.js','src/profile-contact.js','src/interview-workflow.js','src/theme.js','src/app.css','config.public.js','config.notifications.js','config.turnstile.js','config.google.js','manifest.webmanifest','sw.js']){
+for(const file of ['index.html','app.html','src/app.js','src/marketplace.js','src/bookmarks.js','src/account-features.js','src/push-notifications.js','src/pdf-safety.js','src/privacy-rights.js','src/turnstile-auth.js','src/google-auth.js','src/profile-contact.js','src/interview-workflow.js','src/report-export.js','src/theme.js','src/app.css','config.public.js','config.notifications.js','config.turnstile.js','config.google.js','manifest.webmanifest','sw.js']){
   if(!existsSync(file)) throw Error('Missing production asset: '+file);
   mkdirSync(dirname(target+'/'+file),{recursive:true});
   cpSync(file,target+'/'+file);
