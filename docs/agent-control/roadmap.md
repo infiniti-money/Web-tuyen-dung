@@ -127,3 +127,9 @@ Head khi đó `94aaf970a39d5e1b57c2df67620ddabf501a7670`; đã xác minh cây Gi
 - [ ] Chạy lại toàn bộ CI trên head mới của PR #65; 5/5 ở SHA cũ không được kế thừa.
 - [ ] Backup/restore Supabase Storage staging, snapshot, RPO/RTO và diễn tập phục hồi vẫn chưa đạt; công cụ hiện tại chỉ xử lý thư mục đã xuất/cô lập.
 - Không chạy production, không dùng CV/PII thật, không thay secrets, không phát hành. Rollback bằng revert các commit P0 trên nhánh PR #65.
+
+
+## 22/12/2026 — P1 trợ năng
+- Đã bổ sung CSS cho `prefers-reduced-motion` và `forced-colors` trên nhánh PR #65, commit `b6a3d5180dbf351ca99d6bddda9c349a18aff699`.
+- Chờ CI trên SHA mới và kiểm thử trình duyệt có chế độ tương phản cưỡng bức; không xem kết quả CI SHA trước là bằng chứng cho commit mới.
+- Rollback bằng revert commit CSS; không thay đổi dữ liệu hoặc production.
