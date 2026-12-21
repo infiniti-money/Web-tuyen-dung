@@ -33,6 +33,36 @@ async function copyAndVerify(source, destination, expected) {
   if (format(actual) !== format(expected)) throw new Error('Bản sao không khớp manifest SHA-256');
 }
 
+function safeManifestPath(path) {
+  return typeof path === 'string' && path.length > 0 && !path.includes('\\') &&
+    !path.startsWith('/') && !/^[a-zA-Z]:/.test(path) &&
+    path.split('/').every(part => part.length > 0 && part !== '.' && part !== '..');
+}
+
+async function readStableMetadata(metadataPath) {
+  const pathBefore = await lstat(metadataPath, { bigint: true });
+  if (!pathBefore.isFile()) throw new Error('Tệp manifest không an toàn');
+  const handle = await open(metadataPath,
+    constants.O_RDONLY | (constants.O_NOFOLLOW ?? 0) | (constants.O_NONBLOCK ?? 0));
+  try {
+    const same = (a, b) => b.isFile() && a.dev === b.dev && a.ino === b.ino &&
+      a.size === b.size && a.mtimeNs === b.mtimeNs && a.ctimeNs === b.ctimeNs;
+    const descriptorBefore = await handle.stat({ bigint: true });
+    if (!same(pathBefore, descriptorBefore)) {
+      throw new Error('Tệp manifest thay đổi trong quá trình đọc');
+    }
+    const content = await handle.readFile('utf8');
+    if (!same(descriptorBefore, await handle.stat({ bigint: true })) ||
+        !same(descriptorBefore, await lstat(metadataPath, { bigint: true })) ||
+        BigInt(Buffer.byteLength(content, 'utf8')) !== descriptorBefore.size) {
+      throw new Error('Tệp manifest thay đổi trong quá trình đọc');
+    }
+    return content;
+  } finally {
+    await handle.close();
+  }
+}
+
 export async function backupDirectory(sourcePath, backupPath) {
   const source = resolve(sourcePath);
   const destination = resolve(backupPath);
@@ -67,18 +97,14 @@ export async function verifyBackup(backupPath) {
   const info = await lstat(backup);
   if (!info.isDirectory()) throw new Error('Bản sao lưu không phải thư mục thông thường');
   const metadataPath = join(backup, 'manifest.json');
-  const metadataInfo = await lstat(metadataPath);
-  if (!metadataInfo.isFile()) throw new Error('Tệp manifest không an toàn');
-  const metadataHandle = await open(metadataPath, constants.O_RDONLY | (constants.O_NOFOLLOW ?? 0));
-  let metadataText;
-  try { metadataText = await metadataHandle.readFile('utf8'); }
-  finally { await metadataHandle.close(); }
+  const metadataText = await readStableMetadata(metadataPath);
   const metadata = JSON.parse(metadataText);
   if (metadata?.format !== 'hyjobs-cv-backup' || metadata.version !== 1 || !Array.isArray(metadata.files)) {
     throw new Error('Định dạng manifest sao lưu không hợp lệ');
   }
-  if (metadata.files.some(file => !file || typeof file.path !== 'string' || !Number.isSafeInteger(file.size) ||
-      file.size < 0 || !/^[a-f0-9]{64}$/.test(file.sha256))) {
+  if (metadata.files.some(file => !file || !safeManifestPath(file.path) ||
+      !Number.isSafeInteger(file.size) || file.size < 0 || !/^[a-f0-9]{64}$/.test(file.sha256)) ||
+      metadata.files.some((file, index) => index > 0 && metadata.files[index - 1].path >= file.path)) {
     throw new Error('Mục manifest sao lưu không hợp lệ');
   }
   const files = join(backup, 'files');
@@ -113,7 +139,7 @@ function usage() {
     '  node scripts/cv-storage-backup.mjs verify <thu-muc-ban-sao>',
     '  node scripts/cv-storage-backup.mjs restore <thu-muc-ban-sao> <thu-muc-dich>',
     'Lệnh chỉ xử lý thư mục đã xuất/cô lập; không tự kết nối hoặc thay đổi Supabase Storage.'
-  ].join('\n');
+  ].join('\\n');
 }
 
 async function main(args) {
@@ -126,9 +152,9 @@ async function main(args) {
 
 if (process.argv[1] && resolve(process.argv[1]) === resolve(fileURLToPath(import.meta.url))) {
   main(process.argv.slice(2)).then(result => {
-    process.stdout.write(JSON.stringify(result, null, 2) + '\n');
+    process.stdout.write(JSON.stringify(result, null, 2) + '\\n');
   }).catch(error => {
-    process.stderr.write(String(error.message || error) + '\n');
+    process.stderr.write(String(error.message || error) + '\\n');
     process.exitCode = 1;
   });
 }
