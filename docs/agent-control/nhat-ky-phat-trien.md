@@ -1,0 +1,25 @@
+# Nhật ký phát triển — Web tuyển dụng
+
+## 21/12/2026 — 11:06 GMT+7
+
+- **Mục tiêu:** Bổ sung hỗ trợ Windows High Contrast / Forced Colors cho giao diện tuyển dụng; giữ nguyên luồng dữ liệu, không thay đổi backend hoặc cấu hình production.
+- **Repository:** `infiniti-money/Web-tuyen-dung`.
+- **SHA main trước lượt:** `2072ce5fc0a9fed815c2d3a711a1176e665cd936`.
+- **Nhánh:** `feat/p1-forced-colors-accessibility-20261221`.
+- **SHA nhánh sau các thay đổi mã:** `a87f6faa850e09cd47c8f401c33d3fa33b758ddb` (trước commit nhật ký).
+- **PR:** Chưa tạo tại thời điểm ghi nhật ký; sẽ cập nhật số PR sau khi tạo.
+- **Vai trò logic thực sự tham gia:** A01 Điều phối; A03 Kiến trúc; A06 UI; A07 Frontend; A18 Hiệu năng/SEO; A19 Kiểm thử; A20 Accessibility; A21 CI/CD; A22 Review; A24 Tài liệu. Đây là vai trò logic trong một lượt làm việc, không phải các tiến trình AI độc lập.
+- **Tệp thay đổi:**
+  - `src/accessibility-forced-colors.css`: bổ sung màu hệ thống Canvas, CanvasText, LinkText, ButtonFace, ButtonText, Field, FieldText và Highlight; giữ viền, trạng thái focus, trường nhập và thông báo rõ ràng trong forced-colors.
+  - `app.html`: nạp stylesheet trợ năng bổ sung.
+  - `scripts/build-pages.mjs`: đưa stylesheet vào danh sách tài nguyên public được cho phép.
+  - `tests/forced-colors.test.mjs`: thêm kiểm thử stylesheet, màu hệ thống, focus và đóng gói.
+  - `.github/workflows/validate.yml`: thêm lệnh chạy bộ kiểm thử mới.
+- **Quyết định kỹ thuật:** Tách stylesheet riêng để không ghi đè thiết kế Liquid Glass hiện hữu; chỉ kích hoạt trong `@media (forced-colors: active)`; không thay đổi dữ liệu, API, secrets hoặc dịch vụ.
+- **Lỗi/nguyên nhân:** Không ghi nhận lỗi mã đã xác minh. Các đường dẫn `docs/agent-control/nhat-ky-phat-trien.md`, `ROADMAP.md` và `SESSION-HANDOFF.md` ở root không tồn tại trên main; dùng roadmap hiện hữu tại `docs/agent-control/roadmap.md`.
+- **Kiểm thử:** Đã thêm test mới và gắn vào workflow. Chưa chạy cục bộ trong môi trường này; CI trên SHA nhánh chưa có kết quả tại thời điểm ghi.
+- **CI:** Chưa xác minh SHA cuối cùng sau commit nhật ký. Không tuyên bố đạt.
+- **Phần chưa kiểm thử:** Windows High Contrast thực tế, NVDA/VoiceOver, trình duyệt và thiết bị iOS; không có staging/production test.
+- **Rủi ro:** Trình duyệt hoặc hệ điều hành có thể ánh xạ system colors khác nhau; một số thành phần có CSS riêng cần rà soát trong kiểm thử trực quan.
+- **Rollback:** Revert PR/commit của nhánh này; hoặc bỏ link stylesheet khỏi `app.html` và mục đóng gói trong `scripts/build-pages.mjs`. Không cần migration hay thao tác dữ liệu.
+- **Việc tiếp theo:** Tạo Draft PR, chờ workflow đúng SHA, đọc log test; nếu đạt thì kiểm tra diff và cập nhật bàn giao. Không merge vào main trong lượt này vì main có workflow GitHub Pages tự triển khai.
