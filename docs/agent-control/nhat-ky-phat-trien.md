@@ -127,3 +127,23 @@
 - **Quyết định:** giữ PR #65 Draft dù 5/5 workflow thành công; không merge main vì main tự triển khai production. Không chạy migration production, không ghi PII, không thay secrets, không bật dịch vụ trả phí.
 - **Rollback:** revert các commit trên nhánh `integration/p0-p8-20261221`; không cần thay đổi dữ liệu production. Không rollback bằng cách mở rộng lại quyền SELECT hồ sơ.
 - **Việc tiếp theo:** nghiệm thu thủ công iOS/Safari/VoiceOver; diễn tập backup/restore CV trên Supabase staging có dữ liệu giả; xác minh RPO/RTO; review thay đổi PR #65; chỉ xem xét phát hành khi có bằng chứng đầy đủ và kế hoạch rollback được duyệt.
+
+
+## 21/12/2026 23:06 GMT+7 — P2 bổ sung EXPLAIN ANALYZE và kiểm chứng benchmark
+- Vai trò logic thực sự tham gia: A01 điều phối; A03 kiến trúc; A09 dữ liệu; A18 hiệu năng; A19 kiểm thử; A21 CI; A22 GitHub/review; A24 tài liệu. Đây là phân vai công việc trong một lượt, không phải các tiến trình độc lập.
+- Mục tiêu: đọc lại main/SHA, AGENTS.md, registry A01–A24, roadmap, PR và CI; kiểm tra bằng chứng benchmark; bổ sung EXPLAIN ANALYZE còn thiếu vào pipeline PostgreSQL staging.
+- Main trước/sau: `b22710116ab8875b82ea11f90e8b1d2bdc4d80f7`, không thay đổi. Nhánh: `integration/p0-p8-20261221`. PR #65 Draft, base SHA khớp main. Head trước: `48ce3d48037b66e64f8569421d092ec169b4d5dc`; head sau: `dc493aca35000b7d92c69e50a78d4fa543f86b1d`.
+- Tệp thay đổi:
+  - `tests/sql/staging-explain.sql`: thêm hai mẫu truy vấn tổng hợp (duyệt tin mới và lọc địa điểm/ngành nghề), đo bằng EXPLAIN ANALYZE, BUFFERS, SETTINGS, SUMMARY; xuất hai tệp kế hoạch riêng.
+  - `.github/workflows/staging-sql-qa.yml`: chạy SQL mới sau fixture 100.000 bản ghi và lưu kế hoạch vào artifact `postgres-load-qa`.
+  - `docs/agent-control/roadmap.md`: ghi số đo hiện có, phạm vi và gate còn mở.
+  - `docs/agent-control/nhat-ky-phat-trien.md`: nối tiếp nhật ký.
+- Commit SQL: `0f1e0d7e7dd4cea633aa1a7931bf3f2de137535d`. Commit workflow: `dc493aca35000b7d92c69e50a78d4fa543f86b1d`. Các cập nhật tài liệu được thực hiện sau đó trên cùng nhánh.
+- Bằng chứng CI trước cập nhật: PR #65 SHA `48ce3d48037b66e64f8569421d092ec169b4d5dc` có 5/5 workflow success. Browser QA Chromium: 14 kiểm tra chấp nhận PASS; PostgreSQL staging: SQL fixture, kiểm tra quyền/abuse, backup/restore fixture và fingerprint PASS; workflow Pages validation success nhưng job deploy skipped. Không dùng kết quả này thay cho CI SHA mới.
+- Artifact PostgreSQL trước cập nhật: 100.000 bản ghi, 4 client, 12 request; tải candidate P50 1.975,98 ms, P95 2.092,97 ms (bao gồm khởi tạo psql). A/B 24 request mỗi nhánh: baseline P50 2.134,05 ms/P95 2.244,75 ms; candidate P50 1.976,26 ms/P95 2.039,56 ms. So sánh này chỉ mang tính fixture, chưa phải benchmark truy vấn thuần hoặc SLA.
+- Phát hiện thiếu: log staging trước cập nhật không có EXPLAIN/Execution Time/Planning Time. Có benchmark P50/P95 nhưng chưa lưu kế hoạch truy vấn. Đã thêm bước đo và artifact để đóng khoảng trống này.
+- Lỗi/chặn: ProductOS báo không có project được cấp trong workspace nên không có sandbox chạy mã cục bộ; thao tác GitHub ghi nhánh thành công. CI mới trên SHA `dc493aca35000b7d92c69e50a78d4fa543f86b1d` chưa được xác minh tại thời điểm ghi. CI cũ không chứng minh file EXPLAIN mới chạy.
+- Quyết định: chỉ chạy SQL trên PostgreSQL service tạm với fixture tổng hợp; không dùng Supabase production, không chạy migration production, không phát hành. Giữ PR #65 Draft.
+- Rủi ro/chưa kiểm thử: chưa biết planner chọn index nào cho hai truy vấn đến khi đọc artifact; chưa benchmark dữ liệu production-like; P0 chưa backup trực tiếp Supabase Storage; P1 chưa kiểm tra VoiceOver/Windows High Contrast trên thiết bị thật; P3 chưa pentest đa tài khoản thật; P4 chưa kiểm thử lịch trên hai tài khoản thật; P8 chưa diễn tập rollback production.
+- Rollback: revert commit `0f1e0d7e7dd4cea633aa1a7931bf3f2de137535d` và `dc493aca35000b7d92c69e50a78d4fa543f86b1d` trên nhánh PR #65; xóa hai artifact chỉ ảnh hưởng QA; không cần migration hoặc dữ liệu production.
+- Việc tiếp theo: xác minh CI trên head mới, đọc artifact EXPLAIN, tính P50/P95 thuần query nếu pipeline cho phép tách startup, cập nhật ngưỡng; tiếp tục các gate CV Storage/RPO-RTO, RLS nhiều tài khoản, PWA iOS và rollback staging.
