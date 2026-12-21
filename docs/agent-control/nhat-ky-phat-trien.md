@@ -39,3 +39,15 @@
 - **Trạng thái PR:** PR #55 vẫn mở Draft; GitHub snapshot trả `mergeable: false` tại lần đọc mới nhất. Chưa kết luận có xung đột; cần chờ GitHub tính toán và kiểm tra lại.
 - **Rollback:** Revert commit `7aa5b7e` nếu thay đổi kỳ vọng smoke không phù hợp; giữ nguyên các thay đổi trợ năng trước đó.
 - **Tiếp theo:** Cần workflow run đúng SHA, Node test + build, xác minh trình duyệt forced-colors và cập nhật trạng thái PR. Không merge hoặc phát hành khi thiếu bằng chứng.
+
+## 21/12/2026 — Rà soát đường chạy CI PR
+
+- **SHA nhánh mới nhất:** `8182e239e869e457e14e82b6a3f1c5c12178149f`.
+- **Phát hiện:** Workflow `Validate recruitment website` trên main chưa gọi `tests/forced-colors.test.mjs`; workflow PR lấy định nghĩa từ base, nên chỉ thêm lệnh vào bản workflow của PR không đủ để bảo đảm test riêng được chạy ngay trên PR.
+- **Khắc phục:** Đưa assertion forced-colors trực tiếp vào `tests/smoke.test.mjs`, là bộ test được workflow base hiện tại gọi. Giữ test riêng và cập nhật workflow nhánh để sau khi tích hợp vẫn có test độc lập.
+- **CI đã quan sát trên SHA trước đó:** Run #201 của workflow “Validate and deploy Hưng Yên Jobs to GitHub Pages” có job validate thành công; log checkout merge ref `91439d0cd11599db7421e4b75e4eedaac56f0fcf` (PR head trước đó `fba6e9f6f7e24ed1698615fbc42b122be1db051b`), smoke test 56/56 đạt, job deploy bị skipped. Đây không phải bằng chứng CI của SHA mới `8182e239`.
+- **Browser QA:** Run #96 cài Playwright/Chromium thành công; bước kiểm thử viewport đang chạy tại lần truy vấn gần nhất. Chưa có kết luận.
+- **CI đúng SHA mới:** Chưa thấy workflow run hoặc combined status cho `8182e239e869e457e14e82b6a3f1c5c12178149f`.
+- **Mergeability:** PR #55 được GitHub báo `mergeable: true` ở lần đọc gần nhất; vẫn Draft và chưa merge.
+- **Giới hạn:** Chưa kiểm trực quan Windows High Contrast hoặc screen reader; chưa có xác minh production.
+- **Bước tiếp:** Đối chiếu run mới nhất của PR #55 và kết quả Browser QA; chỉ nâng trạng thái khi đúng SHA và đầy đủ check bắt buộc. Không merge/phát hành ở trạng thái hiện tại.
