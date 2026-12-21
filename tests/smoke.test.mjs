@@ -566,7 +566,7 @@ test('thông báo mới thay thế bộ hẹn giờ cũ và không lỗi khi thi
  let next=0,alert={textContent:'',classList:{add:x=>classes.add(x),remove:x=>classes.delete(x)}};
  const note=new Function('q','clearTimeout','setTimeout','let noteTimer;'+app.slice(start,end)+';return note;')(
   selector=>selector==='#alert'?alert:null,
-  id=>cleared.push(id),
+  id=>{if(id!==undefined)cleared.push(id)},
   callback=>{const id=++next;timers.set(id,callback);return id}
  );
  note('Thông báo cũ');note('Thông báo mới');
