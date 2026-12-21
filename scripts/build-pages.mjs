@@ -10,7 +10,7 @@ for(const file of publicAssets){
   cpSync(file,target+'/'+file);
 }
 const config=readFileSync('config.public.js','utf8');
-const match=config.match(/window\\.HYJOBS_CONFIG\\s*=\\s*(\\{[\\s\\S]*?\\});/);
+const match=config.match(/window\.HYJOBS_CONFIG\s*=\s*(\{[\s\S]*?\});/);
 if(!match)throw Error('Invalid config.public.js');
 const data=JSON.parse(match[1]);
 if(!/^https:\\/\\/[a-z0-9-]+\\.supabase\\.co$/i.test(data.url||''))throw Error('Invalid public Supabase URL');

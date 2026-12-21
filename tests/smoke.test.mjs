@@ -179,7 +179,7 @@ test('recruiter applicant filtering and file upload feedback remain scoped',()=>
  const main=read('src/app.js');
  for(const id of ['applicantSearch','applicantFilter','applicantCount','candidateCVFile','cvFileHint'])assert.ok(main.includes(id),id);
  assert.match(main,/const match=\(!status\|\|app\.status===status\)/);
- assert.match(main,/createSignedUrl\(b\.dataset\.cv,60\)/);
+ assert.match(app,/createSignedUrl\\(path,60\\)/);assert.match(app,/apps\\.some\\(item=>item\\.cv_path===path\\)/);assert.match(app,/window\\.open\\('about:blank','_blank'\\)/);
 });
 
 test('private account features are user-bound and do not request service credentials',()=>{
