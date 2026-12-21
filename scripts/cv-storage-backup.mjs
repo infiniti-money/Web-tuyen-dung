@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { cp, lstat, mkdir, open, rename, rm, writeFile } from 'node:fs/promises';
 import { constants } from 'node:fs';
 import { basename, dirname, join, resolve, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { manifest } from './cv-storage-manifest.mjs';
 
 const format = entries => JSON.stringify(entries);
@@ -122,7 +123,7 @@ async function main(args) {
   throw new Error(usage());
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === resolve(new URL(import.meta.url).pathname)) {
+if (process.argv[1] && resolve(process.argv[1]) === resolve(fileURLToPath(import.meta.url))) {
   main(process.argv.slice(2)).then(result => {
     process.stdout.write(JSON.stringify(result, null, 2) + '\\n');
   }).catch(error => {
