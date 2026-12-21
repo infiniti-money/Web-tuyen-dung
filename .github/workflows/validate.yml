@@ -43,6 +43,7 @@ jobs:
           node --test tests/query-indexes.test.mjs
           node --test tests/security-regression.test.mjs
           node --test tests/interview-concurrency.test.mjs tests/interview-workflow.test.mjs
+          node --test tests/pdf-safety.test.mjs
           node --test tests/cv-storage-backup.test.mjs
           node scripts/build-pages.mjs
           test -f dist/index.html
