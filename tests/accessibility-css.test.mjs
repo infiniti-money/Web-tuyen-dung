@@ -17,3 +17,10 @@ test('chuyển động của vùng nội dung chính được tắt khi người
 
 test('liên kết giữ màu hệ thống trong chế độ tương phản cưỡng bức',()=>{assert.match(css,/a\s*\{\s*color:\s*LinkText\s*;/);});
 test('nút dùng màu nền hệ thống trong chế độ tương phản cưỡng bức',()=>{assert.match(css,/button,\s*\.button\s*\{\s*color:\s*ButtonText\s*;\s*background:\s*ButtonFace\s*;/);});
+
+test('hero giữ độ tương phản bằng màu hệ thống trong forced-colors',()=>{
+  assert.match(css,/@media\s*\(forced-colors:\s*active\)[\s\S]*?\.workspace-hero/);
+  assert.match(css,/\.workspace-hero[\s\S]*?color:\s*CanvasText/);
+  assert.match(css,/\.company-profile-hero[\s\S]*?background:\s*Canvas/);
+  assert.match(css,/\.hero-count\s+b[\s\S]*?border-color:\s*CanvasText/);
+});
