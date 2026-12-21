@@ -1,57 +1,77 @@
 # Roadmap P0–P8
 
 ## P0 — Ổn định
-- Kiểm tra PR và SHA
-- CI đầy đủ
-- Benchmark A/B
+- [ ] Kiểm tra PR, SHA, base và workflow đúng head SHA trước tích hợp.
+- [ ] Hoàn tất hồi quy đồng bộ tài khoản: đổi user trong lúc truy vấn, đăng xuất, lỗi truy vấn, điều hướng chồng lấn (PR #51).
+- [ ] Hoàn thiện toàn vẹn CV; phân biệt backup thư mục đã xuất với backup Supabase Storage thật (PR #46/#57).
+- [ ] Đối chiếu CI đầy đủ và benchmark A/B.
 
 ## P1 — Liquid Glass
-- Hệ thống thiết kế
-- Responsive sáng/tối
-- Kiểm thử trình duyệt
+- [ ] Hệ thống thiết kế, responsive sáng/tối.
+- [ ] Kiểm thử trình duyệt, bàn phím, screen reader và thiết bị thật.
 
 ## P2 — Dữ liệu
-- EXPLAIN ANALYZE
-- P50/P95 đối chứng
-- RLS và tải đồng thời
+- [ ] EXPLAIN ANALYZE trên staging có dữ liệu đại diện.
+- [ ] P50/P95 và tải đồng thời.
+- [ ] RLS với nhiều tài khoản/role staging.
 
 ## P3 — Bảo mật
-- Chống spam
-- Nhật ký kiểm duyệt
-- Kiểm tra quyền và XSS
+- [ ] Chống spam, nhật ký kiểm duyệt.
+- [ ] Kiểm tra quyền theo vai trò, XSS và đầu vào.
 
 ## P4 — Phỏng vấn
-- Đặt đổi hủy lịch
-- Thông báo hai chiều
-- Kiểm thử xung đột
+- [ ] Đặt/đổi/hủy lịch, thông báo hai chiều.
+- [ ] Kiểm thử xung đột lịch và quyền truy cập.
 
 ## P5 — CV
-- Mẫu CV
-- Xem trước
-- Kiểm thử PDF
+- [ ] Mẫu CV, xem trước, kiểm thử PDF.
+- [ ] Backup/restore Storage staging, snapshot, RPO/RTO.
 
 ## P6 — Dashboard
-- Biểu đồ
-- Bộ lọc thời gian
-- Xuất báo cáo
+- [ ] Biểu đồ, bộ lọc thời gian, xuất báo cáo.
+- [ ] Kiểm thử quyền dữ liệu theo vai trò.
 
-## P7 — PWA SEO
-- Cache an toàn
-- SEO
-- Accessibility
+## P7 — PWA/SEO
+- [ ] Cache an toàn, SEO, accessibility.
+- [ ] Kiểm thử offline và cài đặt PWA.
 
 ## P8 — Phát hành
-- Staging độc lập
-- Backup và restore CV/DB
-- CI và rollback v2.5
+- [ ] Staging độc lập, backup/restore đã diễn tập.
+- [ ] CI và rollback v2.5.
+- [ ] Xác minh deploy đúng SHA trước khi công bố.
 
-PR #42 đã hợp nhất tại 873fd396f378f63211db235772ea9f1d8f93ed34; Pages run 46784236448 thành công. Không đồng nghĩa staging thật đã đạt. Ưu tiên issue #6 và các gate #14, #16, #23, #26; không tự bật dịch vụ.
+## 21/12/2026 18:04 GMT+7 — Cập nhật P0
+PR #51 bổ sung `tests/account-sync-race.test.mjs` với hai ca hồi quy cho kết quả truy vấn lỗi thời và đăng xuất. Chưa có kết quả CI đúng SHA tại thời điểm ghi; giữ Draft, không merge hoặc deploy.
 
-## 02/12/2026 — P0 phục hồi
-Pages main f32073b, run 46846639968 thành công. Bổ sung đối chiếu fingerprint 7 bảng và kiểm tra quyền sau restore fixture PostgreSQL. Chờ CI; chưa nghiệm thu Supabase Storage/CV, RPO/RTO hoặc production. Rollback bằng revert PR kiểm thử.
+## 21/12/2026 18:06 GMT+7 — Hiệu chỉnh cây Git PR #51
+Head khi đó `94aaf970a39d5e1b57c2df67620ddabf501a7670`; đã xác minh cây Git có 137 mục và giữ `src/app.js`, kiểm thử mới cùng tài liệu.
 
-## 02/12/2026 — P1 trải nghiệm CV
-PR #44 đã merge tại 66eacaa846a82c249e574d75300b63d5b2cb3f91 sau 4 workflow đạt. Bổ sung thu gọn xem trước CV, trạng thái aria-expanded, giữ nội dung khi in và xóa thuộc tính trình bày khi reset. Chờ CI trình duyệt; không lưu dữ liệu CV vào bộ nhớ bền vững, không đổi production. Rollback revert PR.
+## 21/12/2026 19:00 GMT+7 — Đưa kiểm thử race vào CI
+- PR #51: mở rộng `tests/account-sync-race.test.mjs` thành ba ca gồm đổi tài khoản A→B, đăng xuất khi truy vấn còn chờ và phiên đã đăng xuất.
+- `.github/workflows/validate.yml`: thêm lệnh `node --test tests/account-sync-race.test.mjs`; trước đó workflow chính chưa chạy file kiểm thử này.
+- Commit test: `9a18c55f38d35dee196ac956017428d0cec0eab6`; commit workflow: `b22b3eec0b4746a1ac0dac099c73662138538bd8`.
+- Chưa chạy cục bộ; CI đúng SHA mới đang chờ. Các workflow 5/5 trên SHA cũ không được xem là bằng chứng cho test mới.
+- Bước tiếp theo: xác minh CI head mới, mở rộng đường đi bookmark có upsert và lỗi truy vấn; tiếp tục P0–P8.
 
-## 03/12/2026 — Sửa CI PR #45
-Ba workflow lỗi: kiểm tra tĩnh nhận diện từ khóa trong chú thích, kiểm thử in CV không hiển thị do selector ẩn wrapper. Sửa chú thích và selector in, giữ nguyên kiểm thử bảo mật và trình duyệt. Chờ CI trên SHA mới; không đổi production.
+
+## 21/12/2026 19:59 GMT+7 — Đối chiếu CI P0
+- PR #51 head 8fd03a4eab44b666afccccac5c3286527494ec26: 5 workflow pull_request hoàn tất success (Validate, Browser QA, PostgreSQL staging, Agent configuration, Pages validation). Xem nhật ký để biết run ID.
+- PR #51 vẫn Draft; chưa merge/phát hành. Chưa xác minh branch protection/required checks; không lấy CI SHA này làm bằng chứng cho các PR khác.
+- PR #46/#49/#56/#57 vẫn mở Draft theo metadata đã đọc. P0 tiếp tục ưu tiên đồng bộ phiên và phục hồi CV; backup Supabase Storage/RPO/RTO còn thiếu.
+
+## 21/12/2026 — P0 kiểm thử đồng bộ tài khoản
+- [x] Bổ sung hồi quy A → B → A với request hoàn tất đảo thứ tự trên PR #51; commit `3057a9d99c412e1f1eb2dee398745443e7015918`.
+- [x] Bổ sung hồi quy lỗi RPC `42501`: không đánh dấu đồng bộ thành công khi lỗi, cho phép thử lại.
+- [ ] Xác minh CI trên SHA mới của PR #51; chưa có kết quả tại thời điểm ghi.
+- [ ] Kiểm thử RPC trên staging cô lập; chưa thực hiện.
+- PR #46: base SHA cũ hơn main 2 commit nhưng compare cho thấy behind 0, GitHub trả mergeable true; không cần rebase/retarget chỉ vì base SHA cũ.
+- PR #57: GitHub hiện trả mergeable true; trạng thái false trước đó không còn tái hiện.
+- Chưa merge hoặc phát hành; không tác động production.
+
+
+## 21/12/2026 21:58 GMT+7 — Trạng thái P0–P8 sau đối chiếu
+
+- PR #51 tại SHA `cb530759351fd035cbb94d94064f5bffc792933a` có 5/5 workflow completed/success (Agent configuration, Pages validation, Validate, Browser QA, PostgreSQL staging); run ID được ghi trong `nhat-ky-phat-trien.md`. Kết quả chỉ xác nhận SHA này.
+- Nhật ký phát triển được nối tiếp trên nhánh PR #51. Commit cập nhật nhật ký: `d1feee333025bf4cfd28674eae29241b361584e1`; CI cho SHA nhật ký chưa có kết quả tại thời điểm ghi.
+- Giữ PR #51 Draft; không merge chỉ dựa trên CI xanh. PR #46 và #49 vẫn mở Draft; PR #46 có base SHA cũ, cần đối chiếu gate và CI trước tích hợp.
+- P1–P8 vẫn là backlog mở; chưa có bằng chứng mới để đánh dấu hoàn thành. Các gate dữ liệu thật, backup/restore Storage, RPO/RTO, kiểm thử thiết bị thật, CAPTCHA server-side và phát hành vẫn chưa đạt nghiệm thu.

@@ -406,7 +406,10 @@ test('account and registration collect optional private phone and DOB with verif
  assert.match(app,/name="phone" type="tel"/);
  assert.match(app,/name="birth_date" type="date"/);
  assert.match(app,/validateContactProfile\(\{full_name:f\.get\('name'\),phone:f\.get\('phone'\),birth_date:f\.get\('birth_date'\)\}\)/);
- assert.match(app,/\.update\(changes\)\.eq\('id',user\.id\)\.select\('id,full_name,phone,birth_date'\)\.single\(\)/);
+ assert.match(app,/owner=user\?\.id,generation=navigationGeneration/);
+ assert.match(app,/\.update\(changes\)\.eq\('id',owner\)\.select\('id,full_name,phone,birth_date'\)\.single\(\)/);
+ assert.match(app,/if\(!owner\|\|!current\(\)\|\|btn\.disabled\)return;btn\.disabled=true/);
+ assert.match(app,/if\(!current\(\)\)return;profile=\{\.\.\.profile,\.\.\.saved\}/);
  const privacy=read('src/privacy-rights.js');
  assert.match(privacy,/phone,birth_date,role/);
  assert.match(privacy,/email:user\.email\|\|null/);
@@ -556,4 +559,164 @@ test('new abuse controls are staging-only and do not publish signals',()=>{
 test('review center requires admin and explicit feature flag',()=>{
  const a=read('src/app.js').split('async function adminReview()')[1].split('async function admin()')[0];
  assert.match(a,/profile\?\.role!=='admin'/);assert.match(a,/cfg\.reviewSignals!==true/);assert.match(a,/rpc\('admin_job_review_signals'/);assert.doesNotMatch(a,/\.insert\(|\.update\(|\.delete\(/);
+});
+
+test('ứng tuyển giữ định danh và ngữ cảnh qua các bước bất đồng bộ',()=>{
+ const js=read('src/app.js');
+ const part=js.slice(js.indexOf('async function apply(jobId)'),js.indexOf('async function employer()'));
+ assert.match(part,/const owner=user\.id,generation=navigationGeneration/);
+ assert.match(part,/user\?\.id===owner&&profile\?\.role==='candidate'&&generation===navigationGeneration/);
+ assert.match(part,/if\(!current\(\)\)return;/);
+ assert.match(part,/!form\.isConnected\|\|btn\.disabled/);
+ assert.match(part,/await validateCvPdf\(file\);if\(!active\(\)\)return;/);
+ assert.match(part,/if\(!active\(\)\)return;await request\(db\.from\('applications'\)\.insert\(\{candidate_id:owner/);
+ assert.match(part,/if\(active\(\)\)\{note\(/);
+ assert.doesNotMatch(part,/\.remove\(/);
+});
+
+test('lọc ứng viên theo nhiều từ khóa không dấu và trạng thái đã cập nhật',async()=>{
+ const {normalizeJobSearch}=await import('../src/marketplace.js');
+ const source=read('src/app.js');
+ const start=source.indexOf('function drawApplicants(){');
+ const end=source.indexOf("\nif(q('#applicantSearch'))",start);
+ assert.ok(start>=0&&end>start);
+ const apps=[{id:'1',status:'submitted'},{id:'2',status:'reviewing'}];
+ const applicantSearchIndex=new Map([['1',normalizeJobSearch('Nguyễn Văn An Kỹ sư')],['2',normalizeJobSearch('Trần Bình Kỹ sư')]]);
+ const applicantRows=new Map(apps.map(app=>[app.id,{hidden:false}]));
+ const fields={'#applicantSearch':{value:'nguyen ky'},'#applicantFilter':{value:'submitted'},'#applicantCount':{textContent:''}};
+ const draw=new Function('current','q','apps','applicantSearchIndex','applicantRows','normalizeJobSearch',source.slice(start,end)+';return drawApplicants;')(()=>true,id=>fields[id],apps,applicantSearchIndex,applicantRows,normalizeJobSearch);
+ draw();
+ assert.equal(applicantRows.get('1').hidden,false);
+ assert.equal(applicantRows.get('2').hidden,true);
+ assert.equal(fields['#applicantCount'].textContent,'1 / 2 hồ sơ');
+ apps[0].status='reviewing';
+ draw();
+ assert.equal(applicantRows.get('1').hidden,true);
+ assert.equal(fields['#applicantCount'].textContent,'0 / 2 hồ sơ — Không tìm thấy hồ sơ phù hợp.');
+ fields['#applicantFilter'].value='reviewing';
+ draw();
+ assert.equal(applicantRows.get('1').hidden,false);
+});
+
+
+test('đặt lại bộ lọc hồ sơ, trả tiêu điểm và bỏ qua phiên cũ',async()=>{
+ const {normalizeJobSearch}=await import('../src/marketplace.js');
+ const source=read('src/app.js');
+ const start=source.indexOf('function drawApplicants(){');
+ const end=source.indexOf('\n}\nasync function adminReview()',start);
+ assert.ok(start>=0&&end>start);
+ let active=true,focused=0;
+ const apps=[{id:'1',status:'submitted'},{id:'2',status:'reviewing'}];
+ const index=new Map([['1','nguyen an'],['2','tran binh']]);
+ const rows=new Map(apps.map(app=>[app.id,{hidden:false}]));
+ const fields={'#applicantSearch':{value:'khong co',focus(){focused++}},'#applicantFilter':{value:'hired'},'#applicantCount':{textContent:''},'#resetApplicantFilters':{}};
+ new Function('current','q','apps','applicantSearchIndex','applicantRows','normalizeJobSearch',source.slice(start,end))(()=>active,id=>fields[id],apps,index,rows,normalizeJobSearch);
+ assert.equal(fields['#applicantCount'].textContent,'0 / 2 hồ sơ — Không tìm thấy hồ sơ phù hợp.');
+ fields['#resetApplicantFilters'].onclick();
+ assert.equal(fields['#applicantSearch'].value,'');
+ assert.equal(fields['#applicantFilter'].value,'');
+ assert.equal(fields['#applicantCount'].textContent,'2 / 2 hồ sơ');
+ assert.equal(focused,1);
+ assert.ok([...rows.values()].every(row=>!row.hidden));
+ active=false;
+ fields['#applicantSearch'].value='nguyen';
+ fields['#resetApplicantFilters'].onclick();
+ assert.equal(fields['#applicantSearch'].value,'nguyen');
+ assert.equal(focused,1);
+});
+
+
+test('dashboard ứng viên bỏ phản hồi cũ khi đổi vai trò, tài khoản hoặc điều hướng',async()=>{
+ const source=read('src/app.js');
+ const start=source.indexOf('async function candidate()');
+ const end=source.indexOf('async function apply(jobId)',start);
+ assert.ok(start>=0&&end>start);
+ for(const change of ['role','owner','navigation','none']){
+  let resolve,rendered=0,panels=0;
+  const pending=new Promise(r=>{resolve=r});
+  const query={select(){return this},eq(key,value){assert.equal(key,'candidate_id');assert.equal(value,'owner');return this},order(){return this}};
+  const state={user:{id:'owner'},profile:{role:'candidate'},generation:1};
+  const root={set innerHTML(value){rendered++;assert.match(value,/Lịch sử ứng tuyển/)}};
+  const run=new Function('state','db','request','root','heading','statCard','renderInterviewPanel',
+   'let user=state.user,profile=state.profile,navigationGeneration=state.generation;'+source.slice(start,end)+
+   ';return {run:candidate,change(kind){if(kind==="role")profile={role:"employer"};if(kind==="owner")user={id:"other"};if(kind==="navigation")navigationGeneration++}}'
+  )(state,{from(){return query}},()=>pending,root,()=>'',()=>'',async()=>{panels++});
+  const task=run.run();run.change(change);resolve([]);await task;
+  assert.equal(rendered,change==='none'?1:0,change);
+  assert.equal(panels,change==='none'?1:0,change);
+ }
+});
+
+
+test('lịch sử ứng tuyển có tên truy cập, tiêu đề cột và trạng thái rỗng phù hợp',async()=>{
+ const source=read('src/app.js');
+ const start=source.indexOf('async function candidate()');
+ const end=source.indexOf('async function apply(jobId)',start);
+ assert.ok(start>=0&&end>start);
+ for(const apps of [[],[{status:'submitted',created_at:'2026-12-15T00:00:00Z',jobs:{title:'Kế toán',companies:{name:'Doanh nghiệp mẫu'}}}]]){
+  const root={innerHTML:''};
+  const query={select(){return this},eq(){return this},order(){return this}};
+  const run=new Function('user','profile','navigationGeneration','db','request','root','heading','statCard','renderInterviewPanel','e','badge',source.slice(start,end)+';return candidate;')(
+   {id:'owner'},{role:'candidate'},1,{from(){return query}},async()=>apps,root,()=>'',()=>'',async()=>{},String,String);
+  await run();
+  assert.match(root.innerHTML,/<h2 id="candidate-history-heading">Lịch sử ứng tuyển<\/h2>/);
+  if(apps.length){
+   assert.match(root.innerHTML,/<div class="table-wrap" role="region" aria-labelledby="candidate-history-heading" tabindex="0">/);
+   assert.match(root.innerHTML,/<table aria-labelledby="candidate-history-heading">/);
+   assert.equal((root.innerHTML.match(/<th scope="col">/g)||[]).length,4);
+   assert.match(root.innerHTML,/Kế toán/);
+  }else{
+   assert.match(root.innerHTML,/Chưa có hồ sơ/);
+   assert.doesNotMatch(root.innerHTML,/tabindex="0"/);
+  }
+ }
+});
+
+
+test('Phiên cũ không ghi đè hồ sơ khi truy vấn trả về đảo thứ tự', async()=>{
+ const source=read('src/app.js');
+ const start=source.indexOf('async function session(){');
+ const end=source.indexOf('let navigationGeneration=',start);
+ assert.ok(start>=0&&end>start);
+ let resolveOld, signalOld;
+ const oldProfile=new Promise(resolve=>{resolveOld=resolve});
+ const started=new Promise(resolve=>{signalOld=resolve});
+ let calls=0, syncs=0;
+ const db={auth:{getUser:async()=>({data:{user:{id:++calls===1?'old':'new'}}})},
+ from:()=>({select:()=>({eq:(_key,id)=>({single:()=>{if(id==='old'){signalOld();return oldProfile}return Promise.resolve({id})}})})})};
+ const nodes={'#accountLink':{},'#logoutBtn':{classList:{toggle(){}}}};
+ const harness=new Function('db','request','q','syncSavedAccount',
+  'let sessionGeneration=0,user=null,profile=null;'+source.slice(start,end)+';return {session,state:()=>({user,profile})};'
+ )(db,p=>p,key=>nodes[key],async()=>{syncs++});
+ const old=harness.session();
+ await started;
+ assert.equal(await harness.session(),true);
+ resolveOld({id:'old'});
+ assert.equal(await old,false);
+ assert.deepEqual(harness.state(),{user:{id:'new'},profile:{id:'new'}});
+ assert.equal(syncs,1);
+});
+
+
+test('đồng bộ lại tài khoản A khi chuyển A sang B rồi quay lại A',async()=>{
+ const source=read('src/app.js');
+ const start=source.indexOf('let syncedAccount=null;');
+ const end=source.indexOf('function note(',start);
+ assert.ok(start>=0&&end>start);
+ let resolveB,startedB;
+ const pendingB=new Promise(resolve=>{resolveB=resolve});
+ const started=new Promise(resolve=>{startedB=resolve});
+ const reads=[],views=[];
+ const db={from(table){assert.equal(table,'saved_jobs');return {
+  select(){return this},eq(key,id){assert.equal(key,'user_id');this.owner=id;return this},
+  order(){return this},limit(){reads.push(this.owner);if(this.owner==='B'){startedB();return pendingB}return Promise.resolve([{job_id:'job-A'}])}
+ }}};
+ const marketplace={setCloudSaved(owner,ids){views.push([owner,ids])},bookmarks:{all:()=>[],clear(){}}};
+ const h=new Function('db','request','marketplace','let user={id:"A"};'+source.slice(start,end)+';return {run:syncSavedAccount,switchTo(id){user={id}}};')(db,p=>p,marketplace);
+ await h.run();
+ h.switchTo('B');const old=h.run();await started;
+ h.switchTo('A');await h.run();
+ resolveB([{job_id:'job-B'}]);await old;
+ assert.deepEqual(reads,['A','B','A']);
+ assert.deepEqual(views.at(-1),['A',['job-A']]);
 });

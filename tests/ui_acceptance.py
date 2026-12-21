@@ -258,13 +258,17 @@ def test_employer_review_filters_mock(browser):
         assert page.locator("#interviewCalendar").is_visible()
         assert page.locator("#applicantCount").inner_text()=="1 / 1 hồ sơ"
         page.locator("#applicantFilter").select_option("submitted")
-        assert page.locator("#applicantCount").inner_text()=="0 / 1 hồ sơ"
+        assert page.locator("#applicantCount").inner_text()=="0 / 1 hồ sơ — Không tìm thấy hồ sơ phù hợp."
         page.locator("#applicantFilter").select_option("reviewing")
         assert page.locator("#applicantCount").inner_text()=="1 / 1 hồ sơ"
         page.locator("#applicantSearch").fill("ho-so-khong-ton-tai")
-        assert page.locator("#applicantCount").inner_text()=="0 / 1 hồ sơ"
-        page.locator("#applicantSearch").fill("")
+        assert page.locator("#applicantCount").inner_text()=="0 / 1 hồ sơ — Không tìm thấy hồ sơ phù hợp."
+        page.locator("#resetApplicantFilters").click()
+        assert page.locator("#applicantSearch").input_value()==""
+        assert page.locator("#applicantFilter").input_value()==""
+        assert page.locator("#applicantSearch").evaluate("(el) => document.activeElement === el")
         assert page.locator("#applicantCount").inner_text()=="1 / 1 hồ sơ"
+        assert page.locator("[data-app-row]").first.is_visible()
         no_horizontal_overflow(page)
         page.screenshot(path=str(ARTIFACTS/"employer-applicant-filters-mobile.png"),full_page=True)
         assert not errors,errors
