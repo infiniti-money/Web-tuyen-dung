@@ -5,6 +5,76 @@
 
 [**Ghi chú phát hành v2.0.0**](docs/releases/v2.0.0.md) · [**Website đang chạy**](https://infiniti-money.github.io/Web-tuyen-dung/app.html) · [**Lộ trình v2.1–v2.5**](docs/ROADMAP-V2-2026.md) · [**Quyền riêng tư & SOP khôi phục**](docs/OPERATIONS-DATA-PROTECTION.md)
 
+## Mục lục
+
+- [Đường dẫn và vai trò](#đường-dẫn-và-vai-trò)
+- [Sử dụng theo vai trò](#sử-dụng-theo-vai-trò)
+- [Kiến trúc và cấu trúc](#kiến-trúc-và-cấu-trúc)
+- [Chạy thử cục bộ](#chạy-thử-cục-bộ) · [Kiểm thử và ảnh QA](#kiểm-thử-và-ảnh-qa)
+- [Giao diện](#giao-diện) · [Trạng thái triển khai](#trạng-thái-triển-khai) · [Triển khai](#triển-khai)
+
+## Đường dẫn và vai trò
+
+| Giao diện | Vai trò | Phạm vi |
+| --- | --- | --- |
+| [Trang giới thiệu](index.html) | Khách | Trang đích, các tin minh họa không phải tin tuyển thật |
+| `app.html#jobs`, `#job/<uuid>` | Khách | Lọc và xem tin đã duyệt |
+| `app.html#company/<uuid>` | Khách | Xem hồ sơ doanh nghiệp công khai |
+| `app.html#saved`, `#account` | Khách/người dùng | Lưu việc, đăng nhập và cập nhật hồ sơ |
+| `app.html#dashboard` | Người dùng đã đăng nhập | Hiển thị chức năng theo vai trò ứng viên, tuyển dụng hoặc admin |
+| `app.html#cv`, `#alerts`, `#interviews` | Người dùng có quyền | CV ứng viên, cài đặt nhận tin, thông báo phỏng vấn trong ứng dụng |
+| `app.html#privacy`, `#data-rights` | Người dùng | Xem chính sách và gửi yêu cầu dữ liệu theo điều kiện của màn hình |
+| `app.html#admin-rights`, `#admin-review` | Admin | Xử lý yêu cầu dữ liệu; tín hiệu kiểm duyệt chỉ xuất hiện khi bật cấu hình |
+
+Các phần sau dấu `#` là màn hình bên trong [app.html](app.html), không phải các website hoặc dịch vụ riêng.
+
+## Sử dụng theo vai trò
+
+- **Ứng viên:** tìm tin, xem chi tiết, mở tài khoản để nộp CV PDF; theo dõi hồ sơ và sự kiện phỏng vấn ở bảng điều khiển.
+- **Nhà tuyển dụng:** hoàn thành hồ sơ doanh nghiệp, chờ duyệt trước khi xuất bản tin; chỉ quản lý tin và hồ sơ thuộc doanh nghiệp được cấp quyền.
+- **Quản trị viên:** duyệt doanh nghiệp và tin, xem báo cáo theo kỳ, xử lý yêu cầu dữ liệu; không tự cấp quyền từ trình duyệt.
+- **Bảo mật:** CV lưu riêng tư, kiểm soát truy cập theo Supabase Auth/RLS; không đưa CV hoặc dữ liệu liên hệ thật vào thử nghiệm. Gửi email/Web Push cần cấu hình và sự đồng ý, không mặc định hoạt động.
+
+## Kiến trúc và cấu trúc
+
+```mermaid
+flowchart LR
+  UI["GitHub Pages · HTML / CSS / JavaScript"] --> AUTH["Supabase Auth"]
+  UI --> DB["PostgreSQL · RLS / RPC"]
+  UI --> FILE["Storage · CV riêng tư"]
+  DB -. "nhà cung cấp được bật" .-> ALERT["Edge Function · thông báo việc làm"]
+```
+
+- [src/app.js](src/app.js) điều hướng, xác thực và giao diện theo vai trò; [supabase/schema.sql](supabase/schema.sql) và [migrations](supabase/migrations) giữ hợp đồng dữ liệu.
+- [Manifest](manifest.webmanifest) và [Service Worker](sw.js) hỗ trợ cài vào màn hình chính trên trình duyệt phù hợp; không dựa vào việc lưu CV, phiên xác thực hay dữ liệu động để dùng offline.
+- [Bảo vệ dữ liệu](docs/OPERATIONS-DATA-PROTECTION.md) · [Nghiệm thu](docs/QA-ACCEPTANCE.md) · [Lộ trình](docs/ROADMAP-V2-2026.md) · [Vai trò AI](docs/agent-control/registry.md).
+
+## Chạy thử cục bộ
+
+Yêu cầu Node.js theo [CI](.github/workflows/validate.yml) và Python 3 để phục vụ tệp tĩnh.
+
+```sh
+node scripts/build-pages.mjs
+python3 -m http.server 8765 --bind 127.0.0.1 --directory dist
+```
+
+Mở `http://127.0.0.1:8765/` để xem trang giới thiệu. **Không đăng nhập, nộp CV hoặc gửi dữ liệu vào `dist/app.html` bằng cấu hình production**: bản dựng giữ cấu hình Supabase công khai của kho. Muốn kiểm các vai trò, dùng [bộ Playwright với dữ liệu giả](tests/ui_acceptance.py) hoặc cấu hình staging riêng đã được duyệt; không đổi file production để chạy local.
+
+## Kiểm thử và ảnh QA
+
+```sh
+node --test tests/smoke.test.mjs tests/notification-security.test.mjs
+node scripts/build-pages.mjs
+```
+
+Ảnh chụp **trang giới thiệu** từ bản dựng `2072ce5` chạy cục bộ: Chromium, chặn kết nối bên ngoài, nội dung tin minh họa có sẵn. Đây là kích thước mô phỏng, không phải ảnh từ iPad/iPhone thật.
+
+| Desktop 1440×900 | Tablet 834×1112 | Điện thoại 390×844 |
+| --- | --- | --- |
+| [Xem ảnh](docs/screenshots/desktop.jpg) | [Xem ảnh](docs/screenshots/tablet.jpg) | [Xem ảnh](docs/screenshots/mobile.jpg) |
+
+[CI trình duyệt](.github/workflows/browser-qa.yml) dùng fixture và lưu ảnh chụp giao diện của phiên thử dưới artifact `hung-yen-jobs-browser-qa` trong 14 ngày. Ảnh minh họa/ảnh giả lập không thay cho nghiệm thu thiết bị thật. Nếu chụp ảnh để bổ sung README, dùng bản dựng local và dữ liệu mẫu, ghi rõ đường dẫn, kích thước và SHA; không dùng ảnh chứa CV hoặc thông tin ứng viên. Gửi lỗi với vai trò, đường dẫn, bước tái hiện, trình duyệt và SHA; bỏ thông tin định danh.
+
 ## Giao diện
 
 - `index.html`: Trang giới thiệu và demo giao diện (các tin có sẵn đều là **minh họa**).
