@@ -24,7 +24,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Run SQL on disposable PostgreSQL, never production
         run: |
-          psql -h 127.0.0.1 -U postgres -d hyjobs_test -v ON_ERROR_STOP=1 -f tests/sql/staging-fixture.sql -f docs/sql/search-public-jobs-staging.sql -f docs/sql/application-interviews-staging.sql -f tests/sql/staging-checks.sql
+          psql -h 127.0.0.1 -U postgres -d hyjobs_test -v ON_ERROR_STOP=1 -f tests/sql/staging-fixture.sql -f docs/sql/search-public-jobs-staging.sql -f docs/sql/application-interviews-staging.sql -f supabase/migrations/20261221000100_p2_recruitment_query_indexes.sql -f supabase/migrations/20261221000200_p3_private_employer_applications.sql -f tests/sql/staging-checks.sql
 
       - name: Backup and restore synthetic database only
         env:
