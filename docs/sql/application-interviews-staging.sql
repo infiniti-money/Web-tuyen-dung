@@ -14,18 +14,15 @@ grant select on public.application_interviews to authenticated;
 grant insert(application_id,starts_at,duration_minutes,status),
  update(starts_at,duration_minutes,status) on public.application_interviews to authenticated;
 create policy "candidate or employer reads interview" on public.application_interviews for select to authenticated
-using (exists (select 1 from public.applications a join public.jobs j on j.id=a.job_id
- join public.companies c on c.id=j.company_id
- where a.id=application_id and (a.candidate_id=(select auth.uid()) or c.owner_id=(select auth.uid()))));
+using (
+ exists(select 1 from public.applications a where a.id=application_id and a.candidate_id=(select auth.uid()))
+ or app_private.employer_can_access_application(application_id,false)
+);
 create policy "approved employer schedules own interview" on public.application_interviews for insert to authenticated
-with check (starts_at>now() and exists (select 1 from public.applications a join public.jobs j on j.id=a.job_id
- join public.companies c on c.id=j.company_id
- where a.id=application_id and c.owner_id=(select auth.uid()) and c.status='approved' and a.status='shortlisted'));
+with check (starts_at>now() and app_private.employer_can_access_application(application_id,true));
 create policy "approved employer edits own interview" on public.application_interviews for update to authenticated
-using (exists (select 1 from public.applications a join public.jobs j on j.id=a.job_id
- join public.companies c on c.id=j.company_id where a.id=application_id and c.owner_id=(select auth.uid()) and c.status='approved'))
-with check ((status='cancelled' or starts_at>now()) and exists (select 1 from public.applications a join public.jobs j on j.id=a.job_id
- join public.companies c on c.id=j.company_id where a.id=application_id and c.owner_id=(select auth.uid()) and c.status='approved' and (application_interviews.status='cancelled' or a.status='shortlisted')));
+using (app_private.employer_can_access_application(application_id,false))
+with check ((status='cancelled' or starts_at>now()) and app_private.employer_can_access_application(application_id,status<>'cancelled'));
 -- Mỗi lần đổi lịch/hủy lịch phải tạo revision mới; client không được ghi revision.
 create function public.rotate_interview_revision() returns trigger language plpgsql security invoker set search_path='' as $body$
 begin
@@ -58,6 +55,18 @@ with check (exists(select 1 from public.application_interviews i join public.app
 -- Staging: ràng buộc chống chồng lịch tại DB, kể cả giao dịch đồng thời.
 create extension if not exists btree_gist;
 create schema if not exists app_private;
+create or replace function app_private.employer_can_access_application(p_application uuid,p_require_shortlisted boolean default false)
+returns boolean language sql stable security definer set search_path='' as $helper$
+ select exists(
+  select 1 from public.applications a
+  join public.jobs j on j.id=a.job_id
+  join public.companies c on c.id=j.company_id
+  where a.id=p_application and c.owner_id=auth.uid() and c.status='approved'
+    and (not p_require_shortlisted or a.status='shortlisted')
+ )
+$helper$;
+revoke all on function app_private.employer_can_access_application(uuid,boolean) from public,anon;
+grant execute on function app_private.employer_can_access_application(uuid,boolean) to authenticated;
 create table app_private.interview_slot_reservations(
  application_id uuid primary key references public.application_interviews(application_id) on delete cascade,
  candidate_id uuid not null, employer_id uuid not null, slot tstzrange not null,
