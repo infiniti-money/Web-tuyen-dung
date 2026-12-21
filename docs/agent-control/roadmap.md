@@ -158,3 +158,11 @@ Head khi đó `94aaf970a39d5e1b57c2df67620ddabf501a7670`; đã xác minh cây Gi
 ## 22/12/2026 — P1 forced-colors hero
 - Đã bổ sung màu hệ thống cho hero trang làm việc và hồ sơ doanh nghiệp trong forced-colors; thêm kiểm thử hồi quy tĩnh.
 - Chưa xác minh CI trên SHA mới hoặc kiểm thử Windows High Contrast thực tế. Rollback bằng revert commit CSS và test; không có thay đổi production.
+
+
+## 22/12/2026 05:56 GMT+7 — P1 tăng nhận diện focus trong forced-colors
+- Bổ sung viền focus bằng màu hệ thống `Highlight` cho `:focus-visible` và liên kết bỏ qua nội dung khi Windows bật forced-colors; giữ nguyên focus mặc định ở chế độ thường.
+- Bổ sung kiểm thử tĩnh xác nhận quy tắc CSS được giữ trong mã nguồn.
+- Đây là cải thiện lớp trình bày, không thay đổi JavaScript, API, dữ liệu hoặc cấu hình triển khai.
+- Chưa chạy Node/build cục bộ hoặc kiểm thử Windows High Contrast thật; cần CI đúng SHA mới và kiểm thử bàn phím thực tế.
+- Rollback: revert hai commit CSS và test; không cần migration.
