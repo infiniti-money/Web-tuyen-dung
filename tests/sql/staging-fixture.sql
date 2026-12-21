@@ -2,9 +2,9 @@
 create role anon nologin;
 create role authenticated nologin;
 create schema auth;
-create function auth.uid() returns uuid language sql stable as $select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$;
+create function auth.uid() returns uuid language sql stable as $func$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$func$;
 create schema app_private;
-create function app_private.is_admin() returns boolean language sql stable as $select auth.uid()='60000000-0000-4000-8000-000000000099'::uuid$;
+create function app_private.is_admin() returns boolean language sql stable as $func$select auth.uid()='60000000-0000-4000-8000-000000000099'::uuid$func$;
 grant usage on schema app_private to authenticated;
 grant execute on function app_private.is_admin() to authenticated;
 grant usage on schema auth to anon,authenticated;

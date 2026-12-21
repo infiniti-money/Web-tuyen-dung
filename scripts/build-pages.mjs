@@ -13,7 +13,7 @@ const config=readFileSync('config.public.js','utf8');
 const match=config.match(/window\.HYJOBS_CONFIG\s*=\s*(\{[\s\S]*?\});/);
 if(!match)throw Error('Invalid config.public.js');
 const data=JSON.parse(match[1]);
-if(!/^https:\\/\\/[a-z0-9-]+\\.supabase\\.co$/i.test(data.url||''))throw Error('Invalid public Supabase URL');
+if(!/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(data.url||''))throw Error('Invalid public Supabase URL');
 if(!String(data.anonKey||'').startsWith('sb_publishable_'))throw Error('Must use Supabase publishable key');
 if(readFileSync('app.html','utf8').includes('src="./config.js"'))throw Error('app.html uses obsolete config.js path');
 if(!readFileSync('app.html','utf8').includes('src="./config.public.js"'))throw Error('app.html must load public config');
