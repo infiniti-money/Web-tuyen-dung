@@ -151,3 +151,21 @@ test('Từ chối tên tệp chứa dấu phân cách Windows trên POSIX', { sk
     await rm(root, { recursive: true, force: true });
   }
 });
+
+
+test('Từ chối liên kết tượng trưng trỏ tới tệp CV bên ngoài', { skip: process.platform === 'win32' }, async () => {
+  const root = await mkdtemp(join(tmpdir(), 'hyjobs-cv-file-link-'));
+  try {
+    const source = join(root, 'source');
+    const outside = join(root, 'outside.pdf');
+    await mkdir(source);
+    await writeFile(outside, 'fixture ngoài thư mục bản sao');
+    await symlink(outside, join(source, 'candidate.pdf'), 'file');
+    await assert.rejects(manifest(source), /Loại tệp không an toàn/);
+    await rm(join(source, 'candidate.pdf'));
+    assert.deepEqual(await manifest(source), []);
+    assert.equal((await manifest(root)).some(entry => entry.path === 'outside.pdf'), true);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
