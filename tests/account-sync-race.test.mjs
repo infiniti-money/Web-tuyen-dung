@@ -3,16 +3,14 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 
-const appPath = resolve('src/app.js');
-
-async function createHarness({ initialUser, request }) {
-  const source = await readFile(appPath, 'utf8');
+async function createHarness(initialUser, request) {
+  const source = await readFile(resolve('src/app.js'), 'utf8');
   const start = source.indexOf('async function syncSavedAccount(){');
   const end = source.indexOf('\nfunction note(', start);
   assert.notEqual(start, -1, 'Không tìm thấy hàm đồng bộ tài khoản');
   assert.notEqual(end, -1, 'Không tìm thấy điểm kết thúc hàm đồng bộ tài khoản');
   const implementation = source.slice(start, end);
-  const factory = new Function('db', 'marketplace', 'request', `
+  const factory = new Function('db', 'marketplace', 'request', 'initialUser', `
     let user = initialUser;
     let syncedAccount = null;
     let syncGeneration = 0;
@@ -22,7 +20,7 @@ async function createHarness({ initialUser, request }) {
       setUser(value) { user = value; },
       getSyncedAccount() { return syncedAccount; }
     };
-  `.replace('let user = initialUser;', 'let user = arguments[3];'));
+  `);
   const calls = [];
   const db = {
     from(table) {
@@ -41,8 +39,7 @@ async function createHarness({ initialUser, request }) {
     setCloudSaved(owner, ids) { calls.push({ owner, ids }); },
     bookmarks: { all: () => [], clear() { calls.push({ cleared: true }); } }
   };
-  const app = factory(db, marketplace, request, initialUser);
-  return { app, calls };
+  return { app: factory(db, marketplace, request, initialUser), calls };
 }
 
 function deferred() {
@@ -52,25 +49,30 @@ function deferred() {
   return { promise, resolve, reject };
 }
 
-test('bỏ qua kết quả đồng bộ cũ khi tài khoản đổi trong lúc truy vấn đang chờ', async () => {
+test('bỏ qua kết quả truy vấn cũ sau khi chuyển từ tài khoản A sang B', async () => {
   const pending = deferred();
-  const { app, calls } = await createHarness({
-    initialUser: { id: 'tai-khoan-a' },
-    request: () => pending.promise
-  });
+  const { app, calls } = await createHarness({ id: 'tai-khoan-a' }, () => pending.promise);
   const task = app.syncSavedAccount();
   app.setUser({ id: 'tai-khoan-b' });
-  pending.resolve([{ id: 'cong-viec-cu' }]);
+  pending.resolve([{ job_id: 'cong-viec-cua-a' }]);
   await task;
-  assert.deepEqual(calls, []);
+  assert.deepEqual(calls, [{ owner: 'tai-khoan-a', ids: [] }]);
   assert.equal(app.getSyncedAccount(), null);
 });
 
-test('khi không còn phiên đăng nhập, xóa dữ liệu đã ghim khỏi giao diện', async () => {
-  const { app, calls } = await createHarness({
-    initialUser: null,
-    request: async () => []
-  });
+test('bỏ qua kết quả đang chờ sau khi đăng xuất', async () => {
+  const pending = deferred();
+  const { app, calls } = await createHarness({ id: 'tai-khoan-a' }, () => pending.promise);
+  const task = app.syncSavedAccount();
+  app.setUser(null);
+  pending.resolve([{ job_id: 'cong-viec-rieng-tu' }]);
+  await task;
+  assert.deepEqual(calls, [{ owner: 'tai-khoan-a', ids: [] }]);
+  assert.equal(app.getSyncedAccount(), null);
+});
+
+test('phiên đã đăng xuất luôn xóa danh sách đã ghim trên giao diện', async () => {
+  const { app, calls } = await createHarness(null, async () => []);
   await app.syncSavedAccount();
   assert.deepEqual(calls, [{ owner: null, ids: [] }]);
   assert.equal(app.getSyncedAccount(), null);
