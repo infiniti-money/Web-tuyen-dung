@@ -560,7 +560,7 @@ test('review center requires admin and explicit feature flag',()=>{
 
 
 test('thông báo mới thay thế bộ hẹn giờ cũ và không lỗi khi thiếu vùng thông báo',()=>{
- const app=read('src/app.js'),start=app.indexOf('function note('),end=app.indexOf('\\nfunction fail(',start);
+ const app=read('src/app.js'),start=app.indexOf('function note('),end=app.indexOf('\nfunction fail(',start);
  assert.ok(start>=0&&end>start);
  const timers=new Map(),cleared=[],classes=new Set();
  let next=0,alert={textContent:'',classList:{add:x=>classes.add(x),remove:x=>classes.delete(x)}};
