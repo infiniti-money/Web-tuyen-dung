@@ -6,6 +6,7 @@ import {createPrivacyFeatures} from './privacy-rights.js';
 import {createAuthTurnstile} from './turnstile-auth.js';
 import {createGoogleSignIn} from './google-auth.js';
 import {validateContactProfile} from './profile-contact.js';
+import {toCsv} from './report-export.js';
 const cfg=window.HYJOBS_CONFIG||{},valid=/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(cfg.url||'')&&!String(cfg.anonKey||'').includes('YOUR_');
 const db=valid?createClient(cfg.url,cfg.anonKey):null;
 const captcha=createAuthTurnstile();
@@ -299,7 +300,7 @@ async function admin(){
   q('#exportReport').onclick=()=>{
    if(user?.id!==reportOwner||profile?.role!=='admin'||!reportCards.isConnected)return;
    const rows=[['Khoảng','Bắt đầu UTC','Kết thúc loại trừ UTC','Số hồ sơ mới'],...reportIndices().map(i=>[periods[i][0],periods[i][1].toISOString(),periods[i][2].toISOString(),periodCounts[i]])];
-   const csv='\ufeff'+rows.map(row=>row.join(',')).join('\r\n');
+   const csv=toCsv(rows);
    const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})),link=document.createElement('a');
    link.href=url;link.download='bao-cao-tuyen-dung.csv';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
   };
