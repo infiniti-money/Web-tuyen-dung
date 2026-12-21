@@ -41,4 +41,7 @@ test('interview writes use revision compare-and-swap and account-bound UI state'
  assert.ok(app.includes(".eq('revision',row.revision)"));
  assert.ok(app.includes('const current=()=>user?.id===owner'));
  assert.ok(app.includes('if(!current())return'));
+ assert.ok(app.includes("window.open('about:blank','_blank')"));
+ assert.ok(app.includes("apps.some(item=>item.cv_path===path)"));
+ assert.ok(app.includes("createSignedUrl(path,60)"));
 });
