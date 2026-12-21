@@ -55,3 +55,11 @@ PR #44 đã merge tại 66eacaa846a82c249e574d75300b63d5b2cb3f91 sau 4 workflow 
 
 ## 03/12/2026 — Sửa CI PR #45
 Ba workflow lỗi: kiểm tra tĩnh nhận diện từ khóa trong chú thích, kiểm thử in CV không hiển thị do selector ẩn wrapper. Sửa chú thích và selector in, giữ nguyên kiểm thử bảo mật và trình duyệt. Chờ CI trên SHA mới; không đổi production.
+
+
+## 21/12/2026 — P1/P2/P3: bổ sung hồi quy tìm kiếm, trợ năng và URL doanh nghiệp
+- Nhánh `dev/p2-search-bounds-20261221`, tạo từ `main`; các commit mã: `114ba29f6ac09dfa16e0f1ef281461bba83ebafd` (P2), `77f73a176982d574e2f66c0412442a557c2e1205` (P1/P3).
+- `tests/smoke.test.mjs`: kiểm tra page cap 10.000, page decimal/NaN, page size 12, giới hạn từ khóa 90 ký tự và giữ nguyên filter hợp lệ; kiểm tra CSS giảm chuyển động, tương phản cao, tiêu điểm bàn phím; thực thi helper URL để từ chối javascript:, http:, data:, URL tương đối và chuỗi không hợp lệ.
+- Không thay đổi runtime, schema, RLS, secrets, dữ liệu hoặc production. Đây là hồi quy cô lập, không thay thế E2E/kiểm thử screen reader, kiểm thử tải, SQL policy audit hoặc pentest.
+- Chưa chạy Node smoke/build/Playwright hoặc CI trên SHA mới trong môi trường này. Cần xác nhận workflow đúng SHA sau khi tạo PR.
+- Rollback: revert hai commit kiểm thử/tài liệu trên nhánh; không cần migration. Tiếp theo: mở PR Draft, xác nhận CI, tiếp tục P0 #46/#51 và các hạng mục P1–P3 còn thiếu.
