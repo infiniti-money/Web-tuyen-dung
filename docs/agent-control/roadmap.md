@@ -58,3 +58,12 @@ Head khi đó `94aaf970a39d5e1b57c2df67620ddabf501a7670`; đã xác minh cây Gi
 - PR #51 head 8fd03a4eab44b666afccccac5c3286527494ec26: 5 workflow pull_request hoàn tất success (Validate, Browser QA, PostgreSQL staging, Agent configuration, Pages validation). Xem nhật ký để biết run ID.
 - PR #51 vẫn Draft; chưa merge/phát hành. Chưa xác minh branch protection/required checks; không lấy CI SHA này làm bằng chứng cho các PR khác.
 - PR #46/#49/#56/#57 vẫn mở Draft theo metadata đã đọc. P0 tiếp tục ưu tiên đồng bộ phiên và phục hồi CV; backup Supabase Storage/RPO/RTO còn thiếu.
+
+## 21/12/2026 — P0 kiểm thử đồng bộ tài khoản
+- [x] Bổ sung hồi quy A → B → A với request hoàn tất đảo thứ tự trên PR #51; commit `3057a9d99c412e1f1eb2dee398745443e7015918`.
+- [x] Bổ sung hồi quy lỗi RPC `42501`: không đánh dấu đồng bộ thành công khi lỗi, cho phép thử lại.
+- [ ] Xác minh CI trên SHA mới của PR #51; chưa có kết quả tại thời điểm ghi.
+- [ ] Kiểm thử RPC trên staging cô lập; chưa thực hiện.
+- PR #46: base SHA cũ hơn main 2 commit nhưng compare cho thấy behind 0, GitHub trả mergeable true; không cần rebase/retarget chỉ vì base SHA cũ.
+- PR #57: GitHub hiện trả mergeable true; trạng thái false trước đó không còn tái hiện.
+- Chưa merge hoặc phát hành; không tác động production.
