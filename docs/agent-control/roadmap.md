@@ -122,3 +122,11 @@ Ba workflow lỗi: kiểm tra tĩnh nhận diện từ khóa trong chú thích, 
 - Tệp tests/cv-storage-integrity.test.mjs: hồi quy tên tệp chứa dấu gạch chéo ngược trên POSIX, xác nhận đường dẫn hợp lệ sau khi loại bỏ tệp lỗi; bỏ qua ca này trên Windows do dấu phân cách hệ thống. Không thêm phụ thuộc.
 - CI pull_request SHA trước #46: 4/4 thành công; #49 SHA 9c1be8ca79230452954bc939743b002cb2253d6b: 4/4; #51 SHA a3416f6aefa53e55fe718c3e815b8fb88d764678: 5/5. Chưa xác minh required checks, chưa chạy ca mới hoặc CI SHA mới. Không gặp lỗi ghi mã.
 - Quyết định ưu tiên hồi quy đường dẫn đa nền tảng; chưa kiểm thử thay thế đồng thời, Storage staging, RPO/RTO hoặc snapshot nguyên tử. Base #46 khác main; không merge main tự triển khai. Rollback revert commit kiểm thử và bàn giao. Tiếp theo xác minh CI đúng SHA, chuyển sang PR #51 và kiểm tra nhánh tích hợp an toàn.
+
+
+## 21/12/2026 — P0/P5: tăng kiểm thử liên kết tượng trưng tệp CV, PR #46
+- SHA trước: `37c4cc40ae25f9ff285b75cfbce851c4c8cd1b7a`; commit mới: `f31948eb660a98bec74c5aea28405bf630b96644`; nhánh `dev/cv-storage-integrity`.
+- Tệp `tests/cv-storage-integrity.test.mjs`: bổ sung fixture liên kết tượng trưng trỏ tới tệp CV ngoài thư mục bản sao; xác nhận manifest từ chối liên kết, sau khi gỡ liên kết thư mục bản sao rỗng và tệp ngoài vẫn độc lập. Bỏ qua Windows do quyền tạo symlink tệp không đồng nhất trên runner.
+- Đây là kiểm thử bổ sung cho P0 toàn vẹn bản sao CV; không đọc Storage thật, không thay đổi CV người dùng, không migration hoặc dịch vụ trả phí.
+- CI SHA trước có 4 workflow thành công; chưa chạy ca mới hoặc xác minh CI SHA mới. Chưa có bằng chứng Storage staging, RPO/RTO hay snapshot nguyên tử.
+- Rollback: revert commit kiểm thử. Tiếp theo xác minh CI trên SHA mới, sau đó tiếp tục P0/P3 PR #51. Không merge/deploy production.
