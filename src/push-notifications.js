@@ -1,4 +1,4 @@
-// Web Push subscription: opt-in only and only on a user click.
+// Chỉ đăng ký Web Push khi người dùng chủ động bật bằng thao tác nhấn.
 export function supportedPush(){
  return typeof window!=="undefined"&&window.isSecureContext&&
    "serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window;
@@ -68,8 +68,8 @@ export async function disableWebPush({db,request,user}){
  if(supportedPush()){
    const registration=await navigator.serviceWorker.getRegistration("./");
    const subscription=await registration?.pushManager.getSubscription();
-   // A shared browser may currently hold another signed-in user's endpoint.
-   // Never unsubscribe that endpoint while disabling this account.
+   // Trình duyệt dùng chung có thể đang giữ endpoint của tài khoản khác.
+   // Không hủy endpoint đó khi tắt thông báo của tài khoản hiện tại.
    if(subscription&&isOwnedPushEndpoint(subscription.endpoint,owned))
      await subscription.unsubscribe();
  }

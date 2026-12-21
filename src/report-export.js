@@ -1,4 +1,4 @@
-// Safe CSV serialization for dashboard exports (UTF-8 with BOM).
+// Tuần tự hóa CSV an toàn cho báo cáo bảng điều khiển (UTF-8 có BOM).
 const FORMULA_PREFIX=/^[\s\u0000-\u001f]*[=+@-]/;
 function cell(value){
  const raw=String(value??'');

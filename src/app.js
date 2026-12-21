@@ -119,8 +119,8 @@ q('#googleLogin').onclick=async()=>{
 q('#login').onsubmit=async ev=>{ev.preventDefault();const f=new FormData(ev.target);try{await request(db.auth.signInWithPassword({email:f.get('email'),password:f.get('password'),options:captcha.authOptions('login')}));note('Đăng nhập thành công');navigate('dashboard')}catch(ex){fail(ex)}finally{captcha.reset('login')}};
 q('#register').onsubmit=async ev=>{ev.preventDefault();const f=new FormData(ev.target);try{const details=validateContactProfile({full_name:f.get('name'),phone:f.get('phone'),birth_date:f.get('birth_date')});await request(db.auth.signUp({email:f.get('email'),password:f.get('password'),options:{emailRedirectTo:window.location.origin+window.location.pathname,data:{...details,requested_role:f.get('role')},...captcha.authOptions('register')}}));note('Đăng ký thành công. Kiểm tra email để xác nhận.')}catch(ex){fail(ex)}finally{captcha.reset('register')}}
 q('#resendConfirmation').onsubmit=async ev=>{ev.preventDefault();const btn=ev.target.querySelector('button');btn.disabled=true;const email=new FormData(ev.target).get('email');const status=q('#resendStatus');status.textContent='Đang yêu cầu gửi email...';try{await request(db.auth.resend({type:'signup',email:String(email).trim(),options:{emailRedirectTo:window.location.origin+window.location.pathname,...captcha.authOptions('resendConfirmation')}}));status.textContent='Nếu tài khoản đang chờ xác minh, hệ thống đã gửi email xác nhận. Kiểm tra Hộp thư đến và Spam.'}catch(ex){status.textContent='Không thể gửi lại email. Vui lòng kiểm tra cấu hình SMTP hoặc thử lại sau.';fail(ex)}finally{btn.disabled=false;captcha.reset('resendConfirmation')}};
-// Render challenges only when a public site key and the Supabase CAPTCHA secret are configured.
-// When enabled, authOptions() refuses to submit without a verified widget token.
+// Chỉ hiển thị CAPTCHA khi đã cấu hình khóa công khai của trang và secret CAPTCHA phía Supabase.
+// Khi được bật, authOptions() từ chối gửi yêu cầu nếu chưa có token tiện ích đã xác minh.
 captcha.mount(['login','register','resendConfirmation']).catch(error=>note(error.message));}
 async function dashboard(){if(!user){await account();return}if(profile?.role==='candidate')await candidate();else if(profile?.role==='employer')await employer();else if(profile?.role==='admin')await admin();else root.innerHTML='<p>Vai trò không hợp lệ.</p>'}
 async function interviewInbox(){
@@ -280,7 +280,7 @@ async function admin(){
   const owner=user?.id,generation=navigationGeneration;
   const current=()=>Boolean(owner)&&generation===navigationGeneration&&user?.id===owner&&profile?.role==='admin'&&page==='dashboard';
   if(!current())return;
-  // Existing policies permit full moderation only for the admin role.
+  // Các chính sách hiện tại chỉ cho phép quản trị viên thực hiện kiểm duyệt đầy đủ.
   const companies=await request(db.from('companies').select('*').order('created_at',{ascending:false}).limit(100));
   if(!current())return;
   const jobs=await request(db.from('jobs').select('*,companies(name,status)').order('created_at',{ascending:false}).limit(100));
@@ -399,7 +399,7 @@ q('#logoutBtn').onclick=async()=>{await db?.auth.signOut();note('Đã đăng xu�
 navigate(location.hash.slice(1)||'jobs');
 
 window.addEventListener('hashchange',()=>navigate(location.hash.slice(1)||'jobs'));
-// Skip link must not change SPA route/hash.
+// Liên kết bỏ qua nội dung không được làm thay đổi tuyến hoặc hash của SPA.
 q('.skip-link')?.addEventListener('click',ev=>{ev.preventDefault();q('#main')?.focus();});
 
 // Đăng ký worker để cung cấp thông báo mất mạng; quyền Push vẫn cần thao tác người dùng.
