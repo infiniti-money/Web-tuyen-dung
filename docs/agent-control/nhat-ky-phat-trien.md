@@ -25,3 +25,21 @@
 - Rủi ro còn lại: backup ngoại tuyến chưa có snapshot nguyên tử, lịch chạy, RPO/RTO, kiểm thử xuất/nhập Supabase Storage staging và diễn tập khôi phục thật.
 - Rollback: revert riêng commit tài liệu nếu cần; mã P0 có thể rollback bằng revert PR #57, không cần migration.
 - Việc tiếp theo: tiếp tục PR #51 đồng bộ tài khoản; xử lý P0 CV Storage staging sau khi có quy trình xuất dữ liệu fixture được phê duyệt; tiếp tục P1–P3 và P4–P8 theo roadmap.
+
+
+## 21/12/2026 16:58 GMT+7 — Đối chiếu CI, PR và bàn giao lượt tự động
+- Vai trò logic thực sự tham gia: A01 điều phối; A03 kiến trúc/đối chiếu; A17 an toàn; A19 kiểm thử; A21 CI; A24 tài liệu. Đây là phân vai trong một lượt, không phải 24 tiến trình độc lập.
+- Mục tiêu: đọc `main`, SHA cơ sở, `AGENTS.md`, roadmap, nhật ký, PR mở và workflow đúng head SHA; tiếp tục công việc độc lập khi không có quyền truy cập sandbox dự án.
+- Main trước/sau: `2072ce5fc0a9fed815c2d3a711a1176e665cd936` theo base SHA PR đang mở; không thay đổi trong lượt này. `AGENTS.md` được đọc từ main, blob `378da4129d4ca18d23092f4d297b9ceb90b50373`; roadmap main được đọc, blob `8fd2ec586825d733ccce4979775273fc6a159dca`. Nhật ký chưa có trên main (404); bản đang tiếp nối ở nhánh PR #57.
+- Nhánh bàn giao: `dev/p0-cv-backup-restore-20261221`; SHA trước lượt `1603a4584019c47a6d6ae4adbc15dc4d2f10e39c`.
+- PR #57: head `1603a4584019c47a6d6ae4adbc15dc4d2f10e39c`; 4 workflow đúng SHA đều PASS: Validate website run `50765247104`, Pages validation run `50765247151`, PostgreSQL staging run `50765247262`, agent configuration run `50765247093`. Deploy Pages được bỏ qua theo điều kiện PR. PR vẫn Draft, chưa merge.
+- PR #50: head `d18a231d73a580e0383884ca7a4c6f8db2a4c622`; 5 workflow đúng SHA đều PASS: agent config `50735669809`, validate `50735669800`, Pages validation `50735669835`, Browser QA `50735669888`, PostgreSQL staging `50735669870`. Một lần chạy ở SHA cũ `48ce517...` thất bại tại smoke test do điểm neo tìm hàm `note()` không khớp; không coi là lỗi head hiện tại.
+- PR #55: head `31caeb2513095b4a7c67dc3114fc6493cc82340b`; 5 workflow đúng SHA đều PASS: agent config `50728825531`, validate `50728825571`, Pages validation `50728825593`, Browser QA `50728825591`, PostgreSQL staging `50728825675`. Chưa có kiểm tra Windows High Contrast/NVDA/VoiceOver trên thiết bị thật.
+- PR mở còn gồm #46, #49, #50, #51, #52, #53, #54, #55, #56, #57; không tự đóng/gộp các nhánh độc lập.
+- Công cụ ProductOS báo không có dự án được cấp trong workspace; không thể mở sandbox để sửa mã/chạy test cục bộ trong lượt này. GitHub API đọc/ghi repository khả dụng; đã cập nhật tài liệu bàn giao trên nhánh PR #57, không ghi vào main.
+- Tệp dự kiến cập nhật: `docs/agent-control/roadmap.md` và `docs/agent-control/nhat-ky-phat-trien.md`; chỉ nối thêm, không xóa lịch sử.
+- Lỗi/chặn: không xác minh được branch protection/required checks bằng quyền hiện tại; không bypass. Không thực hiện merge, deploy production, migration, thay secrets hoặc thao tác dữ liệu.
+- Quyết định: giữ PR #57 Draft; tiếp tục tách biệt PR theo phạm vi; xác minh CI theo đúng head SHA, không suy diễn deploy từ job validation.
+- Rủi ro còn lại: PR #57 backup CV chỉ xử lý thư mục đã xuất/cô lập, chưa tích hợp Supabase Storage, snapshot nguyên tử, lịch backup, RPO/RTO hoặc diễn tập phục hồi thật. PR #55 chưa test công nghệ hỗ trợ/thiết bị thật.
+- Rollback: revert riêng commit tài liệu vừa tạo trên nhánh PR #57; không cần migration. Mã CV rollback bằng revert PR #57.
+- Việc tiếp theo: tiếp tục PR #51 đồng bộ tài khoản và PR #46 toàn vẹn CV; bổ sung kiểm thử staging Storage có phê duyệt; tiếp tục P4–P8 theo roadmap.
