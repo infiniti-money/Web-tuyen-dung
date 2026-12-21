@@ -153,3 +153,8 @@ Head khi đó `94aaf970a39d5e1b57c2df67620ddabf501a7670`; đã xác minh cây Gi
 - CI trước lượt: 5 workflow completed/success trên SHA 14f2b138fa6595614cea6715504a8ec7d743d92e; kết quả này không áp dụng cho commit mới.
 - Chưa chạy Node cục bộ, chưa có CI đúng SHA mới và chưa kiểm thử Windows High Contrast/NVDA/VoiceOver thật.
 - Rollback: revert commit kiểm thử; không cần migration.
+
+
+## 22/12/2026 — P1 forced-colors hero
+- Đã bổ sung màu hệ thống cho hero trang làm việc và hồ sơ doanh nghiệp trong forced-colors; thêm kiểm thử hồi quy tĩnh.
+- Chưa xác minh CI trên SHA mới hoặc kiểm thử Windows High Contrast thực tế. Rollback bằng revert commit CSS và test; không có thay đổi production.
