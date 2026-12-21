@@ -33,3 +33,19 @@
 - Rủi ro/chưa kiểm thử: chưa mô phỏng chuỗi truy vấn bookmark có upsert; chưa kiểm tra browser thực, role employer/admin, lỗi mạng hoặc RPC đã gửi.
 - Rollback: revert hai commit mã/test và workflow trên nhánh PR #51; không cần migration hoặc thay đổi dữ liệu.
 - Việc tiếp theo: lấy head SHA mới, xác minh CI đúng SHA và sửa theo log nếu có lỗi; mở rộng test chuỗi upsert; tiếp tục PR #46/#49 và các mục P1–P8 độc lập.
+
+
+## 21/12/2026 19:59 GMT+7 — Đối chiếu CI và trạng thái PR P0
+
+- Vai trò logic thực sự tham gia: A01 điều phối; A02 kiến trúc; A03 kiến trúc hệ thống; A07 frontend; A11 CV; A12 phiên/tài khoản; A19 kiểm thử; A21 CI; A22 review; A24 tài liệu. Đây là phân vai công việc trong lượt, không phải 24 tiến trình độc lập.
+- Mục tiêu: đọc lại main, AGENTS.md, registry, roadmap, bàn giao; đối chiếu PR đang mở và CI theo đúng head SHA; cập nhật bàn giao không suy diễn trạng thái.
+- Main: 2072ce5fc0a9fed815c2d3a711a1176e665cd936; không có commit main mới trong kết quả tìm 10 commit gần nhất. AGENTS.md blob 378da4129d4ca18d23092f4d297b9ceb90b50373; roadmap main blob 8fd2ec586825d733ccce4979775273fc6a159dca. Registry A01–A24 đã được đọc.
+- PR #51 vẫn mở Draft, base main SHA 2072ce5fc0a9fed815c2d3a711a1176e665cd936, head dev/account-sync-20261213 SHA 8fd03a4eab44b666afccccac5c3286527494ec26. PR API báo mergeable=true, nhưng chưa chuyển Ready hoặc merge.
+- CI đúng SHA PR #51: 5 workflow hoàn tất success — Agent configuration run 50796136348; Validate website 50796136676; Pages validation 50796136315; Browser QA 50796136625; PostgreSQL staging 50796136346. Đây là kết quả workflow PR; không đồng nghĩa đã phát hành production.
+- Đối chiếu PR khác: #46 mở Draft, head 8f1f26f5e9273fa87caa30911d8ace480975c457; #49 mở Draft, head 9c1be8ca79230452954bc939743b002cb2253d6b; #56 mở Draft, head e8b2eae99071f5a4b330521ab53c1eb140756bfd; #57 mở Draft, head 33d36378df48d4de89f536402a04258665b8629e. PR #46/#49/#51 vẫn mở như chỉ đạo; không thay đổi các nhánh đó trong lượt này.
+- Phát hiện: tests/account-sync-race.test.mjs được gọi trực tiếp trong .github/workflows/validate.yml theo diff PR #51; workflow Validate mới đã bao gồm bộ test race, khác với CI SHA cũ trước khi nối test.
+- Lỗi/chặn: docs/agent-control/nhat-ky-phat-trien.md không tồn tại trên main (404), nhưng tồn tại trên nhánh PR #51; package.json cũng không được tìm thấy tại root main qua API file (404), không suy diễn repository rỗng. ProductOS không có project được cấp quyền nên không có sandbox để chạy Node/Playwright cục bộ. Không có lỗi CI trên SHA #51 hiện tại.
+- Quyết định: chỉ ghi nhận 5/5 workflow PR #51 success; giữ Draft, không merge vì chưa xác minh branch protection/required checks và chưa có sandbox để chạy độc lập. Không tạo tiến trình/lịch mới, không chạm production, secrets hoặc dịch vụ trả phí.
+- Rủi ro/chưa kiểm thử: test harness mô phỏng race bằng Promise và không thay thế browser thật; chưa kiểm thử tài khoản staging thật, upsert bookmark trong nhiều request, lỗi RPC/mạng và screen reader. PR #46 chỉ xử lý thư mục CV xuất/cô lập, chưa chứng minh backup Supabase Storage, snapshot nguyên tử, RPO/RTO.
+- Rollback: cập nhật tài liệu là commit độc lập trên nhánh PR #51; có thể revert commit tài liệu gần nhất, không cần migration. Không thay đổi mã runtime trong lượt này.
+- Việc tiếp theo: mở rộng test chuỗi A→B→A và upsert; kiểm tra logs chi tiết nếu workflow mới phát sinh; xử lý base drift PR #46; bổ sung hướng dẫn README #49; tiếp tục P1–P8 ở nhánh độc lập khi có sandbox/code path phù hợp.
