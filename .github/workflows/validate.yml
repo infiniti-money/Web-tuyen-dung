@@ -34,6 +34,8 @@ jobs:
           node --test tests/notification-security.test.mjs
           node --test tests/query-indexes.test.mjs
           node --test tests/security-regression.test.mjs
+          node --check src/pdf-safety.js
+          node --test tests/pdf-safety.test.mjs
           node scripts/build-pages.mjs
           test -f dist/index.html
           test -f dist/app.html
