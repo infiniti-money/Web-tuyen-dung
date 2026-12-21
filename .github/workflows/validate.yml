@@ -32,6 +32,7 @@ jobs:
           node --test tests/smoke.test.mjs
           node --test tests/cloudflare-keepalive.test.mjs
           node --test tests/notification-security.test.mjs
+          node --test tests/query-indexes.test.mjs
           node --check src/report-export.js
           node --test tests/report-export.test.mjs
           node scripts/build-pages.mjs
