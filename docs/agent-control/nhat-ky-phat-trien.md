@@ -43,3 +43,18 @@
 - Rủi ro còn lại: PR #57 backup CV chỉ xử lý thư mục đã xuất/cô lập, chưa tích hợp Supabase Storage, snapshot nguyên tử, lịch backup, RPO/RTO hoặc diễn tập phục hồi thật. PR #55 chưa test công nghệ hỗ trợ/thiết bị thật.
 - Rollback: revert riêng commit tài liệu vừa tạo trên nhánh PR #57; không cần migration. Mã CV rollback bằng revert PR #57.
 - Việc tiếp theo: tiếp tục PR #51 đồng bộ tài khoản và PR #46 toàn vẹn CV; bổ sung kiểm thử staging Storage có phê duyệt; tiếp tục P4–P8 theo roadmap.
+
+
+## 21/12/2026 20:59 GMT+7 — Đối chiếu tự động P0–P8 và CI đúng SHA
+- Vai trò logic thực sự tham gia trong lượt: A01 điều phối; A02 kiến trúc; A03 đối chiếu repository; A11 CV; A12 phiên/tài khoản; A17 an toàn; A19 kiểm thử; A21 CI; A22 GitHub; A24 bàn giao. Đây là phân vai trong một lượt, không phải 24 tiến trình độc lập.
+- Mục tiêu: đọc main, SHA, AGENTS.md, roadmap, nhật ký, PR mở và CI theo đúng head SHA; tiếp tục P0 và ghi nhận chính xác trạng thái tích hợp.
+- Main: xác minh commit 2072ce5fc0a9fed815c2d3a711a1176e665cd936 qua GitHub; không tạo commit lên main. AGENTS.md trên main có blob 378da4129d4ca18d23092f4d297b9ceb90b50373; roadmap main có blob 8fd2ec586825d733ccce4979775273fc6a159dca. Nhật ký không tồn tại trên main (GitHub trả 404); tiếp tục ghi tại nhánh PR #57.
+- PR #51: mở Draft, base main 2072ce5fc0a9fed815c2d3a711a1176e665cd936, head fe272286b1469acd7d89e8d63bb07d07d2365662. CI pull_request đúng SHA có 5 workflow completed/success: Browser QA run 50806112033; Agent configuration 50806111796; Validate website 50806111790; Pages validation 50806112092; PostgreSQL staging 50806111978. Không suy diễn deploy production từ job Pages validation; PR vẫn Draft, chưa merge.
+- PR #57: mở Draft, base main 2072ce5fc0a9fed815c2d3a711a1176e665cd936, head 33d36378df48d4de89f536402a04258665b8629e. CI pull_request đúng SHA có 4 workflow completed/success: Pages validation run 50775435020; Agent configuration 50775435052; PostgreSQL staging 50775434867; Validate website 50775434860. Đây là backup/verify/restore cho thư mục CV đã xuất và fixture; không phải kiểm thử Supabase Storage thật.
+- PR #46: vẫn mở Draft, head 8f1f26f5e9273fa87caa30911d8ace480975c457, nhưng base SHA ad1b1a3181a8f5f67607c9e807c8a49da900e196 khác main hiện tại. Chưa cập nhật base hoặc merge; cần xử lý base drift an toàn và xác minh CI mới.
+- PR #49: vẫn mở Draft, base main hiện tại, head 9c1be8ca79230452954bc939743b002cb2253d6b. PR #56, #57 cũng đang mở Draft theo danh sách PR gần đây.
+- Lỗi/chặn: không có sandbox dự án được cấp trong lượt này nên không chạy Node/Playwright cục bộ. Chưa xác minh branch protection/required checks bằng endpoint chuyên dụng; không bypass. Không có thay đổi mã runtime hoặc dữ liệu production trong lượt này.
+- Quyết định: ghi nhận CI theo từng SHA riêng; không gộp kết quả giữa PR. Giữ các PR Draft; không merge vì PR #46 base drift và chưa xác minh đầy đủ required checks. Không chạy migration production, không thay secrets, không gửi thông báo thật, không phát sinh dịch vụ trả phí.
+- Rủi ro/chưa kiểm thử: PR #57 chưa có snapshot nguyên tử, lịch backup, RPO/RTO, Supabase Storage staging hoặc diễn tập phục hồi thật. PR #51 chưa có xác nhận tài khoản staging thật và các lỗi RPC/mạng. PR #46 cần đồng bộ base. Các PR UI chưa thay thế kiểm thử screen reader/thiết bị thật.
+- Rollback: lượt này chỉ cập nhật nhật ký/roadmap trên nhánh PR #57; revert hai commit tài liệu mới nếu cần, không cần migration. Mã các PR độc lập có thể revert riêng theo PR tương ứng.
+- Việc tiếp theo: xử lý base drift PR #46 trên nhánh riêng, xác minh CI mới; tiếp tục mở rộng P0 đồng bộ tài khoản và CV; tiếp tục P1–P8 theo roadmap, ưu tiên code/test độc lập trước khi cân nhắc tích hợp.
