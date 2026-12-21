@@ -81,3 +81,11 @@ Ba workflow lỗi: kiểm tra tĩnh nhận diện từ khóa trong chú thích, 
 - Hồi quy mới trong `tests/smoke.test.mjs` kiểm tra index P2, giới hạn spam, RLS và quyền hồ sơ. Commit mã P2: `e839aa2086416aca09182142356295a989b8688d`; commit kiểm thử P2/P3: `18b754d6b68b1d26e094a2d15853bc27f9fe2ff6`.
 - P0 vẫn nằm ở PR #51 (đồng bộ phiên/tài khoản) và PR #46 (manifest SHA-256 CV fixture). Chưa có xác nhận phục hồi Supabase Storage thực, RPO/RTO, snapshot nguyên tử hoặc kiểm thử quyền bằng tài khoản staging thực.
 - CI của SHA mới cần đợi GitHub ghi nhận; không merge/deploy production trong lượt này. Rollback: revert các commit trên nhánh PR #56; nếu migration đã chạy trên staging, chỉ gỡ các index mới sau khi kiểm tra kế hoạch truy vấn.
+
+
+## 21/12/2026 — Đối chiếu CI và trạng thái tích hợp lúc 13:57 GMT+7
+- Main vẫn ở `2072ce5fc0a9fed815c2d3a711a1176e665cd936`; PR #56 ở `dad182e56620f3fdc3c1131b8612a096c054d825`, base đúng main hiện tại.
+- Check runs đúng SHA #56: `validate`, `test`, `agent-config`, `postgres`, `Playwright mobile UX on branch preview (mocked moderation)` đều thành công; `deploy` và `Supabase Preview` được bỏ qua. Việc bỏ qua deploy trên PR là chủ đích, không phải triển khai production.
+- PR #46/#49/#51 vẫn mở dạng Draft. #46 có base SHA cũ `ad1b1a3181a8f5f67607c9e807c8a49da900e196`; cần đánh giá cập nhật base trước tích hợp. #49 và #51 đang dựa trên main SHA hiện tại.
+- Chưa đọc được branch protection qua GitHub App (403 Resource not accessible by integration); do đó chưa kết luận đầy đủ required checks. Không merge/phát hành.
+- Còn thiếu benchmark EXPLAIN ANALYZE/P50/P95 trên staging, kiểm toán RLS theo vai trò thực, backup/restore CV thật và RPO/RTO. Tiếp tục P0 #46/#51 và hoàn thiện P4–P8.
