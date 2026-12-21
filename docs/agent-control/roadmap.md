@@ -63,3 +63,12 @@ Ba workflow lỗi: kiểm tra tĩnh nhận diện từ khóa trong chú thích, 
 - Không thay đổi runtime, schema, RLS, secrets, dữ liệu hoặc production. Đây là hồi quy cô lập, không thay thế E2E/kiểm thử screen reader, kiểm thử tải, SQL policy audit hoặc pentest.
 - Chưa chạy Node smoke/build/Playwright hoặc CI trên SHA mới trong môi trường này. Cần xác nhận workflow đúng SHA sau khi tạo PR.
 - Rollback: revert hai commit kiểm thử/tài liệu trên nhánh; không cần migration. Tiếp theo: mở PR Draft, xác nhận CI, tiếp tục P0 #46/#51 và các hạng mục P1–P3 còn thiếu.
+
+
+## 21/12/2026 — Bổ sung mã thực tế P1–P3 và tiếp tục P0
+- P1: tăng cường Liquid Glass có fallback, viền bề mặt, focus rõ, vùng chạm tối thiểu 44px, điều hướng cuộn theo điểm dừng trên mobile; tôn trọng reduced-motion và forced/high contrast.
+- P2: thêm migration chỉ mục có điều kiện cho danh sách tin công khai và hồ sơ doanh nghiệp đã duyệt; không chạy migration trên production. Cần đối chiếu EXPLAIN ANALYZE với staging trước khi xác nhận hiệu năng.
+- P3: siết kiểm tra URL website doanh nghiệp: HTTPS בלבד, giới hạn độ dài, cấm userinfo, hostname lỗi định dạng; nội dung vẫn được escape trước khi đưa vào HTML và liên kết ngoài có noopener noreferrer.
+- P0: PR #51 giữ bản vá đồng bộ phiên/tài khoản; PR #46 giữ kiểm thử toàn vẹn CV. Hai PR vẫn chờ merge gate và kiểm tra base SHA.
+- Kiểm thử tự động sẽ chạy qua CI của PR #56 trên SHA cập nhật; chưa xác minh trình đọc màn hình, tải thực tế, RLS bằng vai trò staging, backup/restore Supabase thật hoặc migration production.
+- Rollback: revert commit CSS/JS và migration trên nhánh; migration chỉ tạo index nên nếu đã áp dụng staging có thể gỡ index theo tên trong migration sau khi xác minh truy vấn.
