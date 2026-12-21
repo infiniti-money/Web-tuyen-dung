@@ -621,3 +621,29 @@ html[data-theme="dark"]{--glass-elevation:0 12px 32px #0005;--glass-focus:#8ed6f
 @media screen{.cv-preview-collapsed{display:none!important}}
 @media(max-width:700px){.cv-preview-pane #cvPreviewToggle{width:100%}}
 @media print{body.printing-cv #cvPreviewToggle{display:none!important}body.printing-cv .cv-preview-pane{display:block!important}body.printing-cv #cvPreview{display:block!important}}
+
+/* Trợ năng hệ thống: tôn trọng forced-colors và giảm chuyển động trên toàn giao diện. */
+@media (forced-colors: active) {
+  :is(.site-header,.panel,.job,.stat-card,.advanced-search,.interview-card,.interview-inbox,.review-signal-card,.cv-preview) {
+    forced-color-adjust: auto;
+    color: CanvasText;
+    background: Canvas;
+    border: 1px solid CanvasText;
+    box-shadow: none;
+  }
+  :is(button,.button,.nav-link,input,select,textarea,.badge,.pill) {
+    forced-color-adjust: auto;
+    border-color: ButtonText;
+  }
+  :is(button,.button,.nav-link) { color: ButtonText; }
+  :focus-visible { outline: 2px solid Highlight; outline-offset: 3px; }
+  .badge,.pill { color: CanvasText; background: Canvas; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,*::before,*::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
