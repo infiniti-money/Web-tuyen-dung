@@ -45,7 +45,6 @@ export async function backupDirectory(sourcePath, backupPath) {
   const temporary = await createTemporaryDirectory(destination);
   try {
     const files = join(temporary, 'files');
-    await mkdir(files);
     await copyAndVerify(source, files, expected);
     const afterCopy = await manifest(source);
     if (format(afterCopy) !== format(expected)) throw new Error('Nguồn CV thay đổi trong khi sao lưu');
@@ -96,8 +95,10 @@ export async function restoreDirectory(backupPath, destinationPath) {
   if (await exists(destination)) throw new Error('Thư mục phục hồi đã tồn tại; không ghi đè');
   const temporary = await createTemporaryDirectory(destination);
   try {
-    await copyAndVerify(join(backup, 'files'), temporary, verified.manifest);
-    await rename(temporary, destination);
+    const staged = join(temporary, 'restored');
+    await copyAndVerify(join(backup, 'files'), staged, verified.manifest);
+    await rename(staged, destination);
+    await rm(temporary, { recursive: true, force: true });
     return { destination, files: verified.files, manifest: verified.manifest };
   } catch (error) {
     await rm(temporary, { recursive: true, force: true });
