@@ -21,3 +21,18 @@
 - Rủi ro/chưa kiểm thử: độ lợi của partial indexes phụ thuộc phân bố dữ liệu và planner; cần EXPLAIN (ANALYZE, BUFFERS) trên staging. Chưa chạy kiểm thử screen reader/thiết bị thật, tải đồng thời, pentest, kiểm tra quyền bằng vai trò staging, Supabase Storage backup/restore, RPO/RTO.
 - Rollback: revert các commit CSS/JS/migration trên nhánh PR; nếu migration được áp dụng ở môi trường thử nghiệm thì kiểm tra phụ thuộc trước khi DROP INDEX `jobs_public_recent_idx` và `companies_approved_lookup_idx`.
 - Việc tiếp theo: theo dõi CI đúng SHA #56 và sửa lỗi; tiếp tục P0 #46/#51; bổ sung kiểm thử SQL RLS/XSS/spam cô lập và đo EXPLAIN ANALYZE; chỉ merge khi base SHA, required checks và quy trình Pages được xác minh.
+
+
+## 21/12/2026 — 13:57 GMT+7 — Đối chiếu main, PR, CI và gate tích hợp
+- Vai trò logic thực sự tham gia trong lượt: A01 Điều phối, A02 Roadmap, A03 Kiến trúc, A17 Bảo mật, A21 CI/CD, A22 Review, A24 Tài liệu. Đây là trách nhiệm logic trong một lượt, không phải các tiến trình AI độc lập.
+- Mục tiêu: đọc lại main/SHA, AGENTS.md, registry, roadmap, bàn giao, PR #46/#49/#51/#56 và xác minh check runs trên đúng head SHA; không lặp tuyên bố CI từ SHA khác.
+- Main trước/sau lượt: `2072ce5fc0a9fed815c2d3a711a1176e665cd936` (không thay đổi). PR #56 nhánh `dev/p2-search-bounds-20261221`, SHA trước/sau phần mã: `dad182e56620f3fdc3c1131b8612a096c054d825` (không thay đổi mã trong lượt). PR #56 vẫn Draft, base SHA khớp main.
+- PR đang mở: #46 Draft, head `8f1f26f5e9273fa87caa30911d8ace480975c457`, base SHA cũ `ad1b1a3181a8f5f67607c9e807c8a49da900e196`; #49 Draft, head `9c1be8ca79230452954bc939743b002cb2253d6b`, base hiện hành; #51 Draft, head `611954e0394f58bf9fd7958e9ebc65d1f2caa87c`, base hiện hành; #56 Draft, head `dad182e56620f3fdc3c1131b8612a096c054d825`, base hiện hành.
+- Check runs đúng SHA #56: 5 thành công (`validate`, `test`, `agent-config`, `postgres`, `Playwright mobile UX on branch preview (mocked moderation)`); 2 bỏ qua (`deploy`, `Supabase Preview`). Deploy bị bỏ qua trên PR là an toàn theo luồng nhánh, không phải bằng chứng phát hành. Không tính các workflow cũ có head SHA khác.
+- Check runs trên head #46: 4 workflow thành công; #49: 4 workflow thành công; #51: 5 workflow thành công theo endpoint lọc head SHA. Chưa kết luận required checks đầy đủ.
+- Tệp cập nhật trong lượt: `docs/agent-control/roadmap.md` (ghi trạng thái CI, PR, giới hạn gate); `docs/agent-control/nhat-ky-phat-trien.md` (nối tiếp nhật ký này). Commit roadmap: `75c802dc6b5681953b6c18475c6324e5b81c0331`; commit nhật ký sẽ do GitHub trả về sau thao tác ghi.
+- Lỗi/chặn: đọc branch protection trả 403 `Resource not accessible by integration`; không thể xác nhận ruleset/required checks bằng kết nối hiện tại. Không có lỗi ghi tài liệu.
+- Quyết định: không merge hoặc phát hành; không thay secrets, không chạy migration production. PR #46 cần đánh giá base cũ trước khi tích hợp. Không dùng thao tác merge khi chưa xác minh branch protection và tất cả gate bắt buộc.
+- Phần chưa kiểm thử/rủi ro: chưa có EXPLAIN ANALYZE, P50/P95 staging; chưa kiểm toán RLS bằng từng vai trò staging; chưa xác minh Supabase Storage backup/restore, RPO/RTO, thiết bị thật và pentest. PR #56 CI xanh không thay thế các nghiệm thu này.
+- Rollback: revert commit tài liệu roadmap và commit nhật ký trên nhánh phát triển; không có thay đổi runtime hoặc migration trong lượt.
+- Việc tiếp theo: xử lý P0 #46/#51, cập nhật base #46 theo quy trình an toàn, bổ sung kiểm thử RLS/restore và benchmark staging; tiếp tục P4–P8. Không phát hành cho tới khi xác minh toàn bộ gate và triển khai đúng SHA.
