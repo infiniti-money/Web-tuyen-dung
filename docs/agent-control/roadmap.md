@@ -65,3 +65,11 @@ Ba workflow lỗi: kiểm tra tĩnh nhận diện từ khóa trong chú thích, 
 
 ## 21/12/2026 — P1 vòng đời thông báo
 Bổ sung kiểm thử hồi quy thực thi hàm thông báo với bộ hẹn giờ giả: thông báo mới hủy bộ hẹn giờ cũ, nội dung mới được giữ đủ thời gian, callback mới ẩn thông báo và thiếu vùng thông báo không làm phát sinh lỗi. Chỉ kiểm thử cục bộ trong Node; CI của PR #50 cần xác nhận trên SHA mới. Không thay đổi backend, dữ liệu, cấu hình production hoặc gửi thông báo thật. Quay lui bằng revert commit kiểm thử.
+
+
+## 21/12/2026 — P1: sửa CI kiểm thử vòng đời thông báo, PR #50
+- SHA ban đầu `48ce5170ba7c4c1f878dcd608db28b0d757ccedf`: Validate website và Pages validation thất bại; Agent config, PostgreSQL staging và Browser QA đạt.
+- Đọc log xác định hai lỗi trong kiểm thử mới: điểm neo tìm `\\nfunction fail(` sai kiểu newline; sau khi sửa, fake timer ghi nhận `clearTimeout(undefined)` trước lần `setTimeout` đầu tiên.
+- Commit sửa điểm neo `45608246ec012f28e84cd7d9230657a41f38d0f6`; commit sửa fake timer `0e0e622c29d6cf0f892ce14e32f6fd11b279aa2b`; commit nhật ký `c691617914773510a8a9ced50981ebefb235b93e`.
+- Chỉ thay `tests/smoke.test.mjs` và tài liệu. SHA mới nhất cần xác minh CI sau cập nhật nhật ký/roadmap; không thay logic production, không merge/deploy.
+- Tiếp theo: xác nhận CI đúng SHA mới; đồng thời tiếp tục P0/P3 PR #51 và P0 PR #46 theo từng phần.
