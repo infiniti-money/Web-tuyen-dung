@@ -290,3 +290,19 @@
 - Rủi ro: regex test xác nhận quy tắc tồn tại, không thay thế kiểm tra cascade/độ tương phản trong trình duyệt.
 - Rollback: revert hai commit CSS/test trên nhánh PR; không cần migration, không ảnh hưởng dữ liệu.
 - Việc tiếp theo: xác minh workflow theo head SHA mới; tiếp tục P0 CV Storage staging và P2–P8 theo roadmap.
+
+
+
+## 22/12/2026 07:02 GMT+7 — P1 kiểm thử trạng thái disabled và skip-link trong forced-colors
+
+- Vai trò logic thực sự tham gia: A01 điều phối; A03 kiến trúc; A07 frontend; A17 bảo mật và quyền riêng tư; A19 kiểm thử đơn vị; A20 accessibility; A21 CI/CD; A22 review; A24 tài liệu. Đây là phân vai công việc, không phải 24 tiến trình độc lập.
+- Mục tiêu: tăng độ chặt của hồi quy forced-colors, bảo đảm nút disabled dùng màu hệ thống GrayText và skip-link có LinkText/Canvas/Highlight khi nhận focus.
+- Đã đối chiếu repository, main, PR và workflow: main hiện là `27677045c2a8775a867c25b7fce7e1a135dee02f`; nhánh `integration/p0-p8-20261221` đang ở SHA `6f81c8ad078699bc4c52cf41257b83b916ab70b5`, ahead 63 và behind 0; PR #65 mở Draft, mergeable=true.
+- SHA trước thay đổi: `6f81c8ad078699bc4c52cf41257b83b916ab70b5`. Commit mới: `849f29759ab4ea6491f8346e8e8c7182c2b32dd5`.
+- Tệp thay đổi: `tests/accessibility-css.test.mjs`; thêm hai ca kiểm thử tĩnh cho nút disabled và skip-link trong các khối forced-colors.
+- CI trước thay đổi: 5/5 workflow pull_request completed/success trên SHA `6f81c8ad078699bc4c52cf41257b83b916ab70b5` (Validate website, Pages, Browser QA, PostgreSQL staging, Agent configuration). Kết quả này không áp dụng cho commit mới.
+- Lỗi/giới hạn: truy vấn `package.json` tại thư mục gốc trả 404 NOT_FOUND; không suy diễn có thể chạy npm test tại root. Chưa chạy Node cục bộ và chưa có CI đúng SHA mới.
+- Quyết định: mở rộng test file đã được workflow `.github/workflows/validate.yml` gọi; không tạo workflow trùng, không thay CSS runtime, API hoặc dữ liệu.
+- Rủi ro: test tĩnh chưa thay thế kiểm thử Windows High Contrast, bàn phím và trình đọc màn hình trên thiết bị thật.
+- Rollback: revert commit `849f29759ab4ea6491f8346e8e8c7182c2b32dd5`; không cần migration và không ảnh hưởng production.
+- Việc tiếp theo: xác minh workflow đúng SHA mới; nếu lỗi, lấy log job và sửa theo nguyên nhân; tiếp tục P0 backup/restore CV trên staging và các hạng mục P2–P8.
