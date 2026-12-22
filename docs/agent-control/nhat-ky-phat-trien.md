@@ -350,3 +350,11 @@
 - Lỗi ở bước dựng lại main: commit main hiện hành chưa chứa `scripts/verify-pages-artifact.mjs`; worktree rollback đã build được artifact nhưng gọi nhầm verifier từ main.
 - Sửa workflow để chạy verifier của PR hiện tại bằng đường dẫn `$GITHUB_WORKSPACE/scripts/verify-pages-artifact.mjs` trên thư mục `dist` được dựng từ main. Không thay đổi mã ứng dụng hoặc main.
 - Chưa có CI đúng SHA sửa mới; chờ xác minh. Không deploy production.
+
+
+## 22/12/2026 07:22 GMT+7 — Tăng cường chốt an toàn Supabase Storage
+
+- Bổ sung kiểm tra HTTPS bắt buộc, hostname phải khớp project ref staging, từ chối ref production đã biết, cố định bucket nguồn `candidate-cvs` và bucket phục hồi `candidate-cvs-restore`.
+- Bổ sung kiểm thử cấu hình staging: từ chối HTTP, production ref và bucket ngoài allowlist.
+- Bổ sung kiểm tra realpath thư mục đích backup để ngăn đường dẫn symlink đưa bản sao CV vào repository.
+- Đây là hardening code; chưa có CI đúng SHA mới và chưa gọi Storage project.

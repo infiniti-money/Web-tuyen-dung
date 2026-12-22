@@ -4,7 +4,7 @@ import { mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
-  backupStorageBucket, verifyStorageBackup, restoreStorageBucket, createStorageAdminClient
+  backupStorageBucket, verifyStorageBackup, restoreStorageBucket, createStorageAdminClient, validateStagingEnvironment
 } from '../scripts/cv-storage-supabase.mjs';
 
 const pdf = Buffer.from('%PDF-1.7\nsynthetic staging CV\n%%EOF');
@@ -108,4 +108,20 @@ test('Storage REST client dùng service key qua header, không ghi key vào URL'
   assert.equal(rows.length, 1);
   assert.equal(calls[0].options.headers.apikey, 'fixture-secret');
   assert.equal(calls[0].url.includes('fixture-secret'), false);
+});
+
+test('chặn project production, URL không an toàn và bucket ngoài danh sách staging', () => {
+  const base = {
+    HYJOBS_STORAGE_ENV: 'staging',
+    HYJOBS_STORAGE_STAGING_PROJECT_REF: 'staging12345678901234',
+    HYJOBS_SUPABASE_URL: 'https://staging12345678901234.supabase.co',
+    HYJOBS_SUPABASE_SERVICE_ROLE_KEY: 'fixture-secret',
+    HYJOBS_CV_STORAGE_BUCKET: 'candidate-cvs',
+    HYJOBS_CV_STORAGE_RESTORE_BUCKET: 'candidate-cvs-restore'
+  };
+  assert.equal(validateStagingEnvironment(base).projectRef, base.HYJOBS_STORAGE_STAGING_PROJECT_REF);
+  assert.throws(() => validateStagingEnvironment({...base, HYJOBS_STORAGE_STAGING_PROJECT_REF:'lxarzbxymgjomsztftqj', HYJOBS_SUPABASE_URL:'https://lxarzbxymgjomsztftqj.supabase.co'}), /production/);
+  assert.throws(() => validateStagingEnvironment({...base, HYJOBS_SUPABASE_URL:'http://staging12345678901234.supabase.co'}), /HTTPS/);
+  assert.throws(() => validateStagingEnvironment({...base, HYJOBS_CV_STORAGE_BUCKET:'public'}), /candidate-cvs/);
+  assert.throws(() => validateStagingEnvironment({...base, HYJOBS_CV_STORAGE_RESTORE_BUCKET:'candidate-cvs'}), /candidate-cvs-restore/);
 });

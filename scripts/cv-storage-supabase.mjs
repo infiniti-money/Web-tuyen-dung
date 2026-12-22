@@ -137,6 +137,10 @@ export async function backupStorageBucket({ client, bucket, destination, now = (
   if (!inventory.length) throw new Error('Bucket CV rỗng; từ chối tạo bản sao không có dữ liệu');
   const parent = dirname(target);
   await mkdir(parent, { recursive: true });
+  const [realParent, realCwd] = await Promise.all([realpath(parent), realpath(cwd)]);
+  if (inside(realCwd, join(realParent, basename(target)))) {
+    throw new Error('Bản sao CV phải nằm ngoài thư mục mã nguồn, kể cả qua liên kết thư mục');
+  }
   const temporary = join(parent, '.' + basename(target) + '.tmp-' + randomUUID());
   await mkdir(temporary, { recursive: false, mode: 0o700 });
   try {
@@ -226,15 +230,31 @@ export async function restoreStorageBucket({ client, backupPath, targetBucket, c
   return { targetBucket, objectCount: restored.length, totalBytes: verified.totalBytes, verified: true };
 }
 
-function stagingClientFromEnvironment() {
-  if (process.env.HYJOBS_STORAGE_ENV !== 'staging') throw new Error('Chỉ cho phép thao tác Storage khi HYJOBS_STORAGE_ENV=staging');
-  const projectRef = String(process.env.HYJOBS_STORAGE_STAGING_PROJECT_REF || '');
+export function validateStagingEnvironment(env = process.env) {
+  if (env.HYJOBS_STORAGE_ENV !== 'staging') throw new Error('Chỉ cho phép thao tác Storage khi HYJOBS_STORAGE_ENV=staging');
+  const projectRef = String(env.HYJOBS_STORAGE_STAGING_PROJECT_REF || '');
   if (!/^[a-z0-9]{20}$/.test(projectRef) || projectRef === PRODUCTION_PROJECT_REF) {
     throw new Error('Project ref staging không hợp lệ hoặc trùng project production');
   }
-  const url = String(process.env.HYJOBS_SUPABASE_URL || '');
-  if (new URL(url).hostname !== projectRef + '.supabase.co') throw new Error('URL không khớp project staging đã khai báo');
-  return createStorageAdminClient({ url, serviceKey: process.env.HYJOBS_SUPABASE_SERVICE_ROLE_KEY });
+  const url = String(env.HYJOBS_SUPABASE_URL || '');
+  const parsed = new URL(url);
+  if (parsed.protocol !== 'https:' || parsed.hostname !== projectRef + '.supabase.co') {
+    throw new Error('URL phải dùng HTTPS và khớp project staging đã khai báo');
+  }
+  if ((env.HYJOBS_CV_STORAGE_BUCKET || 'candidate-cvs') !== 'candidate-cvs') {
+    throw new Error('Chỉ cho phép bucket CV nguồn candidate-cvs');
+  }
+  if (env.HYJOBS_CV_STORAGE_RESTORE_BUCKET &&
+      env.HYJOBS_CV_STORAGE_RESTORE_BUCKET !== 'candidate-cvs-restore') {
+    throw new Error('Chỉ cho phép bucket đích candidate-cvs-restore');
+  }
+  if (!env.HYJOBS_SUPABASE_SERVICE_ROLE_KEY) throw new Error('Thiếu khóa truy cập máy chủ staging');
+  return { url, projectRef, serviceKey: env.HYJOBS_SUPABASE_SERVICE_ROLE_KEY };
+}
+
+function stagingClientFromEnvironment() {
+  const config = validateStagingEnvironment();
+  return createStorageAdminClient({ url: config.url, serviceKey: config.serviceKey });
 }
 
 function usage() {
