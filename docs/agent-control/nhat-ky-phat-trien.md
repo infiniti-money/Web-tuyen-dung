@@ -435,3 +435,10 @@
 - Nguyên nhân phù hợp với quan sát: app.html đã được tải online nên HTTP cache của browser có thể phục vụ lại trang, không kích hoạt lỗi mạng trong fetch của Service Worker.
 - Sửa test: cài và kích hoạt Service Worker từ `index.html`, chưa tải `app.html`; chuyển offline rồi điều hướng lần đầu đến app.html để buộc đi qua network-failure fallback. Bổ sung thông báo status cụ thể nếu thất bại.
 - Chưa có CI đúng SHA mới; không đánh dấu offline PASS.
+
+
+## 22/12/2026 07:44 GMT+7 — Buộc bỏ qua HTTP cache khi kiểm tra offline
+
+- Lượt kiểm thử offline dùng trang index để cài Service Worker rồi truy cập app.html lần đầu; CI trước đó vẫn nhận HTTP 200, cho thấy browser có thể trả nội dung từ HTTP cache.
+- Bổ sung header `Cache-Control: no-cache` cho điều hướng offline và thêm chẩn đoán response có đến từ Service Worker hay không.
+- Chưa có CI đúng SHA mới; tiếp tục phân biệt lỗi cache trình duyệt với lỗi fetch handler, không đổi kết quả thành PASS giả.

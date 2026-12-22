@@ -69,10 +69,11 @@ def run():
             page.reload(wait_until="domcontentloaded")
             page.wait_for_function("!!navigator.serviceWorker.controller")
             assert page.evaluate("!!navigator.serviceWorker.controller")
+            page.set_extra_http_headers({"Cache-Control": "no-cache"})
             context.set_offline(True)
             offline = page.goto(BASE, wait_until="domcontentloaded")
             assert offline is not None, "Điều hướng offline không trả response"
-            assert offline.status == 503, f"HTTP offline mong đợi 503, nhận {offline.status}"
+            assert offline.status == 503, f"HTTP offline mong đợi 503, nhận {offline.status}; từ Service Worker: {offline.from_service_worker}"
             assert page.get_by_role("heading", name="Bạn đang ngoại tuyến").is_visible()
             page.screenshot(path=str(ARTIFACTS / "chromium-iphone-offline.png"), full_page=True)
         finally:
