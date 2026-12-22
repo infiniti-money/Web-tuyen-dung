@@ -1,11 +1,11 @@
 -- Dedicated synthetic transaction after scale and before rollback.
 begin;
-alter table public.applications add column cover_letter text not null default '';
-alter table public.applications add column created_at timestamptz not null default now();
+alter table public.applications add column if not exists cover_letter text not null default '';
+alter table public.applications add column if not exists created_at timestamptz not null default now();
 -- Fixture role helpers: use identity fixed for QA, never use this in production.
-create function app_private.is_candidate() returns boolean language sql stable as $role$select auth.uid()='50000000-0000-4000-8000-000000000099'::uuid$role$;
-create function app_private.is_employer() returns boolean language sql stable as $role$select auth.uid()='20000000-0000-4000-8000-000000000099'::uuid$role$;
-create function app_private.is_admin() returns boolean language sql stable as $role$select auth.uid()='60000000-0000-4000-8000-000000000099'::uuid$role$;
+create or replace function app_private.is_candidate() returns boolean language sql stable as $role$select auth.uid()='50000000-0000-4000-8000-000000000099'::uuid$role$;
+create or replace function app_private.is_employer() returns boolean language sql stable as $role$select auth.uid()='20000000-0000-4000-8000-000000000099'::uuid$role$;
+create or replace function app_private.is_admin() returns boolean language sql stable as $role$select auth.uid()='60000000-0000-4000-8000-000000000099'::uuid$role$;
 grant usage on schema app_private to authenticated;
 grant execute on function app_private.is_admin() to authenticated;
 grant execute on function app_private.is_candidate(),app_private.is_employer() to authenticated;

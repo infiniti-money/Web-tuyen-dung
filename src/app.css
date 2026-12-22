@@ -1,4 +1,4 @@
-/* Hưng Yên Jobs — responsive workspace, no UI runtime dependencies */
+/* Hưng Yên Jobs — không gian làm việc thích ứng, không phụ thuộc runtime giao diện. */
 :root{
   color-scheme:light;
   --canvas:#f5f8fc;--surface:#ffffff;--surface-alt:#f7faff;
@@ -203,7 +203,7 @@ td .badge{max-width:max-content}
 }
 
 
-/* Commercial marketplace extension: advanced discovery, details and moderation. */
+/* Mở rộng sàn tuyển dụng: khám phá nâng cao, trang chi tiết và kiểm duyệt. */
 .advanced-search{position:relative;margin:-19px 18px 20px;padding:25px 27px;z-index:2;box-shadow:0 16px 46px #0f406018}
 .advanced-search-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px}
 .advanced-search-head h2{margin:0;font-size:17px}
@@ -317,7 +317,7 @@ td .badge{max-width:max-content}
 }
 
 
-/* Saved careers, recruiter search, accessible mobile actions */
+/* Việc làm đã lưu, tìm kiếm ứng viên và thao tác di động dễ tiếp cận. */
 .saved-counter{display:inline-flex;align-items:center;justify-content:center;min-width:19px;height:19px;
  padding:0 5px;border-radius:99px;background:#e1f1fc;color:#116b9e;font-size:10px;font-weight:800}
 .nav-link.active .saved-counter{background:#cbe5f8}
@@ -384,7 +384,7 @@ tr[hidden]{display:none!important}
 }
 
 
-/* Account features: alert preferences, CV library and enriched employer profiles */
+/* Chức năng tài khoản: tùy chọn cảnh báo, thư viện CV và hồ sơ doanh nghiệp mở rộng. */
 .cv-library-list,.alert-job-list{display:flex;flex-direction:column;gap:12px}
 .cv-library-item,.alert-job-item{display:flex;justify-content:space-between;align-items:center;gap:18px;
  background:#f9fcff;border:1px solid var(--line);padding:17px 19px;border-radius:13px}
@@ -422,7 +422,7 @@ tr[hidden]{display:none!important}
 }
 
 
-/* Explicit channel consent for email and mobile/browser Web Push */
+/* Người dùng chủ động đồng ý từng kênh email và Web Push trên thiết bị/trình duyệt. */
 .alert-channels{margin:11px 0 20px;padding:16px 18px;background:#f3fafc;border:1px solid #cce6ef;border-radius:12px}
 .opt-in-field{display:flex;align-items:flex-start;gap:12px;margin:0;cursor:pointer}
 .opt-in-field input[type=checkbox]{flex:0 0 19px;width:19px;min-width:19px;min-height:19px;height:19px;margin:2px 0 0;accent-color:#126ab3}
@@ -437,7 +437,7 @@ tr[hidden]{display:none!important}
 @media(max-width:700px){.push-opt-in .inline-actions{display:flex;flex-wrap:wrap}.opt-in-field small{line-height:1.6}}
 
 
-/* Privacy rights intake — content-first, accessible on mobile and desktop. */
+/* Tiếp nhận yêu cầu quyền riêng tư — ưu tiên nội dung, hỗ trợ di động và máy tính. */
 .privacy-article{max-width:920px;line-height:1.9}
 .privacy-article h2{font-size:17px;margin:23px 0 9px;color:var(--heading)}
 .privacy-article p{font-size:13px;line-height:1.85;color:#4e6b82}
@@ -463,12 +463,12 @@ tr[hidden]{display:none!important}
  .rights-item{padding:14px}
 }
 
-/* Cloudflare Turnstile — auth controls stay readable at 320px mobile. */
+/* Cloudflare Turnstile — điều khiển xác thực vẫn dễ đọc ở màn hình di động rộng 320px. */
 .auth-turnstile{margin:13px 0 4px;max-width:100%;min-height:64px;overflow:hidden}
 .captcha-status{margin:6px 0 14px;color:#55788c;font-size:11px;line-height:1.6}
 @media(max-width:360px){.auth-turnstile{transform-origin:top left;max-width:100%}.auth-layout>.panel{min-width:0}}
 
-/* Google OAuth sign-in — keeps keyboard contrast and mobile layout. */
+/* Đăng nhập Google OAuth — bảo đảm tương phản bàn phím và bố cục di động. */
 .auth-separator{display:flex;align-items:center;gap:14px;margin:19px 0 14px;color:#7890a2;font-size:12px}
 .auth-separator:before,.auth-separator:after{content:'';height:1px;background:#dce6ee;flex:1}
 .google-signin{display:flex!important;width:100%;align-items:center;justify-content:center;gap:12px;border:1px solid #b8cbd7!important;border-radius:12px!important;color:#243d52!important;background:#fff!important;padding:12px 16px!important;min-height:46px;font-weight:650!important;font-size:13px!important}
@@ -479,12 +479,12 @@ tr[hidden]{display:none!important}
 #googleLoginStatus{font-size:11px;line-height:1.7;margin:9px 0 0;color:#678197}
 @media(max-width:700px){.google-signin{min-height:48px}}
 
-/* Profile contact fields: sensitive information visible only in signed-in account UI. */
+/* Trường liên hệ hồ sơ: thông tin nhạy cảm chỉ hiển thị trong giao diện tài khoản đã đăng nhập. */
 #accountEmail[readonly]{background:#f4f7fa;border-color:#d5e2ec;color:#4f697d;cursor:not-allowed}
 #profilePhone,#profileBirthDate{max-width:100%;min-width:0}
 .account-layout .small-note{line-height:1.65}
 
-/* Admin privacy review: explicit attestations, never automatic deletion. */
+/* Quản trị rà soát quyền riêng tư: yêu cầu xác nhận rõ ràng, không tự động xóa dữ liệu. */
 .rights-deletion-check{min-width:0;display:grid;gap:11px;border:1px solid #d6e4ec;border-radius:12px;padding:13px 15px;background:#f7fafc}
 .rights-deletion-check legend{padding:0 5px;font-weight:700;font-size:13px;color:var(--heading)}
 .rights-deletion-check label{display:flex;align-items:flex-start;gap:9px;font-size:12px;line-height:1.6;margin:0}
@@ -526,7 +526,7 @@ tr[hidden]{display:none!important}
 @media(max-width:700px){.marketplace-job .job-actions{align-items:stretch;flex-direction:column}.marketplace-job .inline-actions{flex-wrap:wrap}.marketplace-job .inline-actions>*{min-height:44px;flex:1 1 auto}.advanced-search-head{flex-wrap:wrap}.advanced-search-head .inline-actions{flex-wrap:wrap}.cv-builder-panel textarea{min-height:100px}}
 @media(min-width:1100px){.workspace-hero{padding:48px}.job-grid{gap:20px}.advanced-search{border-radius:24px}}
 
-/* Liquid Glass: accessible interview cards and CV print layout. */
+/* Liquid Glass: thẻ phỏng vấn dễ tiếp cận và bố cục in CV. */
 .interview-card{background:linear-gradient(155deg,#fff,#f4f9fc);margin:12px 0;padding:18px}
 .interview-card form{max-width:500px}.interview-card label{display:block}.interview-card input,.interview-card select{margin-top:6px}
 @media print{body.printing-cv .cv-preview{font-size:11pt;line-height:1.45}body.printing-cv .cv-preview p{orphans:3;widows:3}body.printing-cv .cv-preview h3{break-after:avoid}body.printing-cv .cv-preview section{break-inside:auto}}
@@ -560,7 +560,7 @@ html[data-theme="dark"] .status-track{background:#294459}
 .interview-card [data-cancel-interview]{margin-top:12px}
 @media print{body.printing-cv #root{animation:none;transform:none}body.printing-cv main{min-height:0}body.printing-cv .cv-preview{color:#111;box-shadow:none}}
 
-/* Liquid Glass: surface tokens, clearer mobile controls, accessible notices. */
+/* Liquid Glass: biến thể bề mặt, điều khiển di động rõ ràng và thông báo dễ tiếp cận. */
 :root{--glass:rgba(255,255,255,.94);--glass-border:#dce7f0}
 html[data-theme="dark"]{--glass:rgba(24,45,64,.94);--glass-border:#40596d}
 .site-header{background:var(--glass);border-color:var(--glass-border)}
@@ -587,7 +587,7 @@ html[data-theme="dark"] .site-header{background:var(--glass)}
 @media(min-width:1000px){.cv-builder-panel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px 24px}.cv-builder-panel>h2,.cv-builder-panel>.muted{grid-column:1/-1}.cv-builder-panel #cvPreview{margin-top:0;align-self:start}}
 @media print{body.printing-cv .cv-builder-panel{display:block}}
 
-/* Liquid Glass: shared contrast, restrained effects and responsive report layout. */
+/* Liquid Glass: tương phản thống nhất, hiệu ứng tiết chế và bố cục báo cáo thích ứng. */
 :root{--glass-elevation:0 12px 32px #19334b12;--glass-focus:#167aa5}
 html[data-theme="dark"]{--glass-elevation:0 12px 32px #0005;--glass-focus:#8ed6ff}
 .panel,.stat-card,.marketplace-job{box-shadow:var(--glass-elevation)}
@@ -621,3 +621,98 @@ html[data-theme="dark"]{--glass-elevation:0 12px 32px #0005;--glass-focus:#8ed6f
 @media screen{.cv-preview-collapsed{display:none!important}}
 @media(max-width:700px){.cv-preview-pane #cvPreviewToggle{width:100%}}
 @media print{body.printing-cv #cvPreviewToggle{display:none!important}body.printing-cv .cv-preview-pane{display:block!important}body.printing-cv #cvPreview{display:block!important}}
+
+/* Trợ năng hệ thống: tôn trọng forced-colors và giảm chuyển động trên toàn giao diện. */
+@media (forced-colors: active) {
+  :is(.site-header,.panel,.job,.stat-card,.advanced-search,.interview-card,.interview-inbox,.review-signal-card,.cv-preview) {
+    forced-color-adjust: auto;
+    color: CanvasText;
+    background: Canvas;
+    border: 1px solid CanvasText;
+    box-shadow: none;
+  }
+  :is(button,.button,.nav-link,input,select,textarea,.badge,.pill) {
+    forced-color-adjust: auto;
+    border-color: ButtonText;
+  }
+  :is(button,.button,.nav-link) { color: ButtonText; }
+  :focus-visible { outline: 2px solid Highlight; outline-offset: 3px; }
+  .badge,.pill { color: CanvasText; background: Canvas; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,*::before,*::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
+
+
+/* P1 — Tôn trọng thiết lập trợ năng của hệ điều hành. */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media (forced-colors: active) {
+  :focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 3px;
+  }
+  .site-header, .panel, .job, .stat-card, .workspace-hero,
+  button, .button, .nav-link, .badge {
+    forced-color-adjust: auto;
+    border: 1px solid CanvasText;
+  }
+  a { color: LinkText; }
+  button, .button {
+    color: ButtonText;
+    background: ButtonFace;
+    box-shadow: none;
+  }
+  button:disabled { color: GrayText; }
+}
+
+
+/* P1 — Bảo đảm các hero có chữ trắng vẫn đọc được trong forced-colors. */
+@media (forced-colors: active) {
+  :is(.workspace-hero,.company-profile-hero) {
+    forced-color-adjust: auto;
+    color: CanvasText;
+    background: Canvas;
+    border: 1px solid CanvasText;
+    box-shadow: none;
+  }
+  :is(.workspace-hero,.company-profile-hero) :is(h1,h2,h3,p,.eyebrow,.hero-count) {
+    color: CanvasText;
+  }
+  .hero-count b,
+  .company-profile-logo {
+    color: CanvasText;
+    background: Canvas;
+    border-color: CanvasText;
+  }
+}
+
+
+@media(forced-colors:active){
+  :focus-visible,.skip-link:focus{outline:2px solid Highlight;outline-offset:3px}
+}
+
+
+/* P1 — Làm rõ skip-link khi nhận tiêu điểm trong chế độ màu cưỡng bức. */
+@media (forced-colors: active) {
+  .skip-link:focus {
+    color: LinkText;
+    background: Canvas;
+    border: 1px solid Highlight;
+    outline: 2px solid Highlight;
+    outline-offset: 3px;
+  }
+}

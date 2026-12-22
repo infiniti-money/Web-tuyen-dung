@@ -1,5 +1,5 @@
-// Browser-side preflight for CV uploads. Storage also enforces the 5MB/MIME limit.
-// This checks the PDF signature, not embedded content or malware.
+// Kiểm tra sơ bộ CV trên trình duyệt; Storage cũng áp dụng giới hạn 5 MB và MIME.
+// Chỉ kiểm tra chữ ký PDF, không phân tích nội dung nhúng hoặc mã độc.
 export const MAX_CV_BYTES=5*1024*1024;
 const PDF_HEADER=new TextEncoder().encode('%PDF-');
 const HEADER_SCAN_BYTES=1024;

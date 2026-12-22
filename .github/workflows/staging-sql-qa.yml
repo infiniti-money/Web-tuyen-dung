@@ -1,4 +1,4 @@
-name: Isolated PostgreSQL staging QA
+name: Kiểm thử PostgreSQL staging cô lập
 on:
   pull_request:
     branches: [main]
@@ -22,11 +22,11 @@ jobs:
       PGPASSWORD: fixture-only
     steps:
       - uses: actions/checkout@v4
-      - name: Run SQL on disposable PostgreSQL, never production
+      - name: Chạy SQL trên PostgreSQL tạm, không bao giờ dùng production
         run: |
-          psql -h 127.0.0.1 -U postgres -d hyjobs_test -v ON_ERROR_STOP=1 -f tests/sql/staging-fixture.sql -f docs/sql/search-public-jobs-staging.sql -f docs/sql/application-interviews-staging.sql -f tests/sql/staging-checks.sql
+          psql -h 127.0.0.1 -U postgres -d hyjobs_test -v ON_ERROR_STOP=1 -f tests/sql/staging-fixture.sql -f docs/sql/search-public-jobs-staging.sql -f docs/sql/application-interviews-staging.sql -f supabase/migrations/20261221000100_p2_recruitment_query_indexes.sql -f supabase/migrations/20261221000200_p3_private_employer_applications.sql -f tests/sql/staging-checks.sql
 
-      - name: Backup and restore synthetic database only
+      - name: Sao lưu và phục hồi cơ sở dữ liệu tổng hợp
         env:
           FIXTURE_CONTAINER: ${{ job.services.postgres.id }}
         run: |
@@ -43,16 +43,20 @@ jobs:
           docker exec -i "$FIXTURE_CONTAINER" psql -X -U postgres -d hyjobs_restore -v ON_ERROR_STOP=1 < tests/sql/restore-permissions.sql
           rm /tmp/hyjobs-fixture.dump /tmp/hyjobs_test.fingerprint /tmp/hyjobs_restore.fingerprint
 
-      - name: Benchmark 100000 synthetic jobs after fixture restore
+      - name: Đo hiệu năng 100.000 việc làm tổng hợp sau khi phục hồi fixture
         run: psql -h 127.0.0.1 -U postgres -d hyjobs_test -v ON_ERROR_STOP=1 -f tests/sql/staging-scale.sql
 
-      - name: Concurrent search QA (four clients, twelve requests)
+      - name: Đo kế hoạch truy vấn bằng EXPLAIN ANALYZE trên fixture
+        run: psql -h 127.0.0.1 -U postgres -d hyjobs_test -v ON_ERROR_STOP=1 -f tests/sql/staging-explain.sql
+      - name: Đo P50/P95 độ trễ thuần bên trong PostgreSQL
+        run: psql -h 127.0.0.1 -U postgres -d hyjobs_test -v ON_ERROR_STOP=1 -f tests/sql/staging-query-latency.sql
+      - name: Kiểm thử tìm kiếm đồng thời (4 máy khách, 12 yêu cầu)
         run: python3 tests/sql/staging-load.py
-      - name: A/B search benchmark on the same fixture and runner
+      - name: Đo A/B tìm kiếm trên cùng fixture và runner
         run: |
           psql -h 127.0.0.1 -U postgres -d hyjobs_test -v ON_ERROR_STOP=1 -f tests/sql/search-ab-baseline.sql
           python3 tests/sql/staging-ab.py
-      - name: Validate server abuse controls on synthetic data
+      - name: Kiểm tra kiểm soát lạm dụng phía máy chủ trên dữ liệu tổng hợp
         run: psql -h 127.0.0.1 -U postgres -d hyjobs_test -v ON_ERROR_STOP=1 -f tests/sql/staging-abuse-checks.sql
       - uses: actions/upload-artifact@v4
         with:
@@ -60,4 +64,7 @@ jobs:
           path: |
             qa-postgres-load.json
             qa-postgres-ab.json
+            qa-postgres-explain-browse.txt
+            qa-postgres-explain-location.txt
+            qa-postgres-query-latency.json
           retention-days: 7
