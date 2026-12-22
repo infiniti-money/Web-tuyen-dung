@@ -215,3 +215,33 @@ Head khi đó `94aaf970a39d5e1b57c2df67620ddabf501a7670`; đã xác minh cây Gi
 - **CI code SHA:** `d6e2fddec20a195ef73d5a822c03c5606d01b848`; Validate, Browser QA, PostgreSQL staging, agent-config, Pages validation và Storage staging workflow đều completed/success. Storage thật skipped; Pages deploy skipped. CI này kiểm chứng mã, không xác nhận các hạng mục thiết bị thật hoặc Storage thật.
 - **Main:** `b22710116ab8875b82ea11f90e8b1d2bdc4d80f7`, không thay đổi. **PR #65:** Draft, base main, mergeable clean.
 - **Rollback:** revert các commit trên nhánh tích hợp; không cần migration, không có thay đổi production.
+
+
+## 22/12/2026 20:29 GMT+7 — Đối chiếu P0–P8 và bổ sung benchmark truy vấn thuần
+
+### Trạng thái theo bằng chứng hiện có
+- [x] P0 — Đồng bộ phiên: hồi quy đổi A→B→A, logout, request đảo thứ tự và RPC lỗi/retry; 63 smoke tests PASS trên CI SHA `cb68012eb26e26a033362b89284e51d537f94824`.
+- [x] P0 — Công cụ backup/verify/restore CV có manifest SHA-256, kiểm tra sai lệch, không ghi đè và bảo vệ path; test giả lập PASS.
+- [ ] P0 — Backup/restore Supabase Storage thật chưa chạy: CI Storage run `50936147104` thành công nhưng log xác nhận URL, project ref và service-role key staging đều rỗng nên các bước Storage bị bỏ qua. Chưa có RPO/RTO.
+- [x] P1 — CSS Liquid Glass/accessibility đã có forced-colors, reduced-motion, focus-visible và skip-link; CSS contract nằm trong Validate CI.
+- [ ] P1 — Chưa kiểm thử Windows High Contrast, VoiceOver/Safari thật và thao tác bàn phím trên thiết bị thật.
+- [x] P2 — Chỉ mục tìm kiếm và RPC staging; PostgreSQL fixture 100.000 bản ghi, tải đồng thời và A/B đã chạy; EXPLAIN ANALYZE được lưu artifact.
+- [x] P2 — Đã bổ sung tests/sql/staging-query-latency.sql: 3 lượt warm-up và 20 mẫu cho mỗi truy vấn duyệt tin/lọc địa điểm-ngành nghề; tính P50/P95 ngay trong PostgreSQL, loại thời gian khởi động psql.
+- [ ] P2 — Chờ CI đúng SHA mới và artifact qa-postgres-query-latency.json; chưa có số P50/P95 thuần mới để công bố. Fixture tổng hợp không thay thế dữ liệu staging đại diện production.
+- [x] P3 — Migration/policy contract, RPC giới hạn hồ sơ và signed URL; PostgreSQL staging policy/abuse checks PASS trên CI hiện hành.
+- [ ] P3 — Chưa có JWT đa tài khoản trên Supabase staging độc lập; không dùng service-role để giả lập RLS người dùng.
+- [x] P4 — Logic lịch và revision, kiểm tra xung đột và quyền trong fixture; Browser QA có các luồng phỏng vấn mô phỏng.
+- [ ] P4 — Chưa nghiệm thu hai tài khoản thật đồng thời trên Supabase staging.
+- [x] P5 — Kiểm tra PDF, giới hạn kích thước và CV; backup Storage có test giả lập và xác minh SHA-256.
+- [ ] P5 — Chưa xác minh restore CV thật từ Supabase Storage staging; chưa đo RPO/RTO.
+- [x] P6 — CSV escape/Formula Injection và dashboard smoke; kiểm thử hồi quy nằm trong Validate CI.
+- [ ] P6 — Cần đối chiếu số liệu dashboard và quyền export với các role staging thật.
+- [x] P7 — WebKit viewport iPhone/iPad, manifest, Service Worker, bàn phím và Chromium offline fallback PASS trong Browser QA run `50936146774`.
+- [ ] P7 — Chưa kiểm thử Safari/VoiceOver và cài PWA trên iPhone/iPad thật; WebKit mô phỏng không thay thế thiết bị thật.
+- [x] P8 — Release manifest, allowlist artifact và dựng lại artifact main cũ trong worktree để kiểm tra rollback PASS.
+- [ ] P8 — Chưa có Pages staging độc lập, chưa diễn tập rollback production và chưa xác minh một release production mới; deploy job trong PR bị skipped có chủ đích.
+
+### Thay đổi P2 trong lượt này
+- Commit `4550ef9f56ab95c22086caa56aea9ed2ceec825f`: thêm đo latency server-side.
+- Commit `df2843cae9ebe48da0b6abf770f1d13384956e3c`: nối benchmark vào PostgreSQL staging workflow và thêm JSON vào artifact allowlist.
+- Main giữ nguyên `b22710116ab8875b82ea11f90e8b1d2bdc4d80f7`. PR #65 tiếp tục Draft, không merge/release.
