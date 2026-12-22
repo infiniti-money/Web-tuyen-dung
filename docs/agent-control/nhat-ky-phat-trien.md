@@ -420,3 +420,10 @@
 - WebKit báo lỗi nội bộ khi Playwright điều hướng trang trong trạng thái offline (`Page.goto: WebKit encountered an internal error`), không trả response để xác nhận fallback. Không xem đây là PASS.
 - Điều chỉnh: giữ kiểm thử WebKit cho hai viewport và đăng ký Service Worker; chuyển kiểm thử navigation offline 503 sang Chromium mobile trong cùng workflow, nơi Playwright hỗ trợ offline ổn định hơn. Ghi rõ không thay thế Safari/VoiceOver thật.
 - Chờ CI đúng SHA mới; chưa có kết quả iOS thật.
+
+
+## 22/12/2026 07:40 GMT+7 — Sửa cách kích hoạt điều hướng offline Chromium
+
+- CI WebKit iPhone/iPad trên SHA `922fd1cd2b4216e77a82c871f091c12c6dfc1e85` đã qua cài đặt và các bước WebKit; kiểm thử offline Chromium không nhận status 503 khi gọi `page.goto` lại cùng URL.
+- Nguyên nhân khả dĩ: điều hướng cùng URL được xử lý qua cache/đường điều hướng của browser, không tạo request điều hướng mới như kỳ vọng. Đã đổi sang xác nhận Service Worker controller rồi `page.reload()` khi offline.
+- Chưa có CI đúng SHA sửa; không đánh dấu offline PASS.

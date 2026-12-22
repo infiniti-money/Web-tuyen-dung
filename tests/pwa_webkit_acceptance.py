@@ -67,8 +67,9 @@ def run():
             }""")
             page.reload(wait_until="domcontentloaded")
             page.wait_for_function("!!navigator.serviceWorker.controller")
+            assert page.evaluate("!!navigator.serviceWorker.controller")
             context.set_offline(True)
-            offline = page.goto(BASE, wait_until="domcontentloaded")
+            offline = page.reload(wait_until="domcontentloaded")
             assert offline and offline.status == 503
             assert page.get_by_role("heading", name="Bạn đang ngoại tuyến").is_visible()
             page.screenshot(path=str(ARTIFACTS / "chromium-iphone-offline.png"), full_page=True)
