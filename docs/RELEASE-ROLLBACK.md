@@ -29,3 +29,8 @@ Chưa thực hiện rollback production. PR #65 chỉ kiểm tra khả năng d�
 - Xác minh deployed SHA sau deploy.
 - Có người chịu trách nhiệm và phương án dừng/khôi phục rõ ràng.
 - Không phát hành nếu thiếu backup/restore CV staging, RPO/RTO hoặc kiểm thử iOS/VoiceOver bắt buộc.
+
+
+## Tương thích artifact main cũ
+
+Main tại SHA `b22710116ab8875b82ea11f90e8b1d2bdc4d80f7` chưa tạo `release-manifest.json`. Vì vậy diễn tập rollback dựng lại artifact main bằng build script lịch sử, sau đó dùng `scripts/verify-rollback-artifact.mjs` để xác minh các điểm vào `index.html`, `app.html`, `sw.js` và loại trừ thư mục/tệp riêng tư. Không dùng verifier release mới cho artifact cũ chưa có manifest.

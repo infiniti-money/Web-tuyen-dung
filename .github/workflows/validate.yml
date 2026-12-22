@@ -34,6 +34,7 @@ jobs:
           node --check scripts/cv-storage-backup.mjs
           node --check scripts/cv-storage-supabase.mjs
           node --check scripts/verify-pages-artifact.mjs
+          node --check scripts/verify-rollback-artifact.mjs
           node --check cloudflare/supabase-keepalive/src/index.mjs
           node --test tests/smoke.test.mjs
           node --test tests/cloudflare-keepalive.test.mjs
@@ -56,8 +57,7 @@ jobs:
           git fetch --no-tags origin main --depth=1
           git worktree add --detach /tmp/hyjobs-rollback "$(git rev-parse FETCH_HEAD)"
           (cd /tmp/hyjobs-rollback && node scripts/build-pages.mjs)
-          HYJOBS_ARTIFACT_DIR=/tmp/hyjobs-rollback/dist node "$GITHUB_WORKSPACE/scripts/verify-pages-artifact.mjs"
-          test -f /tmp/hyjobs-rollback/dist/release-manifest.json
+          HYJOBS_ARTIFACT_DIR=/tmp/hyjobs-rollback/dist node "$GITHUB_WORKSPACE/scripts/verify-rollback-artifact.mjs"
           git worktree remove --force /tmp/hyjobs-rollback
           test -f dist/release-manifest.json
           test -f dist/index.html

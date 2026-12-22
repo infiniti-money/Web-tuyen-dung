@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 const deploy = readFileSync('.github/workflows/deploy-pages.yml','utf8');
 const release = readFileSync('.github/workflows/publish-v2-release.yml','utf8');
 const verify = readFileSync('scripts/verify-pages-artifact.mjs','utf8');
+const rollbackVerify = readFileSync('scripts/verify-rollback-artifact.mjs','utf8');
 
 test('Pages chỉ deploy sau validate và không deploy từ pull request', () => {
   assert.match(deploy,/deploy:\s*\n\s*if: github\.event_name != 'pull_request'/);
@@ -22,6 +23,10 @@ test('phát hành phiên bản chỉ chạy từ main hoặc thao tác dispatch 
 test('artifact được kiểm định allowlist trước khi phát hành hoặc phục hồi', () => {
   assert.match(verify,/release-manifest\.json/);
   assert.match(verify,/HYJOBS_ARTIFACT_DIR/);
+  assert.match(rollbackVerify,/index\.html/);
+  assert.match(rollbackVerify,/app\.html/);
+  assert.match(rollbackVerify,/sw\.js/);
+  assert.match(rollbackVerify,/\.env/);
   assert.match(verify,/forbidden/);
   assert.match(verify,/Tệp không có trong danh sách phát hành/);
 });

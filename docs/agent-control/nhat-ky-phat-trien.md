@@ -397,3 +397,11 @@
 - Lỗi diễn tập rollback: verifier dùng `resolve('dist')` theo current working directory, nên khi gọi file verifier từ workspace PR nhưng artifact nằm trong worktree main, nó kiểm tra nhầm `dist` của workspace và báo thiếu release manifest.
 - Sửa verifier nhận `HYJOBS_ARTIFACT_DIR` để kiểm tra thư mục artifact cụ thể; workflow dựng artifact main trong worktree, sau đó kiểm tra đúng đường dẫn artifact main. Không deploy.
 - Chưa có CI đúng SHA mới; WebKit và PostgreSQL vẫn đang chạy ở SHA trước.
+
+
+## 22/12/2026 07:34 GMT+7 — Tương thích rollback với artifact main cũ
+
+- CI đúng SHA `1668090091bb3e71c6c55396bd12004fe8e392aa`: các test trước đó đều PASS; rollback rehearsal vẫn lỗi vì main SHA `b227101` chưa sinh `release-manifest.json`, không phải lỗi build.
+- Thêm verifier riêng cho artifact rollback lịch sử: yêu cầu index/app/sw và từ chối .env, .git, .github, supabase, node_modules, tests, scripts, source map, SQL và symlink.
+- Cập nhật validate workflow và hợp đồng test để dùng verifier tương thích; không hạ tiêu chuẩn release artifact mới.
+- Chưa có CI đúng SHA mới; không deploy production.
