@@ -342,3 +342,11 @@
 - Đã sửa assertion khớp thông báo tiếng Việt. Chưa có CI đúng SHA sửa mới; cần xác minh lại.
 - Các workflow Browser/WebKit và PostgreSQL staging vẫn đang chạy tại thời điểm ghi; không suy diễn PASS.
 - Rollback: revert commit sửa test trên nhánh tích hợp; không thay đổi production.
+
+
+## 22/12/2026 07:20 GMT+7 — Sửa đường dẫn kiểm định artifact rollback
+
+- CI đúng SHA `15cacd235799f4e07b2c3b7b7b2dc7ade655f155`: 63 kiểm thử smoke và toàn bộ nhóm hồi quy hiện hành PASS; Storage giả lập 5/5; PWA contract 2/2; rollback contract 3/3 PASS.
+- Lỗi ở bước dựng lại main: commit main hiện hành chưa chứa `scripts/verify-pages-artifact.mjs`; worktree rollback đã build được artifact nhưng gọi nhầm verifier từ main.
+- Sửa workflow để chạy verifier của PR hiện tại bằng đường dẫn `$GITHUB_WORKSPACE/scripts/verify-pages-artifact.mjs` trên thư mục `dist` được dựng từ main. Không thay đổi mã ứng dụng hoặc main.
+- Chưa có CI đúng SHA sửa mới; chờ xác minh. Không deploy production.
