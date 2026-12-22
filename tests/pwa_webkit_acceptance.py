@@ -12,10 +12,10 @@ def run():
         ("ipad", 1024, 1366, 2),
     ]
     with sync_playwright() as p:
-        browser = p.webkit.launch()
+        webkit = p.webkit.launch()
         try:
             for name, width, height, scale in devices:
-                context = browser.new_context(
+                context = webkit.new_context(
                     viewport={"width": width, "height": height},
                     device_scale_factor=scale,
                     is_mobile=True,
@@ -44,16 +44,38 @@ def run():
                     assert registration["state"] == "activated"
                     page.reload(wait_until="domcontentloaded")
                     page.wait_for_function("!!navigator.serviceWorker.controller")
-                    context.set_offline(True)
-                    offline = page.goto(BASE, wait_until="domcontentloaded")
-                    assert offline and offline.status == 503
-                    assert page.get_by_role("heading", name="Bạn đang ngoại tuyến").is_visible()
-                    page.screenshot(path=str(ARTIFACTS / f"webkit-{name}-offline.png"), full_page=True)
+                    page.screenshot(path=str(ARTIFACTS / f"webkit-{name}-pwa.png"), full_page=True)
                 finally:
                     context.close()
         finally:
-            browser.close()
+            webkit.close()
+
+        chromium = p.chromium.launch()
+        context = chromium.new_context(
+            viewport={"width": 390, "height": 844},
+            is_mobile=True,
+            has_touch=True,
+            service_workers="allow"
+        )
+        page = context.new_page()
+        try:
+            response = page.goto(BASE, wait_until="domcontentloaded")
+            assert response and response.status == 200
+            page.evaluate("""async () => {
+              await navigator.serviceWorker.register('./sw.js', {scope:'./'});
+              await navigator.serviceWorker.ready;
+            }""")
+            page.reload(wait_until="domcontentloaded")
+            page.wait_for_function("!!navigator.serviceWorker.controller")
+            context.set_offline(True)
+            offline = page.goto(BASE, wait_until="domcontentloaded")
+            assert offline and offline.status == 503
+            assert page.get_by_role("heading", name="Bạn đang ngoại tuyến").is_visible()
+            page.screenshot(path=str(ARTIFACTS / "chromium-iphone-offline.png"), full_page=True)
+        finally:
+            context.close()
+            chromium.close()
 
 if __name__ == "__main__":
     run()
-    print("WebKit iPhone/iPad viewport, offline và bàn phím PASS; không thay thế Safari/VoiceOver thiết bị thật.")
+    print("WebKit iPhone/iPad viewport, PWA và bàn phím; Chromium offline fallback PASS. Không thay thế Safari/VoiceOver thiết bị thật.")

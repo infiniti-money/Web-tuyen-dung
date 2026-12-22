@@ -412,3 +412,11 @@
 - Mở rộng Playwright WebKit từ viewport iPhone 390×844 sang cả iPad 1024×1366; mỗi thiết bị mô phỏng kiểm tra manifest, điều hướng có nhãn, skip-link bàn phím, đăng ký Service Worker và fallback offline 503.
 - Tạo ảnh QA riêng cho từng viewport; ghi rõ WebKit mô phỏng không thay thế Safari/VoiceOver trên thiết bị iOS thật.
 - Chưa có CI đúng SHA mới; không tuyên bố kết quả thiết bị thật.
+
+
+## 22/12/2026 07:38 GMT+7 — Điều chỉnh kiểm thử offline theo giới hạn WebKit
+
+- CI Browser trên SHA `50933611103` đã cài WebKit thành công; kiểm thử iPhone/iPad viewport, manifest, điều hướng, skip-link và Service Worker đi qua đến bước offline.
+- WebKit báo lỗi nội bộ khi Playwright điều hướng trang trong trạng thái offline (`Page.goto: WebKit encountered an internal error`), không trả response để xác nhận fallback. Không xem đây là PASS.
+- Điều chỉnh: giữ kiểm thử WebKit cho hai viewport và đăng ký Service Worker; chuyển kiểm thử navigation offline 503 sang Chromium mobile trong cùng workflow, nơi Playwright hỗ trợ offline ổn định hơn. Ghi rõ không thay thế Safari/VoiceOver thật.
+- Chờ CI đúng SHA mới; chưa có kết quả iOS thật.
