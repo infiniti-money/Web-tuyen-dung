@@ -172,3 +172,9 @@ Head khi đó `94aaf970a39d5e1b57c2df67620ddabf501a7670`; đã xác minh cây Gi
 - Bổ sung màu chữ LinkText, nền Canvas, viền và focus indicator Highlight cho skip-link khi nhận tiêu điểm trong forced-colors.
 - Có kiểm thử hồi quy tĩnh trong `tests/accessibility-css.test.mjs`; chờ CI đúng SHA và kiểm tra trình duyệt thực tế.
 - Không thay đổi runtime, dữ liệu hoặc production; rollback bằng revert CSS/test.
+
+
+## 22/12/2026 07:02 GMT+7 — P1 forced-colors
+- [x] Bổ sung hồi quy tĩnh cho nút disabled dùng `GrayText` và skip-link dùng `LinkText`, `Canvas`, `Highlight` trong forced-colors (commit `849f29759ab4ea6491f8346e8e8c7182c2b32dd5`).
+- [ ] Chờ CI đúng SHA mới; CI 5/5 của SHA trước không phải bằng chứng cho commit này.
+- [ ] Chưa kiểm thử Windows High Contrast, bàn phím và trình đọc màn hình trên thiết bị thật.
