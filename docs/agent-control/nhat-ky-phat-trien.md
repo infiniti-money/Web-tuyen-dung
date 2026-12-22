@@ -333,3 +333,12 @@
 - Kiểm thử: chờ CI đúng SHA mới.
 - Chưa kiểm thử: rollback deploy thật, Pages staging, DNS/CDN, Safari thiết bị thật.
 - Rollback: revert commit trên nhánh tích hợp; không thay đổi production hoặc dữ liệu.
+
+
+## 22/12/2026 07:18 GMT+7 — Sửa hồi quy hợp đồng rollback theo thông báo tiếng Việt
+
+- CI đúng SHA `5b43f034dac06539955d24b798a74f0abaad42d1`: các kiểm thử Storage Supabase giả lập 5/5 PASS; PWA contract 2/2 PASS; hai kiểm thử đầu của release rollback contract PASS.
+- Lỗi duy nhất: test hợp đồng tìm chuỗi tiếng Anh `Unlisted release file`, trong khi script kiểm định đã Việt hóa thông báo thành `Tệp không có trong danh sách phát hành`. Đây là lỗi kỳ vọng test, không phải lỗi chức năng kiểm định artifact.
+- Đã sửa assertion khớp thông báo tiếng Việt. Chưa có CI đúng SHA sửa mới; cần xác minh lại.
+- Các workflow Browser/WebKit và PostgreSQL staging vẫn đang chạy tại thời điểm ghi; không suy diễn PASS.
+- Rollback: revert commit sửa test trên nhánh tích hợp; không thay đổi production.
