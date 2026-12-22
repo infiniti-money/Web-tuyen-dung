@@ -32,6 +32,7 @@ jobs:
           node --check scripts/build-pages.mjs
           node --check scripts/cv-storage-manifest.mjs
           node --check scripts/cv-storage-backup.mjs
+          node --check scripts/cv-storage-supabase.mjs
           node --check scripts/verify-pages-artifact.mjs
           node --check cloudflare/supabase-keepalive/src/index.mjs
           node --test tests/smoke.test.mjs
@@ -39,6 +40,8 @@ jobs:
           node --test tests/notification-security.test.mjs
           node --test tests/account-sync-race.test.mjs
           node --test tests/cv-storage-backup.test.mjs
+          node --test tests/cv-storage-supabase.test.mjs
+          node --test tests/pwa-platform-contract.test.mjs
           node --test tests/accessibility-css.test.mjs
           node --test tests/query-indexes.test.mjs
           node --test tests/security-regression.test.mjs

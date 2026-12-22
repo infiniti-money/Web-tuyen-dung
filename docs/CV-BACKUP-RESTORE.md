@@ -1,24 +1,47 @@
-# Sao lưu và phục hồi CV ngoại tuyến
+# Sao lưu và phục hồi CV — Supabase Storage
 
-## Phạm vi
+## Phạm vi và ranh giới an toàn
 
-Công cụ tạo bản sao có manifest SHA-256 từ **thư mục CV đã được xuất/cô lập**. Công cụ không tự đăng nhập, tải dữ liệu hoặc thay đổi Supabase Storage; việc xuất dữ liệu phải được người vận hành thực hiện qua quy trình được phê duyệt. Không đưa tệp CV thật vào CI hoặc fixture.
+Bucket nguồn ứng dụng là `candidate-cvs`, private, chỉ nhận PDF và giới hạn 5 MiB. Công cụ `scripts/cv-storage-supabase.mjs` dùng Supabase Storage REST API bằng service-role key chỉ từ tiến trình máy chủ/runner được bảo vệ. Không đưa key vào frontend, log, artifact hoặc commit.
 
-## Lệnh
+Project `hung-yen-jobs` hiện được kết nối là môi trường đang hoạt động; không dùng project này làm staging và không chạy backup/restore lên đó. Lệnh chỉ chạy khi `HYJOBS_STORAGE_ENV=staging`, project ref khớp hostname và ref không trùng project production đã biết.
+
+## Chuẩn bị staging
+
+1. Cấp một Supabase staging project riêng, không sao chép CV thật hoặc dữ liệu người dùng.
+2. Tạo bucket private `candidate-cvs` và bucket private rỗng `candidate-cvs-restore`, cùng giới hạn 5 MiB và MIME `application/pdf`.
+3. Dùng service-role key riêng của staging qua secret manager của runner. Không lưu key vào GitHub artifact, file cấu hình hoặc dòng lệnh.
+4. Đặt biến môi trường: `HYJOBS_STORAGE_ENV=staging`, `HYJOBS_STORAGE_STAGING_PROJECT_REF`, `HYJOBS_SUPABASE_URL`, `HYJOBS_SUPABASE_SERVICE_ROLE_KEY`, `HYJOBS_CV_STORAGE_BUCKET=candidate-cvs`.
+
+## Sao lưu, xác minh và phục hồi
 
 ```bash
-node scripts/cv-storage-backup.mjs backup <thu-muc-nguon> <thu-muc-ban-sao>
-node scripts/cv-storage-backup.mjs verify <thu-muc-ban-sao>
-node scripts/cv-storage-backup.mjs restore <thu-muc-ban-sao> <thu-muc-phuc-hoi>
+node scripts/cv-storage-supabase.mjs backup /secure-external-path/cv-backup-2026-12-22
+node scripts/cv-storage-supabase.mjs verify /secure-external-path/cv-backup-2026-12-22
 ```
 
-- Bản sao lưu gồm thư mục `files/` và `manifest.json` (SHA-256, kích thước, đường dẫn tương đối).
-- Lệnh `verify` tính lại manifest, phát hiện tệp thiếu hoặc bị thay đổi.
-- Lệnh `restore` xác minh toàn bộ bản sao trước khi chép ra thư mục đích.
-- Không ghi đè thư mục đích đã tồn tại; không chấp nhận symlink/junction trong cây CV.
-- Dữ liệu được chép vào thư mục tạm cùng filesystem rồi đổi tên để giảm rủi ro bản sao dở dang.
-- Nếu nguồn thay đổi trong lúc sao lưu, công cụ từ chối bản sao.
+Phục hồi chỉ vào bucket đích riêng, đã tạo sẵn và rỗng:
 
-## Giới hạn
+```bash
+HYJOBS_CV_STORAGE_RESTORE_BUCKET=candidate-cvs-restore
+HYJOBS_STORAGE_RESTORE_CONFIRM=RESTORE_TO_EMPTY_STAGING_BUCKET
+node scripts/cv-storage-supabase.mjs restore /secure-external-path/cv-backup-2026-12-22
+```
 
-Đây là bản sao ngoại tuyến của thư mục đã xuất, không phải snapshot nguyên tử của Supabase Storage. Công cụ không đặt lịch sao lưu, không đồng bộ delta, không xóa dữ liệu nguồn và không bảo đảm RPO/RTO. Cần kiểm thử staging với quy trình xuất/nhập được phê duyệt, quyền truy cập thực, dung lượng, phục hồi thử và đối soát trước khi coi P0 CV đã nghiệm thu.
+Trong PowerShell, đặt biến bằng `$env:TEN_BIEN='gia_tri'` trước khi chạy. Không truyền secret như tham số dòng lệnh.
+
+Công cụ liệt kê phân trang/đệ quy, từ chối đường dẫn không an toàn, đối tượng trùng, tệp không phải PDF hoặc vượt 5 MiB; tải dữ liệu ra ngoài repository, tạo manifest SHA-256, kích thước, MIME và ETag/thời điểm cập nhật; đối chiếu danh mục trước/sau sao lưu; từ chối bucket đích đã có đối tượng; upload với `x-upsert: false`; tải lại từng CV để đối chiếu SHA-256. Không ghi đè, không xóa nguồn.
+
+Nếu restore lỗi giữa chừng, bucket đích có thể chứa một phần dữ liệu. Giữ bucket cô lập, không cho ứng dụng sử dụng; rà soát và làm sạch thủ công sau khi có phê duyệt.
+
+## Kiểm thử
+
+`tests/cv-storage-supabase.test.mjs` dùng Storage API giả lập và CV PDF tổng hợp. Đây không phải bằng chứng đã kết nối project Supabase staging thật.
+
+## RPO/RTO và điều kiện nghiệm thu
+
+Chưa tuyên bố RPO/RTO. Cần chạy backup và restore trên staging, kiểm tra số đối tượng, tổng byte, hash từng đối tượng, quyền bucket sau phục hồi và khả năng tải CV bằng hai tài khoản tổng hợp. Đặt lịch backup sau khi có runner/secret an toàn và retention được phê duyệt. Không dùng GitHub artifact làm kho CV backup.
+
+## Rollback ứng dụng
+
+Không dùng lệnh restore CV để rollback ứng dụng. Rollback mã theo runbook release riêng; dữ liệu CV không bị xóa hoặc thay đổi khi rollback.

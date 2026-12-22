@@ -306,3 +306,19 @@
 - Rủi ro: test tĩnh chưa thay thế kiểm thử Windows High Contrast, bàn phím và trình đọc màn hình trên thiết bị thật.
 - Rollback: revert commit `849f29759ab4ea6491f8346e8e8c7182c2b32dd5`; không cần migration và không ảnh hưởng production.
 - Việc tiếp theo: xác minh workflow đúng SHA mới; nếu lỗi, lấy log job và sửa theo nguyên nhân; tiếp tục P0 backup/restore CV trên staging và các hạng mục P2–P8.
+
+
+## 22/12/2026 07:10 GMT+7 — Bàn giao A/B/C/D
+
+- Vai trò logic thực sự tham gia: A01 điều phối; A03 kiến trúc; A07 frontend/PWA; A11 CV; A17 bảo mật; A19 kiểm thử; A20 WebKit/accessibility; A21 CI; A22 review; A23 release/rollback; A24 tài liệu. Đây là phân vai công việc, không phải 24 tiến trình độc lập.
+- Main trước/sau: `b22710116ab8875b82ea11f90e8b1d2bdc4d80f7`, không thay đổi. Nhánh tích hợp trước lượt: `dd9d6d545f8a4f04577343f731ca6669eb9b9e97`.
+- PR: #65 Draft, base main; nhánh `integration/p0-p8-20261221`.
+- Tệp thay đổi: `scripts/cv-storage-supabase.mjs`, `tests/cv-storage-supabase.test.mjs`, `tests/pwa-platform-contract.test.mjs`, `tests/pwa_webkit_acceptance.py`, `app.html`, `.github/workflows/validate.yml`, `.github/workflows/browser-qa.yml`, `tests/security-regression.test.mjs`, `docs/CV-BACKUP-RESTORE.md`, roadmap và nhật ký.
+- A: công cụ REST staging-only yêu cầu project ref riêng, bucket nguồn candidate-cvs, bucket đích rỗng riêng, confirm token; không upsert, không xóa nguồn, kiểm tra SHA sau upload. Kiểm thử chỉ dùng Storage API giả lập.
+- B: metadata iOS và WebKit Playwright mô phỏng viewport 390×844, keyboard skip-link, service worker và offline fallback. Chưa chạy trên thiết bị iOS hoặc VoiceOver.
+- C: bổ sung kiểm tra hợp đồng SQL Storage private bucket, upload theo owner, read theo owner/reviewer/admin và delete orphan. Chưa chạy RLS với JWT nhiều tài khoản trên Supabase staging.
+- D: chưa rollback production. PR Draft, deploy production skipped.
+- Phát hiện môi trường: Supabase project `hung-yen-jobs` ref `lxarzbxymgjomsztftqj` active; bucket private `candidate-cvs` có 1 object, limit 5 MiB, MIME PDF. Chỉ đọc bucket metadata và policy; không đọc object, không ghi hoặc xóa.
+- Lỗi/chặn: chưa có Supabase staging project/bucket độc lập được cấp và không có công cụ Storage object trong kết nối; do đó không thể xác minh backup/restore thật hoặc RPO/RTO. Không tự tạo project/bucket vì có thể phát sinh chi phí hoặc tác động môi trường hiện hữu.
+- Rollback: revert commit code/test/docs trên nhánh PR #65; không cần migration.
+- Việc tiếp theo: cấp Supabase staging project và bucket fixture riêng qua quyền hiện có; chạy Storage integration workflow trên dữ liệu tổng hợp; kiểm thử iOS Safari/VoiceOver trên thiết bị thật; diễn tập rollback artifact Pages trên staging trước release.

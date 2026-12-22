@@ -34,9 +34,17 @@ test('Không thể nâng quyền hoặc sửa định danh, nội dung hồ sơ 
 
 test('Kho CV ở chế độ riêng tư, thuộc ứng viên và chỉ nhận PDF',()=>{
  assert.ok(sql.includes("values('candidate-cvs','candidate-cvs',false"));
+ assert.ok(sql.includes("values('candidate-cvs','candidate-cvs',false,5242880,array['application/pdf'])"));
  assert.ok(sql.includes('candidate uploads own pdf'));
+ assert.ok(sql.includes("with check(bucket_id='candidate-cvs' and app_private.is_candidate() and (storage.foldername(name))[1]=auth.uid()::text)"));
+ assert.ok(sql.includes('candidate or permitted reviewer reads cv'));
+ assert.ok(sql.includes('(storage.foldername(name))[1]=auth.uid()::text or app_private.is_admin()'));
+ assert.ok(sql.includes('where a.cv_path=storage.objects.name and c.owner_id=auth.uid()'));
+ assert.ok(sql.includes('candidate deletes orphan cv'));
+ assert.ok(sql.includes('not exists(select 1 from public.applications a where a.cv_path=name)'));
  assert.ok(sql.includes("split_part(new.cv_path,'/',1) <> new.candidate_id::text"));
  assert.ok(sql.includes("lower(right(new.cv_path,4)) <> '.pdf'"));
+ assert.doesNotMatch(sql,/create policy[^;]+on storage\.objects for update/i);
 });
 
 test('Ghi lịch phỏng vấn dùng revision compare-and-swap và trạng thái giao diện gắn với tài khoản',()=>{

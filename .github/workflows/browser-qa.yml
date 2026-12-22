@@ -1,9 +1,13 @@
-name: Browser QA - mobile marketplace and moderation
+name: Kiểm thử trình duyệt di động, Safari và PWA
 on:
   pull_request:
     branches: [main]
     paths:
       - 'tests/ui_acceptance.py'
+      - 'tests/pwa_webkit_acceptance.py'
+      - 'tests/pwa-platform-contract.test.mjs'
+      - 'manifest.webmanifest'
+      - 'sw.js'
       - '.github/workflows/browser-qa.yml'
       - 'src/**'
       - 'app.html'
@@ -22,10 +26,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Install pinned Playwright and Chromium
+      - name: Cài Playwright cố định, Chromium và WebKit
         run: |
           python -m pip install --disable-pip-version-check playwright==1.56.0
-          python -m playwright install --with-deps chromium
+          python -m playwright install --with-deps chromium webkit
       - name: Build and test this branch's browser assets on mobile viewports
         env:
           HYJOBS_URL: http://127.0.0.1:8765/app.html
@@ -34,6 +38,7 @@ jobs:
           node scripts/build-pages.mjs
           python -m http.server 8765 --bind 127.0.0.1 --directory dist > /tmp/hyj-browser-server.log 2>&1 &
           python tests/ui_acceptance.py
+          python tests/pwa_webkit_acceptance.py
       - name: Upload screenshots and assertion results
         uses: actions/upload-artifact@v4
         if: always()

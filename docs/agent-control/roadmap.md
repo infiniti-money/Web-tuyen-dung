@@ -178,3 +178,17 @@ Head khi đó `94aaf970a39d5e1b57c2df67620ddabf501a7670`; đã xác minh cây Gi
 - [x] Bổ sung hồi quy tĩnh cho nút disabled dùng `GrayText` và skip-link dùng `LinkText`, `Canvas`, `Highlight` trong forced-colors (commit `849f29759ab4ea6491f8346e8e8c7182c2b32dd5`).
 - [ ] Chờ CI đúng SHA mới; CI 5/5 của SHA trước không phải bằng chứng cho commit này.
 - [ ] Chưa kiểm thử Windows High Contrast, bàn phím và trình đọc màn hình trên thiết bị thật.
+
+
+## 22/12/2026 07:10 GMT+7 — A/B/C/D: bổ sung nền tảng Storage và PWA
+
+- [x] A: thêm công cụ backup/verify/restore Supabase Storage qua REST, phân trang đệ quy, manifest SHA-256, kiểm tra PDF/5 MiB, không upsert và kiểm tra lại sau restore.
+- [x] A: thêm kiểm thử API giả lập bằng CV tổng hợp; không gọi bucket đang hoạt động.
+- [x] B: thêm metadata cài đặt iOS, hợp đồng PWA, kiểm thử WebKit mobile/offline/bàn phím vào workflow Browser QA.
+- [x] C: mở rộng kiểm thử tĩnh policy Storage: bucket private, owner-only upload, reviewer theo application, admin và xóa CV mồ côi.
+- [ ] A: project Supabase staging riêng và bucket phục hồi chưa được cấp; chưa chạy backup/restore Storage thật, chưa có RPO/RTO.
+- [ ] B: WebKit CI không thay thế Safari trên iPhone/iPad hoặc VoiceOver thật.
+- [ ] C: policy contract chưa thay thế kiểm thử RLS bằng nhiều tài khoản JWT thật trên staging; Web Push chưa gửi thông báo.
+- [ ] D: chưa diễn tập rollback Pages production; giữ PR Draft, không merge/release.
+- An toàn: project Supabase `hung-yen-jobs` đang hoạt động, bucket `candidate-cvs` có đối tượng; chỉ đọc metadata/policy, không tải hoặc sửa CV.
+- Rollback: revert commit trên nhánh tích hợp; không có migration, không thay secrets hoặc dữ liệu production.
