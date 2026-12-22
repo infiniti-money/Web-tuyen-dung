@@ -267,7 +267,7 @@ function stagingClientFromEnvironment() {
 function usage() {
   return [
     'Sử dụng:',
-    '  HYJOBS_STORAGE_ENV=staging HYJOBS_STORAGE_STAGING_PROJECT_REF=<ref> HYJOBS_SUPABASE_URL=<url> HYJOBS_SUPABASE_SERVICE_ROLE_KEY=<secret> HYJOBS_CV_STORAGE_BUCKET=candidate-cvs node scripts/cv-storage-supabase.mjs backup <thu-muc-ngoai-repo>',
+    '  HYJOBS_STORAGE_ENV=staging HYJOBS_STORAGE_STAGING_PROJECT_REF=<ref> HYJOBS_SUPABASE_URL=<url> HYJOBS_SUPABASE_SERVICE_ROLE_KEY=<secret> HYJOBS_CV_STORAGE_BUCKET=candidate-cvs HYJOBS_CV_STORAGE_FIXTURE_PREFIX=00000000-0000-4000-8000-000000000001/ node scripts/cv-storage-supabase.mjs backup <thu-muc-ngoai-repo>',
     '  node scripts/cv-storage-supabase.mjs verify <thu-muc-ban-sao>',
     '  HYJOBS_STORAGE_ENV=staging ... HYJOBS_CV_STORAGE_RESTORE_BUCKET=candidate-cvs-restore HYJOBS_STORAGE_RESTORE_CONFIRM=RESTORE_TO_EMPTY_STAGING_BUCKET node scripts/cv-storage-supabase.mjs restore <thu-muc-ban-sao>',
     'Không sử dụng project production; không ghi đè đối tượng và không xóa nguồn.'

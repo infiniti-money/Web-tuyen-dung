@@ -41,6 +41,7 @@ jobs:
           node --test tests/account-sync-race.test.mjs
           node --test tests/cv-storage-backup.test.mjs
           node --test tests/cv-storage-supabase.test.mjs
+          node --test tests/cv-storage-staging-workflow.test.mjs
           node --test tests/pwa-platform-contract.test.mjs
           node --test tests/release-rollback-contract.test.mjs
           node --test tests/accessibility-css.test.mjs

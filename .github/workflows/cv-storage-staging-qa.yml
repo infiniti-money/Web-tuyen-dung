@@ -1,5 +1,11 @@
 name: Kiểm thử backup và phục hồi CV trên Supabase staging
 on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/cv-storage-supabase.mjs'
+      - 'tests/cv-storage-supabase.test.mjs'
+      - '.github/workflows/cv-storage-staging-qa.yml'
   workflow_dispatch:
 permissions:
   contents: read
@@ -9,35 +15,54 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     environment: staging
-    env:
-      HYJOBS_STORAGE_ENV: staging
-      HYJOBS_STORAGE_STAGING_PROJECT_REF: ${{ vars.HYJOBS_STORAGE_STAGING_PROJECT_REF }}
-      HYJOBS_SUPABASE_URL: ${{ secrets.HYJOBS_SUPABASE_URL }}
-      HYJOBS_SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.HYJOBS_SUPABASE_SERVICE_ROLE_KEY }}
-      HYJOBS_CV_STORAGE_BUCKET: candidate-cvs
-      HYJOBS_CV_STORAGE_RESTORE_BUCKET: candidate-cvs-restore
-      HYJOBS_CV_STORAGE_FIXTURE_PREFIX: 00000000-0000-4000-8000-000000000001/
-      HYJOBS_STORAGE_RESTORE_CONFIRM: RESTORE_TO_EMPTY_STAGING_BUCKET
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Kiểm tra cấu hình và cú pháp, không in secrets
+      - name: Kiểm tra staging đã được cấp quyền
+        id: staging
+        shell: bash
+        env:
+          STAGING_REF: ${{ vars.HYJOBS_STORAGE_STAGING_PROJECT_REF }}
+          STAGING_URL: ${{ secrets.HYJOBS_SUPABASE_URL }}
+          STAGING_KEY: ${{ secrets.HYJOBS_SUPABASE_SERVICE_ROLE_KEY }}
         run: |
-          node --check scripts/cv-storage-supabase.mjs
-          test -n "$HYJOBS_STORAGE_STAGING_PROJECT_REF"
-          test -n "$HYJOBS_SUPABASE_URL"
-          test -n "$HYJOBS_SUPABASE_SERVICE_ROLE_KEY"
+          set -euo pipefail
+          if [[ -z "$STAGING_REF" || -z "$STAGING_URL" || -z "$STAGING_KEY" ]]; then
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Chưa cấu hình Supabase staging; bỏ qua kiểm thử Storage thật."
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
       - name: Sao lưu CV fixture ra thư mục tạm của runner
+        if: steps.staging.outputs.ready == 'true'
+        env:
+          HYJOBS_STORAGE_ENV: staging
+          HYJOBS_STORAGE_STAGING_PROJECT_REF: ${{ vars.HYJOBS_STORAGE_STAGING_PROJECT_REF }}
+          HYJOBS_SUPABASE_URL: ${{ secrets.HYJOBS_SUPABASE_URL }}
+          HYJOBS_SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.HYJOBS_SUPABASE_SERVICE_ROLE_KEY }}
+          HYJOBS_CV_STORAGE_BUCKET: candidate-cvs
+          HYJOBS_CV_STORAGE_FIXTURE_PREFIX: 00000000-0000-4000-8000-000000000001/
         run: |
           start=$(date +%s)
           node scripts/cv-storage-supabase.mjs backup "$RUNNER_TEMP/hyjobs-cv-storage-backup"
           end=$(date +%s)
           echo "Thời gian backup fixture: $((end-start)) giây"
       - name: Xác minh manifest và SHA-256
+        if: steps.staging.outputs.ready == 'true'
         run: node scripts/cv-storage-supabase.mjs verify "$RUNNER_TEMP/hyjobs-cv-storage-backup"
       - name: Phục hồi sang bucket fixture rỗng và tải lại đối chiếu
+        if: steps.staging.outputs.ready == 'true'
+        env:
+          HYJOBS_STORAGE_ENV: staging
+          HYJOBS_STORAGE_STAGING_PROJECT_REF: ${{ vars.HYJOBS_STORAGE_STAGING_PROJECT_REF }}
+          HYJOBS_SUPABASE_URL: ${{ secrets.HYJOBS_SUPABASE_URL }}
+          HYJOBS_SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.HYJOBS_SUPABASE_SERVICE_ROLE_KEY }}
+          HYJOBS_CV_STORAGE_BUCKET: candidate-cvs
+          HYJOBS_CV_STORAGE_RESTORE_BUCKET: candidate-cvs-restore
+          HYJOBS_CV_STORAGE_FIXTURE_PREFIX: 00000000-0000-4000-8000-000000000001/
+          HYJOBS_STORAGE_RESTORE_CONFIRM: RESTORE_TO_EMPTY_STAGING_BUCKET
         run: |
           start=$(date +%s)
           node scripts/cv-storage-supabase.mjs restore "$RUNNER_TEMP/hyjobs-cv-storage-backup"

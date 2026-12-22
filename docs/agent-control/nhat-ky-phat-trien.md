@@ -374,3 +374,11 @@
 - Workflow yêu cầu GitHub Environment `staging`, project ref riêng và service-role key qua secrets; không tự tạo project/bucket.
 - Bổ sung kiểm thử RLS contract cho candidate_documents và web_push_subscriptions; đã đối chiếu metadata policy hiện tại bằng truy vấn chỉ đọc, không đọc dữ liệu người dùng.
 - Chưa chạy workflow staging thật do chưa có project/bucket/secret staging; chưa có RPO/RTO thực tế.
+
+
+## 22/12/2026 07:28 GMT+7 — Hoàn thiện workflow Storage staging có thể chạy trên PR
+
+- Workflow Storage QA nay chạy theo PR có thay đổi liên quan hoặc dispatch thủ công; nếu chưa có staging URL/ref/key trong GitHub Environment thì ghi notice và bỏ qua Storage thật, không thất bại giả.
+- Khi có secrets, chỉ backup prefix fixture cố định và restore sang bucket fixture rỗng; không xuất CV thành artifact; luôn xóa thư mục tạm runner.
+- Thêm kiểm thử hợp đồng workflow để ngăn thêm artifact chứa CV và bảo đảm nhánh bỏ qua khi thiếu secrets.
+- Chưa chạy Storage staging thật vì chưa có credentials/project staging; chưa có RPO/RTO thực tế.
