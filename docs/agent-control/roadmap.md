@@ -200,3 +200,18 @@ Head khi đó `94aaf970a39d5e1b57c2df67620ddabf501a7670`; đã xác minh cây Gi
 - [x] Thêm kiểm thử hợp đồng: Pages không deploy từ pull_request; deploy phụ thuộc validate; release phiên bản chỉ từ main hoặc dispatch có chủ đích.
 - [ ] Chưa chạy rollback production; không dispatch workflow trên main để thử.
 - [ ] Chưa có Pages staging độc lập để diễn tập deploy/rollback.
+
+
+## 22/12/2026 07:33 GMT+7 — Tổng kết lượt A/B/C/D
+
+- [x] A — Đã viết công cụ Supabase Storage REST backup/verify/restore, manifest SHA-256, kiểm tra PDF 5 MiB, đường dẫn an toàn, chống ghi đè, xác minh lại sau phục hồi; thêm workflow staging chỉ xử lý fixture UUID cố định.
+- [ ] A — Chưa chạy Storage thật: workflow `50935710362` completed/success nhưng các bước backup/verify/restore đều skipped vì GitHub Environment staging chưa có URL, project ref và service-role key. Chưa có RPO/RTO.
+- [x] B — WebKit Playwright kiểm tra viewport iPhone 390×844 và iPad 1024×1366, manifest, điều hướng, skip-link bàn phím và Service Worker; Chromium mobile kiểm tra offline fallback HTTP 503. Workflow Browser QA `50935710365` PASS.
+- [ ] B — Chưa kiểm thử Safari trên iPhone/iPad thật, VoiceOver hoặc thao tác cài PWA từ màn hình chính. WebKit viewport không thay thế thiết bị thật.
+- [x] C — Kiểm tra hợp đồng SQL cho CV và Web Push; truy vấn metadata/policy read-only xác nhận RLS bật trên applications, candidate_documents, job_alert_preferences, web_push_subscriptions; bucket candidate-cvs private, giới hạn 5 MiB/PDF, policy đọc owner/reviewer/admin, upload owner, xóa CV mồ côi.
+- [ ] C — Chưa chạy JWT hai tài khoản thật trên Supabase staging; không gửi Web Push thật. Không dùng service-role để giả lập kết quả RLS người dùng.
+- [x] D — Validate dựng lại artifact từ main cũ trong worktree tạm và verifier rollback xác nhận index.html, app.html, sw.js, không có tệp riêng tư. Không deploy.
+- [ ] D — Chưa diễn tập rollback GitHub Pages production; không dispatch workflow trên main.
+- **CI code SHA:** `d6e2fddec20a195ef73d5a822c03c5606d01b848`; Validate, Browser QA, PostgreSQL staging, agent-config, Pages validation và Storage staging workflow đều completed/success. Storage thật skipped; Pages deploy skipped. CI này kiểm chứng mã, không xác nhận các hạng mục thiết bị thật hoặc Storage thật.
+- **Main:** `b22710116ab8875b82ea11f90e8b1d2bdc4d80f7`, không thay đổi. **PR #65:** Draft, base main, mergeable clean.
+- **Rollback:** revert các commit trên nhánh tích hợp; không cần migration, không có thay đổi production.
