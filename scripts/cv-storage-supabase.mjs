@@ -261,7 +261,7 @@ export function validateStagingEnvironment(env = process.env) {
 
 function stagingClientFromEnvironment() {
   const config = validateStagingEnvironment();
-  return createStorageAdminClient({ url: config.url, serviceKey: config.serviceKey });
+  return { client: createStorageAdminClient({ url: config.url, serviceKey: config.serviceKey }), fixturePrefix };
 }
 
 function usage() {
@@ -277,7 +277,7 @@ function usage() {
 async function main(args) {
   const [command, path] = args;
   if (command === 'verify' && path && !args[2]) return verifyStorageBackup(path);
-  const client = stagingClientFromEnvironment();
+  const { client, fixturePrefix } = stagingClientFromEnvironment();
   if (command === 'backup' && path && !args[2]) {
     return backupStorageBucket({ client, bucket: process.env.HYJOBS_CV_STORAGE_BUCKET || 'candidate-cvs', destination: path, fixturePrefix: config.fixturePrefix });
   }

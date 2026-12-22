@@ -382,3 +382,10 @@
 - Khi có secrets, chỉ backup prefix fixture cố định và restore sang bucket fixture rỗng; không xuất CV thành artifact; luôn xóa thư mục tạm runner.
 - Thêm kiểm thử hợp đồng workflow để ngăn thêm artifact chứa CV và bảo đảm nhánh bỏ qua khi thiếu secrets.
 - Chưa chạy Storage staging thật vì chưa có credentials/project staging; chưa có RPO/RTO thực tế.
+
+
+## 22/12/2026 07:30 GMT+7 — Sửa truyền cấu hình fixture vào lệnh backup
+
+- Rà soát trước CI phát hiện biến `config.fixturePrefix` không còn trong phạm vi của hàm `main` sau khi tách kiểm tra cấu hình staging.
+- Sửa hàm khởi tạo trả về cả Storage client và tiền tố fixture đã xác minh; lệnh backup chỉ nhận tiền tố cố định sau khi kiểm tra env.
+- Chưa có CI đúng SHA; không gọi Storage staging thật.
