@@ -35,3 +35,16 @@ test('skip-link có màu và đường viền hệ thống khi nhận tiêu đi�
   assert.match(css,/\.skip-link:focus\s*\{[\s\S]*?background:\s*Canvas/);
   assert.match(css,/\.skip-link:focus\s*\{[\s\S]*?border:\s*1px solid Highlight/);
 });
+
+
+test('nút bị vô hiệu hóa vẫn có màu chữ hệ thống trong forced-colors',()=>{
+  const forcedBlocks=css.match(/@media\s*\(forced-colors:\s*active\)\s*\{[\s\S]*?\n\}/g) ?? [];
+  assert.ok(forcedBlocks.some(block=>/button:disabled\s*\{\s*color:\s*GrayText\s*;\s*\}/.test(block)), 'nút disabled phải dùng GrayText trong forced-colors');
+});
+
+test('skip-link được hiển thị và có viền hệ thống khi nhận focus trong forced-colors',()=>{
+  const forcedBlocks=css.match(/@media\s*\(forced-colors:\s*active\)\s*\{[\s\S]*?\n\}/g) ?? [];
+  assert.ok(forcedBlocks.some(block=>/\.skip-link:focus\s*\{[\s\S]*?color:\s*LinkText/.test(block)), 'skip-link phải dùng LinkText');
+  assert.ok(forcedBlocks.some(block=>/\.skip-link:focus\s*\{[\s\S]*?background:\s*Canvas/.test(block)), 'skip-link phải dùng Canvas');
+  assert.ok(forcedBlocks.some(block=>/\.skip-link:focus\s*\{[\s\S]*?outline:\s*2px solid Highlight/.test(block)), 'skip-link phải có viền focus Highlight');
+});
