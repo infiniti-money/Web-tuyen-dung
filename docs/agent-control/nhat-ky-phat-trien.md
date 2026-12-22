@@ -476,3 +476,25 @@
 ## Ghi chú bảo toàn lịch sử
 
 Commit kiểm thử `test: düz độ dài project ref staging giả lập` có một từ gõ nhầm ngoài tiếng Việt. Không sửa/xóa lịch sử commit vì không force-push; nội dung mã, tài liệu và các commit tiếp theo tiếp tục dùng tiếng Việt.
+
+
+## 22/12/2026 20:29 GMT+7 — P2 đo P50/P95 thuần trong PostgreSQL và đối chiếu P0–P8
+
+- Vai trò logic thực sự tham gia: A01 điều phối; A02 roadmap; A03 kiến trúc; A09 dữ liệu; A10 tìm kiếm; A18 hiệu năng/SEO; A19 kiểm thử; A21 CI/CD; A22 review; A24 tài liệu. Đây là phân vai công việc trong lượt, không phải các tiến trình độc lập.
+- Mục tiêu: đọc main/SHA, AGENTS.md, registry A01–A24, roadmap, PR #65 và CI; kiểm tra bằng chứng P0–P8; cải thiện phép đo P2 để tách thời gian truy vấn PostgreSQL khỏi thời gian khởi động tiến trình psql.
+- Main trước/sau: `b22710116ab8875b82ea11f90e8b1d2bdc4d80f7`, không thay đổi. PR #65 base main, Draft, mergeable; head trước lượt `cb68012eb26e26a033362b89284e51d537f94824`. Nhánh `integration/p0-p8-20261221`.
+- CI đã đối chiếu trên PR head `cb68012eb26e26a033362b89284e51d537f94824` (workflow chạy trên merge SHA `1db69bc84cf3c1499d5e4b7e390bd6b8e0bddab7`): Validate `50936146850` success; Agent configuration `50936146770` success; PostgreSQL staging `50936146780` success; Browser QA `50936146774` success; Pages validation `50936146790` success và deploy skipped; Storage QA `50936147104` success nhưng phần Storage thật skipped.
+- Đã đọc log Storage QA: `HYJOBS_STORAGE_STAGING_PROJECT_REF`, `HYJOBS_SUPABASE_URL` và `HYJOBS_SUPABASE_SERVICE_ROLE_KEY` đều rỗng. Vì vậy CI xanh không chứng minh backup/restore Supabase Storage thật.
+- Browser QA: 14 luồng acceptance trong log PASS; WebKit iPhone/iPad viewport, PWA và bàn phím; Chromium offline fallback PASS. Không thay thế Safari/VoiceOver hoặc thiết bị iOS thật.
+- Validate: 63 smoke tests PASS; release manifest và artifact allowlist được kiểm tra; dựng lại artifact main cũ trong worktree để kiểm tra rollback PASS. `npm ci` có cảnh báo 3 lỗ hổng mức high trong dependency audit; chưa xử lý trong lượt này vì cần rà soát dependency độc lập, không chạy `npm audit fix --force`.
+- PostgreSQL staging workflow PASS trên fixture; workflow hiện có EXPLAIN ANALYZE. P50/P95 A/B cũ là số đo bao gồm khởi tạo psql nên không phải latency thuần.
+- Commit `4550ef9f56ab95c22086caa56aea9ed2ceec825f`: thêm `tests/sql/staging-query-latency.sql`, làm nóng 3 lượt rồi lấy 20 mẫu cho mỗi truy vấn duyệt tin và lọc địa điểm/ngành nghề; đo bằng `clock_timestamp()` phía server, xác nhận tổng 100.000 và 12 kết quả/trang, tính P50/P95/max; xuất `qa-postgres-query-latency.json`.
+- Commit `df2843cae9ebe48da0b6abf770f1d13384956e3c`: nối bước đo vào `.github/workflows/staging-sql-qa.yml` sau EXPLAIN ANALYZE và đưa JSON vào artifact `postgres-load-qa`.
+- Commit `b27b471a5b675cd1c14eb054024cd8b0771d770b`: cập nhật `docs/agent-control/roadmap.md` theo bằng chứng mới và ghi rõ các gate còn mở.
+- Tệp thay đổi trong lượt: `tests/sql/staging-query-latency.sql` (mới); `.github/workflows/staging-sql-qa.yml`; `docs/agent-control/roadmap.md`; tệp nhật ký này.
+- CI SHA mới sau các commit `4550ef9`, `df2843c` và tài liệu `b27b471` chưa xuất hiện tại thời điểm ghi; chưa có artifact P50/P95 thuần mới. Không lấy CI SHA cũ làm bằng chứng cho thay đổi mới.
+- Trạng thái P0–P8: P0 có đồng bộ phiên và backup/restore local/test giả lập; Storage thật/RPO/RTO còn chặn bởi thiếu staging credentials. P1 CSS contract PASS, thiết bị thật còn mở. P2 indexes, load/A-B fixture, EXPLAIN đã có; benchmark server-side mới chờ CI. P3 policy/RPC contract PASS, JWT đa tài khoản staging chưa có. P4 revision/concurrency logic và fixture PASS, tài khoản thật chưa test. P5 PDF tests PASS, Storage thật chưa test. P6 CSV Formula Injection PASS, cần xác minh số liệu/role staging. P7 WebKit/Chromium CI PASS, Safari/VoiceOver thật chưa test. P8 artifact validation/rollback build PASS, chưa có Pages staging hoặc rollback production.
+- Quyết định: chỉ chạy phép đo mới trên PostgreSQL service tạm và fixture tổng hợp; không kết nối Supabase production, không ghi dữ liệu thật, không gửi Web Push, không thay secrets, không deploy. Giữ PR #65 Draft.
+- Rủi ro: 20 mẫu mỗi truy vấn là benchmark CI ban đầu, chưa đủ xác lập SLA; kết quả chịu ảnh hưởng cache/runner. Cần đọc JSON và EXPLAIN artifact sau CI mới, tăng mẫu nếu biến thiên lớn, chạy benchmark trên staging có dữ liệu đại diện sau khi được cấp.
+- Rollback: revert `4550ef9f56ab95c22086caa56aea9ed2ceec825f` và `df2843cae9ebe48da0b6abf770f1d13384956e3c` trên nhánh PR #65; không cần migration, không ảnh hưởng production. Tài liệu chỉ cần revert commit tương ứng nếu muốn khôi phục roadmap.
+- Việc tiếp theo: xác minh CI đúng SHA mới và artifact P50/P95; tiếp tục gate CV Storage staging, RLS JWT nhiều tài khoản, kiểm thử phỏng vấn đồng thời, dashboard role, thiết bị iOS thật và rollback staging.
