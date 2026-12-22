@@ -98,7 +98,7 @@ test('phát hiện CV bị sửa hoặc manifest có đường dẫn traversal',
 test('Storage REST client dùng service key qua header, không ghi key vào URL', async () => {
   const calls = [];
   const client = createStorageAdminClient({
-    url: 'https://staging12345678901234.supabase.co', serviceKey: 'fixture-secret',
+    url: 'https://stage123456789012345.supabase.co', serviceKey: 'fixture-secret',
     fetchImpl: async (url, options) => {
       calls.push({ url: String(url), options });
       return new Response(JSON.stringify([{id:'object-id',name:'cv.pdf',metadata:{size:pdf.length,mimetype:'application/pdf'}}]), {status:200});
@@ -113,15 +113,15 @@ test('Storage REST client dùng service key qua header, không ghi key vào URL'
 test('chặn project production, URL không an toàn và bucket ngoài danh sách staging', () => {
   const base = {
     HYJOBS_STORAGE_ENV: 'staging',
-    HYJOBS_STORAGE_STAGING_PROJECT_REF: 'staging12345678901234',
-    HYJOBS_SUPABASE_URL: 'https://staging12345678901234.supabase.co',
+    HYJOBS_STORAGE_STAGING_PROJECT_REF: 'stage123456789012345',
+    HYJOBS_SUPABASE_URL: 'https://stage123456789012345.supabase.co',
     HYJOBS_SUPABASE_SERVICE_ROLE_KEY: 'fixture-secret',
     HYJOBS_CV_STORAGE_BUCKET: 'candidate-cvs',
     HYJOBS_CV_STORAGE_RESTORE_BUCKET: 'candidate-cvs-restore'
   };
   assert.equal(validateStagingEnvironment(base).projectRef, base.HYJOBS_STORAGE_STAGING_PROJECT_REF);
   assert.throws(() => validateStagingEnvironment({...base, HYJOBS_STORAGE_STAGING_PROJECT_REF:'lxarzbxymgjomsztftqj', HYJOBS_SUPABASE_URL:'https://lxarzbxymgjomsztftqj.supabase.co'}), /production/);
-  assert.throws(() => validateStagingEnvironment({...base, HYJOBS_SUPABASE_URL:'http://staging12345678901234.supabase.co'}), /HTTPS/);
+  assert.throws(() => validateStagingEnvironment({...base, HYJOBS_SUPABASE_URL:'http://stage123456789012345.supabase.co'}), /HTTPS/);
   assert.throws(() => validateStagingEnvironment({...base, HYJOBS_CV_STORAGE_BUCKET:'public'}), /candidate-cvs/);
   assert.throws(() => validateStagingEnvironment({...base, HYJOBS_CV_STORAGE_RESTORE_BUCKET:'candidate-cvs'}), /candidate-cvs-restore/);
 });
