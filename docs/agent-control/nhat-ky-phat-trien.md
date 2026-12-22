@@ -389,3 +389,11 @@
 - Rà soát trước CI phát hiện biến `config.fixturePrefix` không còn trong phạm vi của hàm `main` sau khi tách kiểm tra cấu hình staging.
 - Sửa hàm khởi tạo trả về cả Storage client và tiền tố fixture đã xác minh; lệnh backup chỉ nhận tiền tố cố định sau khi kiểm tra env.
 - Chưa có CI đúng SHA; không gọi Storage staging thật.
+
+
+## 22/12/2026 07:32 GMT+7 — Sửa verifier để kiểm tra artifact rollback ngoài workspace
+
+- CI đúng SHA `39366d57c3f2edea1ce1e2d955bd54c5bbf1a707`: toàn bộ 63 smoke và các nhóm test trước rollback PASS; Storage staging workflow thành công nhưng bỏ qua phần Storage thật do thiếu URL/ref/key; Pages validation PASS.
+- Lỗi diễn tập rollback: verifier dùng `resolve('dist')` theo current working directory, nên khi gọi file verifier từ workspace PR nhưng artifact nằm trong worktree main, nó kiểm tra nhầm `dist` của workspace và báo thiếu release manifest.
+- Sửa verifier nhận `HYJOBS_ARTIFACT_DIR` để kiểm tra thư mục artifact cụ thể; workflow dựng artifact main trong worktree, sau đó kiểm tra đúng đường dẫn artifact main. Không deploy.
+- Chưa có CI đúng SHA mới; WebKit và PostgreSQL vẫn đang chạy ở SHA trước.

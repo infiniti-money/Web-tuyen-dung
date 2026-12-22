@@ -1,7 +1,7 @@
 import {existsSync,readFileSync,readdirSync} from 'node:fs';
 import {join,resolve,sep} from 'node:path';
 
-const root=resolve('dist');
+const root=resolve(process.env.HYJOBS_ARTIFACT_DIR || 'dist');
 const manifestPath=join(root,'release-manifest.json');
 if(!existsSync(manifestPath))throw Error('Thiếu release manifest');
 const manifest=JSON.parse(readFileSync(manifestPath,'utf8'));

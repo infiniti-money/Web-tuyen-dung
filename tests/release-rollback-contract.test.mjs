@@ -21,6 +21,7 @@ test('phát hành phiên bản chỉ chạy từ main hoặc thao tác dispatch 
 
 test('artifact được kiểm định allowlist trước khi phát hành hoặc phục hồi', () => {
   assert.match(verify,/release-manifest\.json/);
+  assert.match(verify,/HYJOBS_ARTIFACT_DIR/);
   assert.match(verify,/forbidden/);
   assert.match(verify,/Tệp không có trong danh sách phát hành/);
 });
