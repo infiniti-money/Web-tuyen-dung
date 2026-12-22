@@ -48,6 +48,8 @@ jobs:
 
       - name: Đo kế hoạch truy vấn bằng EXPLAIN ANALYZE trên fixture
         run: psql -h 127.0.0.1 -U postgres -d hyjobs_test -v ON_ERROR_STOP=1 -f tests/sql/staging-explain.sql
+      - name: Đo P50/P95 độ trễ thuần bên trong PostgreSQL
+        run: psql -h 127.0.0.1 -U postgres -d hyjobs_test -v ON_ERROR_STOP=1 -f tests/sql/staging-query-latency.sql
       - name: Kiểm thử tìm kiếm đồng thời (4 máy khách, 12 yêu cầu)
         run: python3 tests/sql/staging-load.py
       - name: Đo A/B tìm kiếm trên cùng fixture và runner
@@ -64,4 +66,5 @@ jobs:
             qa-postgres-ab.json
             qa-postgres-explain-browse.txt
             qa-postgres-explain-location.txt
+            qa-postgres-query-latency.json
           retention-days: 7
