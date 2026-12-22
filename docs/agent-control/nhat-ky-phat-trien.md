@@ -358,3 +358,10 @@
 - Bổ sung kiểm thử cấu hình staging: từ chối HTTP, production ref và bucket ngoài allowlist.
 - Bổ sung kiểm tra realpath thư mục đích backup để ngăn đường dẫn symlink đưa bản sao CV vào repository.
 - Đây là hardening code; chưa có CI đúng SHA mới và chưa gọi Storage project.
+
+
+## 22/12/2026 07:24 GMT+7 — Sửa import realpath cho kiểm tra đường dẫn backup
+
+- CI đúng SHA `ea756ced67381831a14c6dd8d427504ac3a2afb0`: nhóm rollback dựng lại artifact main thành công; phát hiện import `realpath` chưa được thêm do dòng import thực tế đã có thêm `readFile`.
+- Lỗi: `ReferenceError: realpath is not defined` trong 4 ca backup/restore giả lập. Đã bổ sung đúng import từ `node:fs/promises`; chưa có CI đúng SHA mới.
+- Không có thao tác Storage thật, không ảnh hưởng dữ liệu.
