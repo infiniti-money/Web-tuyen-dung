@@ -1,4 +1,6 @@
 import os
+import signal
+import time
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
@@ -70,6 +72,11 @@ def run():
             page.wait_for_function("!!navigator.serviceWorker.controller")
             assert page.evaluate("!!navigator.serviceWorker.controller")
             page.set_extra_http_headers({"Cache-Control": "no-cache"})
+            pid_file = os.environ.get("HYJOBS_HTTP_SERVER_PID_FILE")
+            if pid_file and Path(pid_file).is_file():
+                server_pid = int(Path(pid_file).read_text().strip())
+                os.kill(server_pid, signal.SIGTERM)
+                time.sleep(0.25)
             cdp = context.new_cdp_session(page)
             cdp.send("Network.enable")
             cdp.send("Network.clearBrowserCache")

@@ -449,3 +449,10 @@
 - CI trên SHA `dcf098eb14186b24434ac67a99053ccaa6d0dcc4`: WebKit iPhone/iPad và đăng ký Service Worker hoàn tất; Chromium offline fallback vẫn nhận HTTP 200 từ Service Worker, dù app.html chưa được chủ động điều hướng trước đó.
 - Bằng chứng response có `from_service_worker=true`; khả năng còn HTTP Cache hoặc CacheStorage trong context. Bổ sung CDP `Network.clearBrowserCache`, xóa CacheStorage trước khi ngắt mạng, giữ Service Worker controller và sau đó điều hướng.
 - Chưa có CI đúng SHA mới; không coi offline là PASS cho đến khi nhận 503 cùng màn hình ngoại tuyến.
+
+
+## 22/12/2026 07:48 GMT+7 — Cô lập lỗi offline bằng cách ngắt HTTP server trong test
+
+- CI trên SHA `b28bf3efd205d270560cb798d12ff280860a612e`: nhóm offline Chromium vẫn nhận HTTP 200 từ Service Worker dù đã xóa HTTP cache và CacheStorage. Điều này cho thấy fetch nội bộ của SW vẫn có đường trả dữ liệu, nên không thể kết luận fallback mạng.
+- Sửa harness: ghi PID HTTP server; sau khi WebKit kiểm tra xong, dừng server trong test Chromium, xóa cache, giữ Service Worker controller và điều hướng tới app.html chưa tải. Mục tiêu là buộc fetch mạng thất bại thực sự.
+- Không thay đổi dữ liệu, không deploy; chưa có CI đúng SHA mới.
