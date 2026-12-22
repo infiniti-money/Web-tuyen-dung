@@ -405,3 +405,10 @@
 - Thêm verifier riêng cho artifact rollback lịch sử: yêu cầu index/app/sw và từ chối .env, .git, .github, supabase, node_modules, tests, scripts, source map, SQL và symlink.
 - Cập nhật validate workflow và hợp đồng test để dùng verifier tương thích; không hạ tiêu chuẩn release artifact mới.
 - Chưa có CI đúng SHA mới; không deploy production.
+
+
+## 22/12/2026 07:36 GMT+7 — Mở rộng WebKit cho cả iPhone và iPad
+
+- Mở rộng Playwright WebKit từ viewport iPhone 390×844 sang cả iPad 1024×1366; mỗi thiết bị mô phỏng kiểm tra manifest, điều hướng có nhãn, skip-link bàn phím, đăng ký Service Worker và fallback offline 503.
+- Tạo ảnh QA riêng cho từng viewport; ghi rõ WebKit mô phỏng không thay thế Safari/VoiceOver trên thiết bị iOS thật.
+- Chưa có CI đúng SHA mới; không tuyên bố kết quả thiết bị thật.
