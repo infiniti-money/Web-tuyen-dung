@@ -192,3 +192,11 @@ Head khi đó `94aaf970a39d5e1b57c2df67620ddabf501a7670`; đã xác minh cây Gi
 - [ ] D: chưa diễn tập rollback Pages production; giữ PR Draft, không merge/release.
 - An toàn: project Supabase `hung-yen-jobs` đang hoạt động, bucket `candidate-cvs` có đối tượng; chỉ đọc metadata/policy, không tải hoặc sửa CV.
 - Rollback: revert commit trên nhánh tích hợp; không có migration, không thay secrets hoặc dữ liệu production.
+
+
+## 22/12/2026 07:15 GMT+7 — D: thêm diễn tập dựng lại artifact rollback
+
+- [x] Validate PR dựng lại artifact từ `origin/main` trong git worktree tạm, kiểm tra release manifest và allowlist.
+- [x] Thêm kiểm thử hợp đồng: Pages không deploy từ pull_request; deploy phụ thuộc validate; release phiên bản chỉ từ main hoặc dispatch có chủ đích.
+- [ ] Chưa chạy rollback production; không dispatch workflow trên main để thử.
+- [ ] Chưa có Pages staging độc lập để diễn tập deploy/rollback.

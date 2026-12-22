@@ -322,3 +322,14 @@
 - Lỗi/chặn: chưa có Supabase staging project/bucket độc lập được cấp và không có công cụ Storage object trong kết nối; do đó không thể xác minh backup/restore thật hoặc RPO/RTO. Không tự tạo project/bucket vì có thể phát sinh chi phí hoặc tác động môi trường hiện hữu.
 - Rollback: revert commit code/test/docs trên nhánh PR #65; không cần migration.
 - Việc tiếp theo: cấp Supabase staging project và bucket fixture riêng qua quyền hiện có; chạy Storage integration workflow trên dữ liệu tổng hợp; kiểm thử iOS Safari/VoiceOver trên thiết bị thật; diễn tập rollback artifact Pages trên staging trước release.
+
+
+## 22/12/2026 07:15 GMT+7 — D: kiểm tra đường lui artifact
+
+- Vai trò logic tham gia: A01 điều phối; A03 kiến trúc; A21 CI/CD; A22 review; A23 release/rollback; A24 tài liệu.
+- SHA trước: `7944ee32fddeb380716a45d842a04bdf2994f32d`; thay đổi tiếp theo thêm kiểm thử hợp đồng rollback và bước dựng lại artifact từ main trong worktree tạm.
+- Tệp: `tests/release-rollback-contract.test.mjs`, `.github/workflows/validate.yml`, `docs/RELEASE-ROLLBACK.md`, roadmap, nhật ký.
+- Quyết định: chỉ dựng lại artifact từ main và verify trong CI PR; không chạy workflow dispatch production.
+- Kiểm thử: chờ CI đúng SHA mới.
+- Chưa kiểm thử: rollback deploy thật, Pages staging, DNS/CDN, Safari thiết bị thật.
+- Rollback: revert commit trên nhánh tích hợp; không thay đổi production hoặc dữ liệu.

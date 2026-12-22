@@ -113,7 +113,7 @@ async function readStableJson(path) {
 function validateMetadata(metadata) {
   if (metadata?.format !== FORMAT || metadata.version !== VERSION ||
       typeof metadata.sourceBucket !== 'string' || !Array.isArray(metadata.objects) ||
-      metadata.objects.length > MAX_OBJECTS) throw new Error('Định dạng manifest Storage không hợp lệ');
+      metadata.objects.length === 0 || metadata.objects.length > MAX_OBJECTS) throw new Error('Định dạng manifest Storage không hợp lệ');
   let previous = '';
   for (const item of metadata.objects) {
     if (!item || !safePath(item.path) || item.path <= previous ||
@@ -132,7 +132,8 @@ export async function backupStorageBucket({ client, bucket, destination, now = (
   if (inside(cwd, target)) throw new Error('Bản sao CV phải nằm ngoài thư mục mã nguồn');
   try { await lstat(target); throw new Error('Thư mục sao lưu đã tồn tại; không ghi đè'); }
   catch (error) { if (error.code !== 'ENOENT') throw error; }
-  const inventory = await client.listObjects(bucket);
+  const sortPaths = rows => [...rows].sort((a, b) => a.path < b.path ? -1 : a.path > b.path ? 1 : 0);
+  const inventory = sortPaths(await client.listObjects(bucket));
   if (!inventory.length) throw new Error('Bucket CV rỗng; từ chối tạo bản sao không có dữ liệu');
   const parent = dirname(target);
   await mkdir(parent, { recursive: true });
@@ -153,7 +154,7 @@ export async function backupStorageBucket({ client, bucket, destination, now = (
       await writeFile(file, bytes, { flag: 'wx', mode: 0o600 });
       objects.push({ ...item, sha256: digest(bytes), etag: etag || item.etag || null });
     }
-    const after = await client.listObjects(bucket);
+    const after = sortPaths(await client.listObjects(bucket));
     const fingerprint = rows => JSON.stringify(rows.map(x => [x.path, x.size, x.updatedAt, x.etag]));
     if (fingerprint(inventory) !== fingerprint(after)) {
       throw new Error('Danh sách CV Storage thay đổi trong khi sao lưu; cần chạy lại');
