@@ -59,7 +59,8 @@ def run():
         )
         page = context.new_page()
         try:
-            response = page.goto(BASE, wait_until="domcontentloaded")
+            index_url = BASE.rsplit("/", 1)[0] + "/index.html"
+            response = page.goto(index_url, wait_until="domcontentloaded")
             assert response and response.status == 200
             page.evaluate("""async () => {
               await navigator.serviceWorker.register('./sw.js', {scope:'./'});
@@ -69,8 +70,9 @@ def run():
             page.wait_for_function("!!navigator.serviceWorker.controller")
             assert page.evaluate("!!navigator.serviceWorker.controller")
             context.set_offline(True)
-            offline = page.reload(wait_until="domcontentloaded")
-            assert offline and offline.status == 503
+            offline = page.goto(BASE, wait_until="domcontentloaded")
+            assert offline is not None, "Điều hướng offline không trả response"
+            assert offline.status == 503, f"HTTP offline mong đợi 503, nhận {offline.status}"
             assert page.get_by_role("heading", name="Bạn đang ngoại tuyến").is_visible()
             page.screenshot(path=str(ARTIFACTS / "chromium-iphone-offline.png"), full_page=True)
         finally:

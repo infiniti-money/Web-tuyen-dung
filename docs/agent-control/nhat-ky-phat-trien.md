@@ -427,3 +427,11 @@
 - CI WebKit iPhone/iPad trên SHA `922fd1cd2b4216e77a82c871f091c12c6dfc1e85` đã qua cài đặt và các bước WebKit; kiểm thử offline Chromium không nhận status 503 khi gọi `page.goto` lại cùng URL.
 - Nguyên nhân khả dĩ: điều hướng cùng URL được xử lý qua cache/đường điều hướng của browser, không tạo request điều hướng mới như kỳ vọng. Đã đổi sang xác nhận Service Worker controller rồi `page.reload()` khi offline.
 - Chưa có CI đúng SHA sửa; không đánh dấu offline PASS.
+
+
+## 22/12/2026 07:42 GMT+7 — Làm mới fixture để kiểm tra offline fallback thực sự
+
+- CI trên SHA `881db876388252c935c95b0206135296b6968885`: Validate và PostgreSQL PASS; WebKit viewport/PWA bước trước đi qua nhưng kiểm thử offline Chromium vẫn nhận status khác 503 khi reload cùng trang đã tải.
+- Nguyên nhân phù hợp với quan sát: app.html đã được tải online nên HTTP cache của browser có thể phục vụ lại trang, không kích hoạt lỗi mạng trong fetch của Service Worker.
+- Sửa test: cài và kích hoạt Service Worker từ `index.html`, chưa tải `app.html`; chuyển offline rồi điều hướng lần đầu đến app.html để buộc đi qua network-failure fallback. Bổ sung thông báo status cụ thể nếu thất bại.
+- Chưa có CI đúng SHA mới; không đánh dấu offline PASS.
