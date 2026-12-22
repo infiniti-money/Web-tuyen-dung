@@ -70,6 +70,11 @@ def run():
             page.wait_for_function("!!navigator.serviceWorker.controller")
             assert page.evaluate("!!navigator.serviceWorker.controller")
             page.set_extra_http_headers({"Cache-Control": "no-cache"})
+            cdp = context.new_cdp_session(page)
+            cdp.send("Network.enable")
+            cdp.send("Network.clearBrowserCache")
+            page.evaluate("async () => Promise.all((await caches.keys()).map(key => caches.delete(key)))")
+            assert page.evaluate("!!navigator.serviceWorker.controller")
             context.set_offline(True)
             offline = page.goto(BASE, wait_until="domcontentloaded")
             assert offline is not None, "Điều hướng offline không trả response"

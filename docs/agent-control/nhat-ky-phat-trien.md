@@ -442,3 +442,10 @@
 - Lượt kiểm thử offline dùng trang index để cài Service Worker rồi truy cập app.html lần đầu; CI trước đó vẫn nhận HTTP 200, cho thấy browser có thể trả nội dung từ HTTP cache.
 - Bổ sung header `Cache-Control: no-cache` cho điều hướng offline và thêm chẩn đoán response có đến từ Service Worker hay không.
 - Chưa có CI đúng SHA mới; tiếp tục phân biệt lỗi cache trình duyệt với lỗi fetch handler, không đổi kết quả thành PASS giả.
+
+
+## 22/12/2026 07:46 GMT+7 — Xóa cache trình duyệt trước khi thử offline
+
+- CI trên SHA `dcf098eb14186b24434ac67a99053ccaa6d0dcc4`: WebKit iPhone/iPad và đăng ký Service Worker hoàn tất; Chromium offline fallback vẫn nhận HTTP 200 từ Service Worker, dù app.html chưa được chủ động điều hướng trước đó.
+- Bằng chứng response có `from_service_worker=true`; khả năng còn HTTP Cache hoặc CacheStorage trong context. Bổ sung CDP `Network.clearBrowserCache`, xóa CacheStorage trước khi ngắt mạng, giữ Service Worker controller và sau đó điều hướng.
+- Chưa có CI đúng SHA mới; không coi offline là PASS cho đến khi nhận 503 cùng màn hình ngoại tuyến.
