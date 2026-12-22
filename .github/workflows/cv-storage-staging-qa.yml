@@ -1,0 +1,48 @@
+name: Kiểm thử backup và phục hồi CV trên Supabase staging
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  storage-qa:
+    name: Backup, verify và restore CV fixture — staging
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment: staging
+    env:
+      HYJOBS_STORAGE_ENV: staging
+      HYJOBS_STORAGE_STAGING_PROJECT_REF: ${{ vars.HYJOBS_STORAGE_STAGING_PROJECT_REF }}
+      HYJOBS_SUPABASE_URL: ${{ secrets.HYJOBS_SUPABASE_URL }}
+      HYJOBS_SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.HYJOBS_SUPABASE_SERVICE_ROLE_KEY }}
+      HYJOBS_CV_STORAGE_BUCKET: candidate-cvs
+      HYJOBS_CV_STORAGE_RESTORE_BUCKET: candidate-cvs-restore
+      HYJOBS_CV_STORAGE_FIXTURE_PREFIX: 00000000-0000-4000-8000-000000000001/
+      HYJOBS_STORAGE_RESTORE_CONFIRM: RESTORE_TO_EMPTY_STAGING_BUCKET
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Kiểm tra cấu hình và cú pháp, không in secrets
+        run: |
+          node --check scripts/cv-storage-supabase.mjs
+          test -n "$HYJOBS_STORAGE_STAGING_PROJECT_REF"
+          test -n "$HYJOBS_SUPABASE_URL"
+          test -n "$HYJOBS_SUPABASE_SERVICE_ROLE_KEY"
+      - name: Sao lưu CV fixture ra thư mục tạm của runner
+        run: |
+          start=$(date +%s)
+          node scripts/cv-storage-supabase.mjs backup "$RUNNER_TEMP/hyjobs-cv-storage-backup"
+          end=$(date +%s)
+          echo "Thời gian backup fixture: $((end-start)) giây"
+      - name: Xác minh manifest và SHA-256
+        run: node scripts/cv-storage-supabase.mjs verify "$RUNNER_TEMP/hyjobs-cv-storage-backup"
+      - name: Phục hồi sang bucket fixture rỗng và tải lại đối chiếu
+        run: |
+          start=$(date +%s)
+          node scripts/cv-storage-supabase.mjs restore "$RUNNER_TEMP/hyjobs-cv-storage-backup"
+          end=$(date +%s)
+          echo "Thời gian restore và xác minh: $((end-start)) giây"
+      - name: Xóa bản sao fixture tạm trên runner
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/hyjobs-cv-storage-backup"

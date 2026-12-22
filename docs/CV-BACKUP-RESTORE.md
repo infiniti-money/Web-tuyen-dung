@@ -45,3 +45,10 @@ Chưa tuyên bố RPO/RTO. Cần chạy backup và restore trên staging, kiểm
 ## Rollback ứng dụng
 
 Không dùng lệnh restore CV để rollback ứng dụng. Rollback mã theo runbook release riêng; dữ liệu CV không bị xóa hoặc thay đổi khi rollback.
+
+
+## Workflow staging có kiểm soát
+
+Workflow thủ công `.github/workflows/cv-storage-staging-qa.yml` chỉ backup dữ liệu trong tiền tố fixture cố định `00000000-0000-4000-8000-000000000001/`. Nếu bucket nguồn có bất kỳ đối tượng ngoài fixture, lệnh sẽ dừng trước khi tải CV. Workflow không upload backup thành artifact và xóa thư mục tạm của runner khi kết thúc.
+
+Cần cấu hình GitHub Environment `staging` với variable `HYJOBS_STORAGE_STAGING_PROJECT_REF` và secrets `HYJOBS_SUPABASE_URL`, `HYJOBS_SUPABASE_SERVICE_ROLE_KEY`. Cần chuẩn bị bucket private `candidate-cvs` chỉ có CV fixture và bucket private rỗng `candidate-cvs-restore`. Không dùng bucket production. Workflow chưa được chạy khi chưa có project và secrets staging.

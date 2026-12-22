@@ -56,3 +56,19 @@ test('Ghi lịch phỏng vấn dùng revision compare-and-swap và trạng thái
  assert.ok(app.includes("apps.some(item=>item.cv_path===path)"));
  assert.ok(app.includes("createSignedUrl(path,60)"));
 });
+
+test('Web Push và thư viện CV chỉ cho tài khoản ứng viên truy cập dữ liệu của chính mình',()=>{
+ const cv=readFileSync('supabase/migrations/20261031053316_account_alerts_cv_company_profiles.sql','utf8');
+ const push=readFileSync('supabase/migrations/20261031071529_opt_in_job_email_webpush_foundation.sql','utf8');
+ assert.ok(cv.includes('alter table public.candidate_documents enable row level security'));
+ assert.ok(cv.includes('candidate_documents_select_own'));
+ assert.ok(cv.includes('using ((select auth.uid())=user_id and app_private.is_candidate())'));
+ assert.ok(cv.includes('candidate_documents_insert_own'));
+ assert.ok(cv.includes('(storage.foldername(file_path))[1]=(select auth.uid())::text'));
+ assert.ok(cv.includes('candidate_documents_delete_unused'));
+ assert.ok(cv.includes('not exists(select 1 from public.applications a where a.cv_path=candidate_documents.file_path)'));
+ assert.ok(push.includes('alter table public.web_push_subscriptions enable row level security'));
+ for(const policy of ['push_subscriptions_read_own','push_subscriptions_add_own','push_subscriptions_modify_own','push_subscriptions_remove_own']) assert.ok(push.includes(policy));
+ assert.ok(push.includes('user_id=(select auth.uid()) and app_private.is_candidate()'));
+ assert.ok(push.includes('revoke all on public.web_push_subscriptions from public,anon,authenticated'));
+});

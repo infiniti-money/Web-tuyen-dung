@@ -365,3 +365,12 @@
 - CI đúng SHA `ea756ced67381831a14c6dd8d427504ac3a2afb0`: nhóm rollback dựng lại artifact main thành công; phát hiện import `realpath` chưa được thêm do dòng import thực tế đã có thêm `readFile`.
 - Lỗi: `ReferenceError: realpath is not defined` trong 4 ca backup/restore giả lập. Đã bổ sung đúng import từ `node:fs/promises`; chưa có CI đúng SHA mới.
 - Không có thao tác Storage thật, không ảnh hưởng dữ liệu.
+
+
+## 22/12/2026 07:26 GMT+7 — Thêm workflow Storage QA staging chỉ dùng fixture
+
+- Thêm tiền tố fixture cố định `00000000-0000-4000-8000-000000000001/`; từ chối backup nếu bucket nguồn chứa bất kỳ CV nào ngoài tài khoản tổng hợp này.
+- Bổ sung workflow `.github/workflows/cv-storage-staging-qa.yml` chạy thủ công: backup → verify SHA-256 → restore sang bucket đích rỗng → tải lại kiểm tra hash; không tải artifact lên GitHub và xóa thư mục tạm runner.
+- Workflow yêu cầu GitHub Environment `staging`, project ref riêng và service-role key qua secrets; không tự tạo project/bucket.
+- Bổ sung kiểm thử RLS contract cho candidate_documents và web_push_subscriptions; đã đối chiếu metadata policy hiện tại bằng truy vấn chỉ đọc, không đọc dữ liệu người dùng.
+- Chưa chạy workflow staging thật do chưa có project/bucket/secret staging; chưa có RPO/RTO thực tế.

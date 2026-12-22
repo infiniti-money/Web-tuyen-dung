@@ -13,8 +13,8 @@ const sha = value => import('node:crypto').then(({createHash}) => createHash('sh
 function fakeClient() {
   const buckets = new Map([
     ['candidate-cvs', new Map([
-      ['10000000-0000-4000-8000-000000000001/cv.pdf', Buffer.from(pdf)],
-      ['10000000-0000-4000-8000-000000000001/archive/old.pdf', Buffer.from(pdf)]
+      ['00000000-0000-4000-8000-000000000001/cv.pdf', Buffer.from(pdf)],
+      ['00000000-0000-4000-8000-000000000001/archive/old.pdf', Buffer.from(pdf)]
     ])],
     ['candidate-cvs-restore', new Map()]
   ]);
@@ -63,7 +63,7 @@ test('phục hồi chỉ vào bucket staging rỗng và xác minh lại dữ li�
     assert.equal(result.verified, true);
     assert.equal(result.objectCount, 2);
     assert.deepEqual([...client.buckets.get('candidate-cvs-restore').keys()].sort(),
-      ['10000000-0000-4000-8000-000000000001/archive/old.pdf','10000000-0000-4000-8000-000000000001/cv.pdf']);
+      ['00000000-0000-4000-8000-000000000001/archive/old.pdf','00000000-0000-4000-8000-000000000001/cv.pdf']);
   } finally { await rm(root, { recursive: true, force: true }); }
 });
 
@@ -84,7 +84,7 @@ test('phát hiện CV bị sửa hoặc manifest có đường dẫn traversal',
   try {
     const client = fakeClient(), destination = join(root, 'backup');
     await backupStorageBucket({ client, bucket: 'candidate-cvs', destination });
-    await writeFile(join(destination, 'files', '10000000-0000-4000-8000-000000000001', 'cv.pdf'), 'tampered');
+    await writeFile(join(destination, 'files', '00000000-0000-4000-8000-000000000001', 'cv.pdf'), 'tampered');
     await assert.rejects(verifyStorageBackup(destination), /SHA-256/);
     const second = join(root, 'backup-2');
     await backupStorageBucket({ client, bucket: 'candidate-cvs', destination: second });
@@ -117,11 +117,22 @@ test('chặn project production, URL không an toàn và bucket ngoài danh sác
     HYJOBS_SUPABASE_URL: 'https://stage123456789012345.supabase.co',
     HYJOBS_SUPABASE_SERVICE_ROLE_KEY: 'fixture-secret',
     HYJOBS_CV_STORAGE_BUCKET: 'candidate-cvs',
-    HYJOBS_CV_STORAGE_RESTORE_BUCKET: 'candidate-cvs-restore'
+    HYJOBS_CV_STORAGE_RESTORE_BUCKET: 'candidate-cvs-restore',
+    HYJOBS_CV_STORAGE_FIXTURE_PREFIX: '00000000-0000-4000-8000-000000000001/'
   };
   assert.equal(validateStagingEnvironment(base).projectRef, base.HYJOBS_STORAGE_STAGING_PROJECT_REF);
   assert.throws(() => validateStagingEnvironment({...base, HYJOBS_STORAGE_STAGING_PROJECT_REF:'lxarzbxymgjomsztftqj', HYJOBS_SUPABASE_URL:'https://lxarzbxymgjomsztftqj.supabase.co'}), /production/);
   assert.throws(() => validateStagingEnvironment({...base, HYJOBS_SUPABASE_URL:'http://stage123456789012345.supabase.co'}), /HTTPS/);
   assert.throws(() => validateStagingEnvironment({...base, HYJOBS_CV_STORAGE_BUCKET:'public'}), /candidate-cvs/);
   assert.throws(() => validateStagingEnvironment({...base, HYJOBS_CV_STORAGE_RESTORE_BUCKET:'candidate-cvs'}), /candidate-cvs-restore/);
+  assert.throws(() => validateStagingEnvironment({...base, HYJOBS_CV_STORAGE_FIXTURE_PREFIX:'real-user/'}), /fixture/);
+});
+
+test('từ chối sao lưu nếu bucket có CV ngoài tài khoản fixture', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'hyjobs-storage-'));
+  try {
+    const client = fakeClient();
+    client.buckets.get('candidate-cvs').set('99999999-0000-4000-8000-000000000099/real.pdf', Buffer.from(pdf));
+    await assert.rejects(backupStorageBucket({ client, bucket: 'candidate-cvs', destination: join(root, 'backup') }), /CV fixture/);
+  } finally { await rm(root, { recursive: true, force: true }); }
 });

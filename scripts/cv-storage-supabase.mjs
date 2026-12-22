@@ -10,6 +10,7 @@ const VERSION = 1;
 const MAX_OBJECTS = 50000;
 const MAX_CV_BYTES = 5 * 1024 * 1024;
 const PRODUCTION_PROJECT_REF = 'lxarzbxymgjomsztftqj';
+const FIXTURE_CV_PREFIX = '00000000-0000-4000-8000-000000000001/';
 const inside = (parent, child) => child === parent || child.startsWith(parent + sep);
 const digest = value => createHash('sha256').update(value).digest('hex');
 const safePath = value => typeof value === 'string' && value.length > 0 &&
@@ -126,7 +127,7 @@ function validateMetadata(metadata) {
   return metadata;
 }
 
-export async function backupStorageBucket({ client, bucket, destination, now = () => new Date() }) {
+export async function backupStorageBucket({ client, bucket, destination, fixturePrefix = FIXTURE_CV_PREFIX, now = () => new Date() }) {
   if (!client || !bucket || !destination) throw new Error('Thiếu cấu hình sao lưu Storage');
   const target = resolve(destination), cwd = resolve(process.cwd());
   if (inside(cwd, target)) throw new Error('Bản sao CV phải nằm ngoài thư mục mã nguồn');
@@ -135,6 +136,9 @@ export async function backupStorageBucket({ client, bucket, destination, now = (
   const sortPaths = rows => [...rows].sort((a, b) => a.path < b.path ? -1 : a.path > b.path ? 1 : 0);
   const inventory = sortPaths(await client.listObjects(bucket));
   if (!inventory.length) throw new Error('Bucket CV rỗng; từ chối tạo bản sao không có dữ liệu');
+  if (fixturePrefix !== FIXTURE_CV_PREFIX || inventory.some(item => !item.path.startsWith(FIXTURE_CV_PREFIX))) {
+    throw new Error('Chỉ sao lưu CV fixture thuộc tài khoản tổng hợp được chỉ định');
+  }
   const parent = dirname(target);
   await mkdir(parent, { recursive: true });
   const [realParent, realCwd] = await Promise.all([realpath(parent), realpath(cwd)]);
@@ -248,8 +252,11 @@ export function validateStagingEnvironment(env = process.env) {
       env.HYJOBS_CV_STORAGE_RESTORE_BUCKET !== 'candidate-cvs-restore') {
     throw new Error('Chỉ cho phép bucket đích candidate-cvs-restore');
   }
+  if (env.HYJOBS_CV_STORAGE_FIXTURE_PREFIX !== FIXTURE_CV_PREFIX) {
+    throw new Error('Thiếu tiền tố CV fixture tổng hợp được cho phép');
+  }
   if (!env.HYJOBS_SUPABASE_SERVICE_ROLE_KEY) throw new Error('Thiếu khóa truy cập máy chủ staging');
-  return { url, projectRef, serviceKey: env.HYJOBS_SUPABASE_SERVICE_ROLE_KEY };
+  return { url, projectRef, serviceKey: env.HYJOBS_SUPABASE_SERVICE_ROLE_KEY, fixturePrefix: FIXTURE_CV_PREFIX };
 }
 
 function stagingClientFromEnvironment() {
@@ -272,7 +279,7 @@ async function main(args) {
   if (command === 'verify' && path && !args[2]) return verifyStorageBackup(path);
   const client = stagingClientFromEnvironment();
   if (command === 'backup' && path && !args[2]) {
-    return backupStorageBucket({ client, bucket: process.env.HYJOBS_CV_STORAGE_BUCKET || 'candidate-cvs', destination: path });
+    return backupStorageBucket({ client, bucket: process.env.HYJOBS_CV_STORAGE_BUCKET || 'candidate-cvs', destination: path, fixturePrefix: config.fixturePrefix });
   }
   if (command === 'restore' && path && !args[2]) {
     if (process.env.HYJOBS_STORAGE_RESTORE_CONFIRM !== 'RESTORE_TO_EMPTY_STAGING_BUCKET') {
